@@ -405,3 +405,126 @@ pos_rows.sort(key=lambda r: (r["player"].lower(), POS_ORDER.index(r["position"])
 save("player_positions", pos_rows, "Each player's appearances, minutes, goals, assists, shots, passing, tackling, saves, Man of the Match awards, win rate and average rating in each position, with the first and last match played there, over competitive full-time matches.")
 
 save("club_split", split_rows, "Each member's games, goals, assists, Man of the Match awards and rating for EL Familia FC, and for every other club (career totals minus EL Familia totals).")
+
+
+# ---- weekly analysis and Team of the Week ----
+# Weeks run Monday to Sunday in India time (the club's time zone). Records count every competitive match;
+# player performance counts only competitive matches that ran to full time, so a forfeit doesn't skew it.
+from datetime import timedelta
+IST = timezone(timedelta(hours=5, minutes=30))
+LINE_WORD = {"goalkeeper": "Goalkeeper", "defender": "Defender", "midfielder": "Midfielder", "forward": "Forward"}
+LINE_PLACE = {"goalkeeper": "in goal", "defender": "in defence", "midfielder": "in midfield", "forward": "up front"}
+
+
+def n_of(n, one, many=None):
+    return f"{n} {one if n == 1 else (many or one + 's')}"
+
+
+def week_of(iso):
+    d = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(IST).date()
+    start = d - timedelta(days=d.weekday())
+    y, w, _ = start.isocalendar()
+    return f"{y}-W{w:02d}", start
+
+
+def perf_score(p):
+    """How a week went for one player: average rating, plus goal involvements, Man of the Match awards and
+    keeper work per match, with a small bonus for playing more of the week. Used only to rank players."""
+    s = p["avg_rating"] + 0.5 * (p["goals"] + p["assists"]) / p["apps"] + 0.4 * p["motm"] / p["apps"] + 0.05 * min(p["apps"], 6)
+    if p["line"] == "goalkeeper":
+        s += (p["save_pct"] or 0) / 100 + 0.5 * p["clean_sheets"] / p["apps"]
+    return round(s, 3)
+
+
+week_rows, wp_rows, totw_rows = [], [], []
+by_week = {}
+for m in matches:
+    wid, start = week_of(m["date"])
+    by_week.setdefault(wid, {"start": start, "matches": [], "lines": []})["matches"].append(m)
+for l in lines:
+    by_week[week_of(l["date"])[0]]["lines"].append(l)
+
+for wid, wk in sorted(by_week.items()):
+    start = wk["start"]; end = start + timedelta(days=6)
+    label = f"{start.strftime('%-d %b')} – {end.strftime('%-d %b %Y')}"
+    comp = [m for m in wk["matches"] if not m["practice"]]
+    full = [m for m in comp if m["counts"]]
+    res = {k: sum(m["result"] == k for m in comp) for k in "WDL"}
+    # per-player week totals
+    agg = {}
+    for l in wk["lines"]:
+        if not l["counts"]: continue
+        a = agg.setdefault(l["player"], {"apps": 0, "minutes": 0, "goals": 0, "assists": 0, "shots": 0, "passes": 0, "passes_made": 0,
+                                         "tackles": 0, "tackles_won": 0, "saves": 0, "ga_in_goal": 0, "cs": 0, "rating": 0.0, "motm": 0,
+                                         "wins": 0, "lines": {}})
+        a["apps"] += 1; a["minutes"] += l["minutes"]; a["goals"] += l["goals"]; a["assists"] += l["assists"]; a["shots"] += l["shots"]
+        a["passes"] += l["passes"]; a["passes_made"] += l["passes_made"]; a["tackles"] += l["tackles"]; a["tackles_won"] += l["tackles_won"]
+        a["rating"] += l["rating"]; a["motm"] += l["motm"]; a["wins"] += l["result"] == "W"; a["lines"][l["position"]] = a["lines"].get(l["position"], 0) + 1
+        if l["position"] == "goalkeeper":
+            a["saves"] += l["saves"]; ga_ = int(l["score"].split("–")[1]); a["ga_in_goal"] += ga_; a["cs"] += ga_ == 0
+    players_w = []
+    for name, a in agg.items():
+        line = max(a["lines"].items(), key=lambda kv: (kv[1], ["goalkeeper", "defender", "midfielder", "forward"].index(kv[0])))[0]
+        p = {"key": f"{wid}|{name}", "week": wid, "player": name, "line": line, "apps": a["apps"], "minutes": a["minutes"],
+             "goals": a["goals"], "assists": a["assists"], "shots": a["shots"], "pass_pct": pct(a["passes_made"], a["passes"]),
+             "tackles_won": a["tackles_won"], "tackle_pct": pct(a["tackles_won"], a["tackles"]), "saves": a["saves"],
+             "save_pct": pct(a["saves"], a["saves"] + a["ga_in_goal"]) if line == "goalkeeper" else None,
+             "clean_sheets": a["cs"], "motm": a["motm"], "win_pct": pct(a["wins"], a["apps"]),
+             "avg_rating": round(a["rating"] / a["apps"], 2),
+             "lines_played": ", ".join(f"{LINE_WORD[k].lower()} {v}" for k, v in sorted(a["lines"].items(), key=lambda kv: -kv[1]))}
+        p["score"] = perf_score(p)
+        players_w.append(p)
+    # team of the week: best keeper, then up to 3 per line by score; empty slots filled by the best players left.
+    # A player needs at least 2 full-time matches that week, unless the week had fewer than 3 such matches.
+    min_apps = 2 if len(full) >= 3 else 1
+    pool = sorted([p for p in players_w if p["apps"] >= min_apps], key=lambda p: -p["score"])
+    slots = {"goalkeeper": 1, "defender": 3, "midfielder": 3, "forward": 3}
+    chosen = []
+    for line, n in slots.items():
+        chosen += [p | {"slot": line} for p in [q for q in pool if q["line"] == line][:n]]
+    left = [p for p in pool if p["player"] not in {c["player"] for c in chosen}]
+    for line, n in slots.items():
+        if line == "goalkeeper": continue
+        while sum(c["slot"] == line for c in chosen) < n and left:
+            chosen.append(left.pop(0) | {"slot": line})
+    potw = max(chosen, key=lambda p: p["score"]) if chosen else None
+    # ranks within the week, for the "why" text
+    def leader(stat, rows=players_w):
+        best = max((p[stat] or 0) for p in rows) if rows else 0
+        return best, {p["player"] for p in rows if (p[stat] or 0) == best and best > 0}
+    leads = {k: leader(k) for k in ("goals", "assists", "motm", "tackles_won")}
+    top_rating = max((p["avg_rating"] for p in pool), default=None)
+    for c in chosen:
+        why = []
+        if potw and c["player"] == potw["player"]: why.append("Player of the Week: the highest overall score")
+        why.append(f"{c['avg_rating']:.2f} average rating over {n_of(c['apps'], 'full-time match', 'full-time matches')}" + (" (best of the week)" if c["avg_rating"] == top_rating else ""))
+        if c["slot"] == "goalkeeper" or c["line"] == "goalkeeper":
+            if c["save_pct"] is not None: why.append(f"{c['save_pct']:.0f}% save rate ({n_of(c['saves'], 'save')})")
+            if c["clean_sheets"]: why.append(n_of(c["clean_sheets"], "clean sheet"))
+        if c["goals"] or c["assists"]:
+            t = " and ".join(x for x in (n_of(c["goals"], "goal") if c["goals"] else "", n_of(c["assists"], "assist") if c["assists"] else "") if x)
+            tags = [w for k, w in (("goals", "top scorer"), ("assists", "most assists")) if c["player"] in leads[k][1]]
+            why.append(t + (f" ({', '.join(tags)} of the week)" if tags else ""))
+        if c["motm"]: why.append(n_of(c["motm"], "Man of the Match award") + (" (most of the week)" if c["player"] in leads["motm"][1] else ""))
+        if c["line"] in ("defender", "midfielder") and c["tackles_won"]:
+            why.append(f"{n_of(c['tackles_won'], 'tackle')} won" + (" (most of the week)" if c["player"] in leads["tackles_won"][1] else ""))
+        if c["pass_pct"] and c["pass_pct"] >= 80 and c["line"] != "goalkeeper": why.append(f"{c['pass_pct']:.0f}% passing")
+        if c["win_pct"] is not None: why.append(f"won {c['win_pct']:.0f}% of their matches")
+        why[0] = why[0][0].upper() + why[0][1:]
+        if c["slot"] != c["line"]: why.append(f"picked {LINE_PLACE[c['slot']]} to complete the team (mostly played {LINE_PLACE[c['line']]})")
+        totw_rows.append({k: c[k] for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score")}
+                         | {"player_of_week": bool(potw and c["player"] == potw["player"]), "why": "; ".join(why) + "."})
+    wp_rows += players_w
+    gf_, ga_ = sum(m["goals_for"] for m in comp), sum(m["goals_against"] for m in comp)
+    week_rows.append({"week": wid, "label": label, "start": start.isoformat(), "end": end.isoformat(),
+                      "matches": len(comp), "full_time": len(full), "practice": len(wk["matches"]) - len(comp),
+                      "won": res["W"], "drawn": res["D"], "lost": res["L"], "win_pct": pct(res["W"], len(comp)),
+                      "goals_for": gf_, "goals_against": ga_, "goal_diff": gf_ - ga_,
+                      "forfeit_wins": sum(m["forfeit_by"] == "Opponent" for m in comp), "forfeit_losses": sum(m["forfeit_by"] == "EL Familia FC" for m in comp),
+                      "members_used": len(agg), "avg_rating": round(sum(p["avg_rating"] * p["apps"] for p in players_w) / max(1, sum(p["apps"] for p in players_w)), 2) if players_w else None,
+                      "player_of_week": potw["player"] if potw else None, "potw_line": potw["line"] if potw else None,
+                      "types": ", ".join(f"{t} {n}" for t, n in sorted({m['type']: sum(x['type'] == m['type'] for x in comp) for m in comp}.items()))})
+week_rows.sort(key=lambda w: w["week"])
+save("weeks", week_rows, "One row per week (Monday to Sunday, India time): matches, record, goals, forfeits, members used and the Player of the Week.")
+save("week_players", wp_rows, "Each member's stats per week over competitive full-time matches, with the score used to pick the Team of the Week.")
+save("team_of_week", totw_rows, "Team of the Week for each week: a keeper and up to three players per line, picked by score, with the reasons in words.")

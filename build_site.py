@@ -11,7 +11,7 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "docs")
 DATASETS = ["club", "matches", "match_players", "team_vs_opp", "players", "gk_matches", "keeper_recent",
-            "keeper_split", "opp_players", "opponents", "seasons", "club_split", "shapes", "player_positions", "forfeits", "dropouts", "forfeit_summary"]
+            "keeper_split", "opp_players", "opponents", "seasons", "club_split", "shapes", "player_positions", "forfeits", "dropouts", "forfeit_summary", "weeks", "week_players", "team_of_week"]
 D3 = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"
 
 latest = json.load(open(os.path.join(HERE, "latest.json")))

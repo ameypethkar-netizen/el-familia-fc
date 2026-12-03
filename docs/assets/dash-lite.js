@@ -3,7 +3,7 @@
    on the elements marked data-draw="<name>", again whenever the data arrives or the window resizes. */
 (function () {
   const DATASETS = ['club', 'matches', 'match_players', 'team_vs_opp', 'players', 'gk_matches', 'keeper_recent',
-    'keeper_split', 'opp_players', 'opponents', 'seasons', 'club_split', 'shapes', 'player_positions', 'forfeits', 'dropouts', 'forfeit_summary'];
+    'keeper_split', 'opp_players', 'opponents', 'seasons', 'club_split', 'shapes', 'player_positions', 'forfeits', 'dropouts', 'forfeit_summary', 'weeks', 'week_players', 'team_of_week'];
   const store = {};
   DATASETS.forEach((id) => { store[id] = { status: 'loading', data: [], meta: [] }; });
   const draws = new Map();
