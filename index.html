@@ -1,0 +1,1483 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap");
+/* Layout: a single scrolling matchday report. Header + form, then Team, Players, Goalkeeping, Player focus, Matches (with match detail), Opponents, EL Familia vs other clubs. */
+.efc{display:flex;flex-direction:column;gap:2.75rem;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.efc-head{display:grid;gap:var(--cds-gap-sm)}
+.efc-eyebrow{margin:0;font-size:var(--cds-font-size-caption);letter-spacing:.09em;text-transform:uppercase;color:var(--color-fg-muted)}
+.efc-title{margin:0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.04;text-wrap:balance}
+.efc-takeaway{margin:0;max-width:70ch;font-size:var(--cds-font-size-heading);line-height:1.5}
+.efc-takeaway b{font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.efc-nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);margin-top:var(--cds-gap-sm)}
+.efc-nav a{padding:.35rem .85rem;border:1px solid var(--color-border-line);border-radius:999px;color:var(--color-fg);text-decoration:none;font-size:var(--cds-font-size-caption)}
+.efc-nav a:hover{background:var(--color-panel)}
+.efc a:focus-visible,.efc button:focus-visible,.efc select:focus-visible,.efc [tabindex]:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.efc-sec{display:grid;gap:var(--cds-gap-lg);scroll-margin-top:1rem;min-width:0}
+.efc-sec>header{display:grid;gap:.35rem}
+.efc-sec h2{margin:0;font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);text-wrap:balance}
+.efc-sec h3{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.efc-sub{margin:0;color:var(--color-fg-muted);max-width:72ch;line-height:1.5}
+.efc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:var(--cds-gap-md)}
+.efc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.efc-stack{display:grid;gap:.75rem;min-width:0}
+.efc-tile{display:grid;gap:.3rem;align-content:start}
+.efc-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);letter-spacing:.05em;text-transform:uppercase}
+.efc-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.efc-v small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);color:var(--color-fg-muted)}
+.efc-n{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.efc-name{font-weight:var(--cds-font-weight-medium);overflow-wrap:anywhere}
+.efc-form{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;position:relative;min-height:3rem}
+.efc-chip{display:grid;place-items:center;width:2.7rem;padding:.3rem 0;border-radius:6px;color:var(--color-bg);line-height:1.1;cursor:pointer}
+.efc-chip b{font-size:.95rem}
+.efc-chip span{font-size:.7rem;font-variant-numeric:tabular-nums}
+.efc-chip.is-early{opacity:.55;outline:1px dashed var(--color-fg-muted);outline-offset:1px}
+.efc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:var(--cds-gap-lg)}
+.efc-chart{position:relative;min-height:240px;min-width:0}
+.efc-chart.tall{min-height:300px}
+.efc-chart svg{display:block;max-width:100%;overflow:visible}
+.efc-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.efc-chart .efc-lbl{fill:var(--color-fg)}
+.efc-chart [tabindex]{cursor:pointer}
+.efc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:.45rem .65rem;font-size:.78rem;line-height:1.4;z-index:3;white-space:nowrap;color:var(--color-fg)}
+.efc-tip div{color:var(--cds-text-secondary)}
+.efc-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.efc-sw{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px;background:var(--cds-chart-muted)}
+.efc-cmp{display:grid;gap:.85rem;min-height:12rem}
+.efc-cmp-row{display:grid;grid-template-columns:minmax(8rem,11rem) 1fr;gap:.75rem;align-items:center}
+.efc-cmp-lbl{font-size:.85rem}
+.efc-cmp-bars{display:grid;gap:3px;min-width:0}
+.efc-bar{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-variant-numeric:tabular-nums;min-width:0}
+.efc-bar i{display:block;height:12px;border-radius:3px;min-width:2px;flex:none}
+.efc-hbars{display:grid;gap:.55rem}
+.efc-hrow{display:grid;grid-template-columns:minmax(7.5rem,10rem) 1fr;gap:.75rem;align-items:center;font-size:.85rem}
+.efc-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end}
+.efc-controls label{display:grid;gap:.3rem;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.efc-tw{overflow-x:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);min-width:0}
+.efc-t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.84rem}
+.efc-t caption{text-align:left;padding:.6rem .7rem;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.efc-t th,.efc-t td{padding:.5rem .65rem;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.efc-t tbody tr:last-child td{border-bottom:0}
+.efc-t th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);vertical-align:bottom}
+.efc-t th:first-child,.efc-t td:first-child{text-align:left;position:sticky;left:0;background:var(--color-bg);z-index:1}
+.efc-card .efc-t th:first-child,.efc-card .efc-t td:first-child{background:var(--color-panel)}
+.efc-t .l{text-align:left}
+.efc-t .pos{text-transform:capitalize;color:var(--color-fg-muted)}
+.efc-t .grp{border-left:2px solid var(--color-border-line)}
+.efc-t tbody tr:hover td{background:var(--color-panel)}
+.efc-t tbody tr.is-sel td{background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.efc-t tbody tr.is-click{cursor:pointer}
+.efc-sort{all:unset;cursor:pointer;border-radius:3px}
+.efc-sort:hover{color:var(--color-fg)}
+.efc-t th[aria-sort="descending"] .efc-sort::after{content:" ▼";font-size:.65rem}
+.efc-t th[aria-sort="ascending"] .efc-sort::after{content:" ▲";font-size:.65rem}
+.efc-t th[aria-sort="descending"],.efc-t th[aria-sort="ascending"]{color:var(--color-fg)}
+.efc-link{all:unset;cursor:pointer;font-weight:var(--cds-font-weight-medium);text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:3px}
+.efc-link:hover{text-decoration-color:currentColor}
+.efc-res{display:inline-block;min-width:1.5rem;text-align:center;border-radius:4px;padding:.05rem .3rem;font-weight:600;color:var(--color-bg);font-size:.75rem}
+.efc-tag{display:inline-block;padding:.05rem .45rem;border-radius:999px;border:1px dashed var(--color-fg-muted);font-size:.72rem;color:var(--color-fg);letter-spacing:.02em}
+.efc-chip.is-practice{color:var(--color-fg);outline:1px dashed var(--color-fg-muted);outline-offset:1px}
+.efc-up{color:var(--color-ok)}.efc-down{color:var(--color-bad)}
+.efc-err{margin:0;padding:var(--cds-pad-md);color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.efc-empty{text-align:left!important;color:var(--color-fg-muted)}
+.efc-note{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:75ch;line-height:1.5}
+.efc-md-head{display:grid;gap:.35rem}
+.efc-md-score{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;font-family:var(--font-anthropic-serif);font-size:1.8rem;line-height:1.15}
+.efc-md-score .efc-res{font-family:var(--font-anthropic-sans);font-size:.85rem}
+.efc-seasons{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);list-style:none;margin:0;padding:0}
+.efc-seasons li{display:grid;gap:.15rem}
+.efc details.efc-about{border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-md)}
+.efc summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.efc dl{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:.5rem 1rem;margin:1rem 0 0;font-size:.88rem;line-height:1.5}
+.efc dt{font-weight:var(--cds-font-weight-medium)}
+.efc dd{margin:0;color:var(--color-fg-muted)}
+
+/* ===== Matchday theme: a single dark look in the spirit of a football game's menus (fan-made, no club or publisher branding). ===== */
+#dash-root{--dash-gutter:0}
+.efc{
+  --efc-pitch:#29e0c8; --efc-rival:#ff7a59; --efc-gold:#ffc83d;
+  --color-fg:#eef2f8; --color-fg-muted:#93a0b8; --color-bg:#080c15; --color-panel:#101726; --color-border-line:#1d2940;
+  --color-ok:#2fd67b; --color-bad:#ff4d6a; --color-warn:#ffbe3d;
+  --cds-chart-grid:#172134; --cds-chart-axis:#33425c; --cds-chart-reference:#c4cee0; --cds-chart-muted:#3a4760;
+  --cds-text-secondary:#93a0b8; --cds-surface-popover:#162035; --cds-border:#2a3954; --cds-shadow-popover:0 10px 30px rgba(0,0,0,.5);
+  --font-anthropic-sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-anthropic-serif:"Barlow Condensed","Arial Narrow","Roboto Condensed",ui-sans-serif,sans-serif;
+  color-scheme:dark;
+  background:var(--color-bg);color:var(--color-fg);
+  padding-block:0 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.efc .efc-head{
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding:2.5rem max(16px,env(safe-area-inset-right,0px)) 1.75rem max(16px,env(safe-area-inset-left,0px));
+  background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 26px),
+    radial-gradient(120% 140% at 0% 0%,rgba(41,224,200,.22),transparent 55%),
+    radial-gradient(90% 120% at 100% 0%,rgba(255,122,89,.16),transparent 60%),
+    linear-gradient(180deg,#0f1a30,#080c15);
+  border-bottom:1px solid var(--color-border-line);
+}
+.efc .efc-eyebrow{color:var(--efc-pitch);font-weight:600;letter-spacing:.16em}
+.efc .efc-title{font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(2.6rem,8vw,5rem);line-height:.92}
+.efc .efc-takeaway{color:#d5dcea;max-width:62ch}
+.efc .efc-takeaway b{color:var(--efc-pitch);font-weight:700}
+.efc .efc-nav a{border-radius:4px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:.72rem;background:rgba(255,255,255,.04);border-color:#2a3954;transform:skewX(-8deg)}
+.efc .efc-nav a:hover{background:var(--efc-pitch);color:#04201c;border-color:var(--efc-pitch)}
+.efc .efc-sec h2{font-family:var(--font-anthropic-serif);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1;display:flex;align-items:center;gap:.7rem}
+.efc .efc-sec h2::before{content:"";width:.55rem;height:1.6rem;background:linear-gradient(180deg,var(--efc-pitch),#1aa7d8);transform:skewX(-14deg);flex:none}
+.efc .efc-sec h3{font-family:var(--font-anthropic-serif);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem}
+.efc .efc-card{background:linear-gradient(180deg,#121b2d,#0e1524);border-color:#1d2940;border-radius:6px}
+.efc .efc-k{letter-spacing:.12em;font-weight:600;font-size:.68rem}
+.efc .efc-v{font-weight:700;font-size:2.4rem;line-height:1}
+.efc .efc-v small{font-family:var(--font-anthropic-serif);text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:.9rem}
+.efc .efc-name{font-family:var(--font-anthropic-serif);font-weight:700;font-size:1.25rem;letter-spacing:.01em}
+.efc #leaders .efc-v,.efc #team-tiles .efc-v{color:#fff}
+.efc .efc-chip{border-radius:3px;font-family:var(--font-anthropic-serif);width:2.9rem}
+.efc .efc-chip b{font-size:1.1rem;font-weight:800}
+.efc .efc-res{border-radius:3px;font-family:var(--font-anthropic-serif);font-weight:800;letter-spacing:.04em}
+.efc .efc-tag{font-family:var(--font-anthropic-serif);text-transform:uppercase;letter-spacing:.08em;font-weight:700;border-color:var(--efc-gold);color:var(--efc-gold)}
+.efc .efc-t{font-size:.85rem}
+.efc .efc-t th{text-transform:uppercase;letter-spacing:.08em;font-size:.68rem;font-weight:600;background:#0c1320}
+.efc .efc-t th:first-child{background:#0c1320}
+.efc .efc-t tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+.efc .efc-t tbody tr:hover td,.efc .efc-t tbody tr.is-sel td{background:rgba(41,224,200,.08)}
+.efc .efc-t tbody tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--efc-pitch)}
+.efc .efc-tw{border-radius:6px;background:var(--color-bg)}
+.efc .efc-link{text-decoration-color:rgba(41,224,200,.45)}
+.efc .efc-link:hover{color:var(--efc-pitch)}
+.efc .dash-select{background-color:#0c1320;color:var(--color-fg);border-color:#2a3954}
+.efc .efc-md-score{font-family:var(--font-anthropic-serif);font-weight:800;text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.4rem)}
+.efc #match-detail{border-color:#25406a;background:linear-gradient(180deg,#13203a,#0e1524)}
+.efc .efc-fanmade{margin:0;font-size:.72rem;color:var(--color-fg-muted);letter-spacing:.04em}
+.efc a:focus-visible,.efc button:focus-visible,.efc select:focus-visible,.efc [tabindex]:focus-visible{outline-color:var(--efc-pitch)}
+
+.efc .efc-grid th.efc-gh{min-width:4.2rem;text-align:center;vertical-align:bottom;line-height:1.25;white-space:normal}
+.efc .efc-grid th.efc-gh button{all:unset;cursor:pointer;display:grid;gap:.15rem;justify-items:center}
+.efc .efc-grid th.efc-gh .efc-gh-opp{display:block;max-width:5.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-weight:500;color:var(--color-fg)}
+.efc .efc-grid td{text-align:center;padding:.45rem .4rem;font-weight:600}
+.efc .efc-grid td.efc-dnp{color:#3a4760;font-weight:400}
+.efc .efc-grid td.efc-g{cursor:pointer}
+.efc .efc-grid td.efc-g:hover{outline:1px solid var(--efc-pitch);outline-offset:-1px}
+.efc .efc-grid td .efc-star{color:var(--efc-gold);font-size:.7rem;margin-left:.15rem}
+.efc .efc-scale{display:inline-flex;align-items:center;gap:.4rem}
+.efc .efc-scale i{display:inline-block;width:4.5rem;height:.6rem;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--efc-pitch) 6%,transparent),color-mix(in srgb,var(--efc-pitch) 70%,transparent))}
+
+.efc .efc-more{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.efc .efc-btn{font:inherit;font-family:var(--font-anthropic-serif);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.78rem;padding:.45rem .9rem;border:1px solid #2a3954;border-radius:4px;background:#0c1320;color:var(--color-fg);cursor:pointer}
+.efc .efc-btn:hover{border-color:var(--efc-pitch);color:var(--efc-pitch)}
+@media print{.efc .efc-more{display:none}}
+.efc .efc-pitch{min-height:260px}
+.efc .efc-pitch .efc-pl{fill:var(--color-fg);font-family:var(--font-anthropic-serif);font-weight:700;font-size:12px}
+.efc .efc-pitch .efc-pr{fill:#04201c;font-family:var(--font-anthropic-serif);font-weight:800;font-size:12px}
+/* ---- tabs ---- */
+.efc .efc-head{padding-top:1.5rem;padding-bottom:1.1rem}
+.efc .efc-title{font-size:clamp(2rem,5.5vw,3.4rem)}
+.efc .efc-takeaway{font-size:1rem}
+.efc{gap:1.5rem}
+.efc .efc-tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));margin-top:-1.5rem;
+  padding:.55rem max(16px,env(safe-area-inset-right,0px)) .55rem max(16px,env(safe-area-inset-left,0px));
+  background:rgba(8,12,21,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--color-border-line)}
+.efc .efc-tabs::-webkit-scrollbar{display:none}
+.efc .efc-tab{flex:none;font:inherit;font-family:var(--font-anthropic-serif);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.82rem;
+  padding:.5rem .9rem;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.efc .efc-tab:hover{color:var(--color-fg);background:rgba(255,255,255,.05)}
+.efc .efc-tab.is-on{color:#04201c;background:var(--efc-pitch);border-color:var(--efc-pitch)}
+.efc .efc-tab:focus-visible{outline:2px solid var(--efc-pitch);outline-offset:2px}
+.efc .efc-sec{scroll-margin-top:4rem}
+@media print{.efc .efc-tabs{display:none}.efc .efc-sec[hidden]{display:grid!important}}
+
+@media (max-width:520px){.efc-cmp-row,.efc-hrow{grid-template-columns:1fr;gap:.3rem}.efc dl{grid-template-columns:1fr}.efc dd{margin-bottom:.5rem}}
+</style>
+
+<div class="efc">
+  <header class="efc-head" id="overview">
+    <p class="efc-eyebrow">FC 27 Pro Clubs · PS5 / PC crossplay · Home ground <span data-draw="club-field" data-source="club" data-field="stadium" data-row="0" data-fmt="s">—</span></p>
+    <h1 class="efc-title">EL Familia FC</h1>
+    <p class="efc-takeaway">We won <b data-draw="club-field" data-source="club" data-field="recent_won" data-row="0">—</b> of the last <b data-draw="club-field" data-source="club" data-field="recent_played" data-row="0">—</b> competitive matches and lost <b data-draw="club-field" data-source="club" data-field="recent_lost" data-row="0">—</b>. Opponents average <b data-draw="tvo" data-source="team_vs_opp" data-field="opponents" data-where="metric=Shots per match">—</b> shots a match to our <b data-draw="tvo" data-source="team_vs_opp" data-field="us" data-where="metric=Shots per match">—</b>. With the AI in goal we concede <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=AI keeper" data-fmt="d1">—</b> a match; with a member in goal, <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=Human keeper" data-fmt="d1">—</b>.</p>
+    <p class="efc-fanmade">Fan-made club dashboard. Not affiliated with or endorsed by Electronic Arts.</p>
+  </header>
+
+  <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
+    <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-players" data-tab="players" aria-controls="players" aria-selected="false" tabindex="-1">Players</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-goalkeeping" data-tab="goalkeeping" aria-controls="goalkeeping" aria-selected="false" tabindex="-1">Goalkeeping</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-player" data-tab="player" aria-controls="player" aria-selected="false" tabindex="-1">Player focus</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-matches" data-tab="matches" aria-controls="matches" aria-selected="false" tabindex="-1">Matches</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-lineups" data-tab="lineups" aria-controls="lineups" aria-selected="false" tabindex="-1">Lineups</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-log" data-tab="log" aria-controls="log" aria-selected="false" tabindex="-1">Match log</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-opponents" data-tab="opponents" aria-controls="opponents" aria-selected="false" tabindex="-1">Opponents</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-clubs" data-tab="clubs" aria-controls="clubs" aria-selected="false" tabindex="-1">EF vs other clubs</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-about" data-tab="about" aria-controls="about" aria-selected="false" tabindex="-1">About</button>
+  </div>
+
+  <section class="efc-sec" id="team" role="tabpanel" aria-labelledby="team-h">
+    <header>
+      <h2 id="team-h">Team</h2>
+      <p class="efc-sub">The league record EA shows on the club leaderboard, the club's season history, then how the most recent matches went.</p>
+    </header>
+    <div class="efc-tiles" id="team-tiles">
+      <div class="efc-card efc-tile" id="tile-skill"><span class="efc-k">Skill rating</span><span class="efc-v" data-draw="club-field" data-source="club" data-field="skill_rating" data-row="0">—</span><span class="efc-n">EA's matchmaking rating</span></div>
+      <div class="efc-card efc-tile" id="tile-div"><span class="efc-k">Division</span><span class="efc-v"><span data-draw="club-field" data-source="club" data-field="current_division" data-row="0">—</span></span><span class="efc-n">Best ever: Division <span data-draw="club-field" data-source="club" data-field="best_division" data-row="0">—</span></span></div>
+      <div class="efc-card efc-tile" id="tile-record"><span class="efc-k">League record</span><span class="efc-v"><span data-draw="club-field" data-source="club" data-field="league_won" data-row="0">—</span><small> W </small><span data-draw="club-field" data-source="club" data-field="league_drawn" data-row="0">—</span><small> D </small><span data-draw="club-field" data-source="club" data-field="league_lost" data-row="0">—</span><small> L</small></span><span class="efc-n"><span data-draw="club-field" data-source="club" data-field="league_win_pct" data-row="0" data-fmt="d1">—</span>% won · <span data-draw="club-field" data-source="club" data-field="league_played" data-row="0">—</span> played</span></div>
+      <div class="efc-card efc-tile" id="tile-goals"><span class="efc-k">League goals</span><span class="efc-v"><span data-draw="club-field" data-source="club" data-field="league_goals_for" data-row="0">—</span><small> for </small><span data-draw="club-field" data-source="club" data-field="league_goals_against" data-row="0">—</span><small> against</small></span><span class="efc-n">Goal difference <span data-draw="club-field" data-source="club" data-field="league_goal_diff" data-row="0" data-fmt="signed">—</span></span></div>
+      <div class="efc-card efc-tile" id="tile-cs"><span class="efc-k">Clean sheets</span><span class="efc-v" data-draw="club-field" data-source="club" data-field="league_clean_sheets" data-row="0">—</span><span class="efc-n">League matches without conceding</span></div>
+      <div class="efc-card efc-tile" id="tile-moves"><span class="efc-k">Promotions / relegations</span><span class="efc-v"><span data-draw="club-field" data-source="club" data-field="promotions" data-row="0">—</span><small> up </small><span data-draw="club-field" data-source="club" data-field="relegations" data-row="0">—</span><small> down</small></span><span class="efc-n">All time: <span data-draw="club-field" data-source="club" data-field="alltime_promotions" data-row="0">—</span> up, <span data-draw="club-field" data-source="club" data-field="alltime_relegations" data-row="0">—</span> down</span></div>
+    </div>
+
+    <div class="efc-card efc-stack" id="seasons-card">
+      <h3>Season history</h3>
+      <p class="efc-note">Best division reached in each completed league season.</p>
+      <ul class="efc-seasons dash-skeleton" data-draw="seasons" data-source="seasons" aria-label="Best division by season"></ul>
+    </div>
+
+    <div class="efc-card efc-stack" id="form-card">
+      <h3>Recent form</h3>
+      <p class="efc-note">Every match in the history, oldest on the left. Faded chips with a dashed outline ended early (a quit or disconnect). Grey chips with a dashed outline are internal practice matches against Vipera FC. Select a chip for that match's details.</p>
+      <ul class="efc-form dash-skeleton" data-draw="form" data-source="matches" aria-label="Recent results, oldest first"></ul>
+    </div>
+
+    <div class="efc-two">
+      <div class="efc-card efc-stack" id="gd-card">
+        <h3>Goal difference by match</h3>
+        <p class="efc-legend"><span><span class="efc-sw" style="background:var(--color-ok)"></span>Win</span><span><span class="efc-sw" style="background:var(--color-bad)"></span>Loss</span><span><span class="efc-sw" style="background:var(--color-warn)"></span>Draw</span><span><span class="efc-sw" style="background:var(--cds-chart-muted)"></span>Practice</span><span>P playoff · L league · F friendly · I internal practice</span></p>
+        <div class="efc-chart dash-skeleton" data-draw="gd-chart" data-source="matches"></div>
+      </div>
+      <div class="efc-card efc-stack" id="cmp-card">
+        <h3>Us against our opponents</h3>
+        <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>EL Familia FC</span><span><span class="efc-sw efc-sw-opp"></span>Opponents</span><span>Average per full-time recent match</span></p>
+        <div class="efc-cmp dash-skeleton" data-draw="cmp" data-source="team_vs_opp"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="players" role="tabpanel" hidden aria-labelledby="players-h">
+    <header>
+      <h2 id="players-h">Players</h2>
+      <p class="efc-sub">Each member's numbers for EL Familia FC only; games for other clubs are in "EL Familia vs other clubs" below. "Recent" columns cover the recent full-time matches. Select a column heading to sort, or a name to open that player's page.</p>
+    </header>
+    <div class="efc-tiles" id="leaders">
+      <div class="efc-card efc-tile" id="lead-goals"><span class="efc-k">Top scorer</span><span class="efc-name" data-draw="leader" data-stat="goals" data-source="players" data-field="player">—</span><span class="efc-v" data-draw="leader-val" data-stat="goals" data-source="players" data-field="goals">—</span><span class="efc-n">goals for the club</span></div>
+      <div class="efc-card efc-tile" id="lead-assists"><span class="efc-k">Top assister</span><span class="efc-name" data-draw="leader" data-stat="assists" data-source="players" data-field="player">—</span><span class="efc-v" data-draw="leader-val" data-stat="assists" data-source="players" data-field="assists">—</span><span class="efc-n">assists for the club</span></div>
+      <div class="efc-card efc-tile" id="lead-rating"><span class="efc-k">Best average rating</span><span class="efc-name" data-draw="leader" data-stat="avg_rating" data-source="players" data-field="player">—</span><span class="efc-v" data-draw="leader-val" data-stat="avg_rating" data-source="players" data-field="avg_rating" data-fmt="d1">—</span><span class="efc-n">match rating, 20+ games</span></div>
+      <div class="efc-card efc-tile" id="lead-motm"><span class="efc-k">Most Man of the Match</span><span class="efc-name" data-draw="leader" data-stat="motm" data-source="players" data-field="player">—</span><span class="efc-v" data-draw="leader-val" data-stat="motm" data-source="players" data-field="motm">—</span><span class="efc-n">awards</span></div>
+    </div>
+
+    <div class="efc-controls" id="player-filters">
+      <label for="f-pos">Position
+        <select id="f-pos" class="dash-select">
+          <option value="">All positions</option><option value="forward">Forwards</option><option value="midfielder">Midfielders</option><option value="defender">Defenders</option><option value="goalkeeper">Goalkeepers</option>
+        </select>
+      </label>
+      <label for="f-min">Games played
+        <select id="f-min" class="dash-select">
+          <option value="1">Any</option><option value="10" selected>10 or more</option><option value="30">30 or more</option><option value="100">100 or more</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="efc-tw">
+      <table class="efc-t" id="players-table" data-sortable="players" data-source="players" data-row-key="player">
+        <caption>EL Familia FC stats per player</caption>
+        <thead><tr>
+          <th scope="col" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
+          <th scope="col" class="l" data-field="position" aria-sort="none"><button type="button" class="efc-sort" data-sort="position" data-asc="1">Pos</button></th>
+          <th scope="col" data-field="overall" aria-sort="none"><button type="button" class="efc-sort" data-sort="overall"><abbr title="Pro overall rating">OVR</abbr></button></th>
+          <th scope="col" data-field="games" aria-sort="none"><button type="button" class="efc-sort" data-sort="games">Games</button></th>
+          <th scope="col" data-field="win_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="win_pct">Win %</button></th>
+          <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
+          <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+          <th scope="col" data-field="ga_pg" aria-sort="descending"><button type="button" class="efc-sort" data-sort="ga_pg">G+A / game</button></th>
+          <th scope="col" data-field="shot_conv_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="shot_conv_pct">Shot conv. %</button></th>
+          <th scope="col" data-field="passes_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes_pg">Passes / game</button></th>
+          <th scope="col" data-field="pass_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="pass_pct">Pass %</button></th>
+          <th scope="col" data-field="tackles_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles_pg">Tackles / game</button></th>
+          <th scope="col" data-field="tackle_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackle_pct">Tackle %</button></th>
+          <th scope="col" data-field="clean_sheets" aria-sort="none"><button type="button" class="efc-sort" data-sort="clean_sheets">Clean sheets</button></th>
+          <th scope="col" data-field="avg_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="avg_rating">Rating</button></th>
+          <th scope="col" data-field="motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="motm"><abbr title="Man of the Match">MOTM</abbr></button></th>
+          <th scope="col" data-field="recent_apps" aria-sort="none"><button type="button" class="efc-sort" data-sort="recent_apps">Recent apps</button></th>
+          <th scope="col" data-field="recent_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="recent_rating">Recent rating</button></th>
+          <th scope="col" data-field="form_delta" aria-sort="none"><button type="button" class="efc-sort" data-sort="form_delta">Form vs avg</button></th>
+        </tr></thead>
+        <tbody data-draw="p-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="efc-card efc-stack" id="scatter-card">
+      <h3>Goal involvement against match rating</h3>
+      <p class="efc-note">Each dot is a player who passes the filters above. Further right means more goals plus assists per game; higher means a better average match rating. Bigger dots have played more games. Hover over or tab to a dot for its numbers.</p>
+      <div class="efc-chart tall dash-skeleton" data-draw="scatter" data-source="players"></div>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="goalkeeping" role="tabpanel" hidden aria-labelledby="gk-h">
+    <header>
+      <h2 id="gk-h">Goalkeeping</h2>
+      <p class="efc-sub">Our keeper's numbers for the club and in the recent matches they played in goal, then how the team does with a member in goal against the AI keeper.</p>
+    </header>
+    <div class="efc-tiles" id="gk-tiles">
+      <div class="efc-card efc-tile"><span class="efc-k">Keeper</span><span class="efc-name" data-draw="gk-name" data-source="keeper_recent" data-field="keeper">—</span><span class="efc-n">Kept goal in <span data-draw="gk-val" data-source="keeper_recent" data-field="matches">—</span> recent full-time matches</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Club games</span><span class="efc-v" data-draw="gk-val" data-source="players" data-field="games">—</span><span class="efc-n">Average rating <span data-draw="gk-val" data-source="players" data-field="avg_rating" data-fmt="d1">—</span></span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Clean sheets in goal</span><span class="efc-v" data-draw="gk-val" data-source="players" data-field="gk_clean_sheets">—</span><span class="efc-n"><span data-draw="gk-val" data-source="players" data-field="gk_clean_sheet_pct" data-fmt="d1">—</span>% of club games</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Save percentage</span><span class="efc-v"><span data-draw="gk-val" data-source="keeper_recent" data-field="save_pct" data-fmt="d1">—</span><small>%</small></span><span class="efc-n">Saves ÷ (saves + goals conceded), recent</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Saves per match</span><span class="efc-v" data-draw="gk-val" data-source="keeper_recent" data-field="saves_pg" data-fmt="d1">—</span><span class="efc-n">Facing <span data-draw="gk-val" data-source="keeper_recent" data-field="shots_faced_pg" data-fmt="d1">—</span> shots a match</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Conceded per match</span><span class="efc-v" data-draw="gk-val" data-source="keeper_recent" data-field="conceded_pg" data-fmt="d2">—</span><span class="efc-n">Recent rating <span data-draw="gk-val" data-source="keeper_recent" data-field="avg_rating" data-fmt="d2">—</span></span></div>
+    </div>
+
+    <div class="efc-two">
+      <div class="efc-card efc-stack" id="gk-types-card">
+        <h3>How the saves were made</h3>
+        <p class="efc-note">EA's save types over the recent full-time matches in goal. A save can count under more than one type, or none.</p>
+        <div class="efc-hbars" data-source="keeper_recent">
+          <div class="efc-hrow"><span>Good positioning</span><span data-draw="gk-type" data-source="keeper_recent" data-field="good_positioning_saves">—</span></div>
+          <div class="efc-hrow"><span>Reflex saves</span><span data-draw="gk-type" data-source="keeper_recent" data-field="reflex_saves">—</span></div>
+          <div class="efc-hrow"><span>Crosses claimed</span><span data-draw="gk-type" data-source="keeper_recent" data-field="cross_claims">—</span></div>
+          <div class="efc-hrow"><span>Diving saves</span><span data-draw="gk-type" data-source="keeper_recent" data-field="diving_saves">—</span></div>
+          <div class="efc-hrow"><span>Punches</span><span data-draw="gk-type" data-source="keeper_recent" data-field="punches">—</span></div>
+          <div class="efc-hrow"><span>Parries</span><span data-draw="gk-type" data-source="keeper_recent" data-field="parry_saves">—</span></div>
+        </div>
+      </div>
+      <div class="efc-card efc-stack" id="gk-split-card">
+        <h3>Member in goal against the AI keeper</h3>
+        <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>Member in goal</span><span><span class="efc-sw efc-sw-opp"></span>AI keeper</span><span>Recent full-time matches</span></p>
+        <div class="efc-cmp" data-source="keeper_split">
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Matches</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="matches" data-where="keeper=Human keeper" data-ci="0"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="matches" data-where="keeper=AI keeper" data-ci="1"></div></div></div>
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Goals conceded per match</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=Human keeper" data-ci="0" data-fmt="d2"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=AI keeper" data-ci="1" data-fmt="d2"></div></div></div>
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Shots faced per match</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="shots_faced_pg" data-where="keeper=Human keeper" data-ci="0" data-fmt="d1"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="shots_faced_pg" data-where="keeper=AI keeper" data-ci="1" data-fmt="d1"></div></div></div>
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Shots faced that went in, %</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="goals_per_shot_faced_pct" data-where="keeper=Human keeper" data-ci="0" data-fmt="d1"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="goals_per_shot_faced_pct" data-where="keeper=AI keeper" data-ci="1" data-fmt="d1"></div></div></div>
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Clean sheets</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="clean_sheets" data-where="keeper=Human keeper" data-ci="0"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="clean_sheets" data-where="keeper=AI keeper" data-ci="1"></div></div></div>
+          <div class="efc-cmp-row"><div class="efc-cmp-lbl">Win %</div><div class="efc-cmp-bars"><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="win_pct" data-where="keeper=Human keeper" data-ci="0" data-fmt="d1"></div><div class="efc-bar" data-draw="ks-bar" data-source="keeper_split" data-field="win_pct" data-where="keeper=AI keeper" data-ci="1" data-fmt="d1"></div></div></div>
+        </div>
+        <p class="efc-note">The member played in friendlies and the AI kept goal in playoffs and the league, so the opposition differs too.</p>
+      </div>
+    </div>
+
+    <div class="efc-tw">
+      <table class="efc-t" id="gk-table" data-source="gk_matches" data-row-key="match_id">
+        <caption>Every recent match with a member in goal, newest first</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="keeper">Keeper</th><th scope="col" data-field="score">Score</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_against">Conceded</th><th scope="col" data-field="rating">Rating</th><th scope="col" class="grp" data-field="good_positioning_saves">Positioning</th><th scope="col" data-field="reflex_saves">Reflex</th><th scope="col" data-field="cross_claims">Crosses</th><th scope="col" data-field="diving_saves">Diving</th><th scope="col" data-field="punches">Punches</th><th scope="col" data-field="parry_saves">Parries</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" class="l" data-field="note">Note</th>
+        </tr></thead>
+        <tbody data-draw="gk-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="player" role="tabpanel" hidden aria-labelledby="player-h">
+    <header>
+      <h2 id="player-h">Player focus</h2>
+      <p class="efc-sub">One player's EL Familia numbers, what they've done for other clubs, and their match-by-match ratings in the recent matches.</p>
+    </header>
+    <div class="efc-controls">
+      <label for="pf-select">Player
+        <select id="pf-select" class="dash-select" data-draw="pf-select" data-source="players"></select>
+      </label>
+    </div>
+    <div class="efc-tiles" id="pf-tiles">
+      <div class="efc-card efc-tile"><span class="efc-k">EL Familia games</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="games">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="win_pct">—</span>% won</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Goals + assists</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="goals">—</span><small> G </small><span data-draw="pf-val" data-source="players" data-field="assists">—</span><small> A</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="ga_pg" data-fmt="d2">—</span> per game</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Average rating</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="avg_rating" data-fmt="d1">—</span><span class="efc-n">Recent: <span data-draw="pf-val" data-source="players" data-field="recent_rating" data-fmt="d2">—</span> (<span data-draw="pf-delta" data-source="players" data-field="form_delta">—</span>)</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Passing</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="pass_pct">—</span><small>%</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="passes_pg" data-fmt="d1">—</span> completed per game</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Tackling</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="tackle_pct">—</span><small>%</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="tackles_pg" data-fmt="d2">—</span> won per game</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Man of the Match</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="motm">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="motm_pct" data-fmt="d1">—</span>% of games · <span data-draw="pf-val" data-source="players" data-field="clean_sheets">—</span> clean sheets</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">For other clubs</span><span class="efc-v"><span data-draw="pf-val" data-source="club_split" data-field="other_games">—</span><small> games</small></span><span class="efc-n"><span data-draw="pf-val" data-source="club_split" data-field="other_goals">—</span> G · <span data-draw="pf-val" data-source="club_split" data-field="other_assists">—</span> A · rating about <span data-draw="pf-val" data-source="club_split" data-field="other_rating" data-fmt="d1">—</span></span></div>
+    </div>
+    <div class="efc-card efc-stack" id="pf-trend-card">
+      <h3>Match rating, recent matches</h3>
+      <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>Match rating</span><span>Dashed line: their EL Familia average</span><span>Hollow dots: match ended early</span></p>
+      <div class="efc-chart dash-skeleton" data-draw="pf-trend" data-source="match_players players"></div>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="pf-table" data-source="match_players" data-row-key="key">
+        <caption>Match by match, newest first. Select a row for the full match.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" class="l" data-field="position">Played as</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="rating">Rating</th><th scope="col" data-field="motm">MOTM</th>
+        </tr></thead>
+        <tbody data-draw="pf-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="matches" role="tabpanel" hidden aria-labelledby="matches-h">
+    <header>
+      <h2 id="matches-h">Matches</h2>
+      <p class="efc-sub">Every recent match EA keeps for the club. Select a match to see both teams' stats and every player's line from that game.</p>
+    </header>
+    <div class="efc-controls">
+      <label for="f-type">Match type
+        <select id="f-type" class="dash-select">
+          <option value="">All types</option><option value="League">League</option><option value="Playoff">Playoff</option><option value="Friendly">Friendly</option><option value="Practice">Practice (internal)</option>
+        </select>
+      </label>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="matches-table" data-source="matches" data-row-key="match_id">
+        <caption>Recent matches, newest first. Paired columns read ours–theirs.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" data-field="result">Result</th><th scope="col">Shots</th><th scope="col">Pass %</th><th scope="col" data-field="tackle_pct_for">Tackle %</th><th scope="col" data-field="avg_rating">Avg rating</th><th scope="col" data-field="opp_skill_rating">Their skill rating</th><th scope="col" class="l" data-field="note">Note</th>
+        </tr></thead>
+        <tbody data-draw="m-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="efc-card efc-stack" id="match-detail" style="scroll-margin-top:1rem;gap:1.25rem">
+      <div class="efc-controls">
+        <label for="md-select">Match details
+          <select id="md-select" class="dash-select" data-draw="md-select" data-source="matches"></select>
+        </label>
+      </div>
+      <div class="efc-md-head" data-draw="md-head" data-source="matches" aria-live="polite">—</div>
+      <div class="efc-stack">
+        <h3>Our lineup</h3>
+        <p class="efc-legend"><span>Our goal on the left. Each dot is a member, with their match rating.</span><span><span style="color:var(--efc-gold)">★</span> Man of the Match</span><span>AI teammates aren't recorded.</span></p>
+        <div class="efc-chart efc-pitch" data-draw="md-pitch" data-source="match_players matches"></div>
+      </div>
+      <div class="efc-two">
+        <div class="efc-stack">
+          <h3>Team stats</h3>
+          <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>EL Familia FC</span><span><span class="efc-sw efc-sw-opp"></span>Opponent</span></p>
+          <div class="efc-cmp" data-draw="md-cmp" data-source="matches"></div>
+        </div>
+        <div class="efc-stack">
+          <h3>Players of the match</h3>
+          <p class="efc-note">The best-rated player on each side, and the Man of the Match.</p>
+          <div class="efc-hbars" data-draw="md-best" data-source="match_players opp_players"></div>
+        </div>
+      </div>
+      <div class="efc-tw">
+        <table class="efc-t" id="md-us" data-source="match_players" data-row-key="key">
+          <caption>EL Familia FC players, best rated first</caption>
+          <thead><tr>
+            <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="position">Played as</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="passes">Passes</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles">Tackles</th><th scope="col" data-field="tackles_won">Won</th><th scope="col" data-field="tackle_pct">Tackle %</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="red_cards">Red</th><th scope="col" data-field="rating">Rating</th><th scope="col" data-field="motm">MOTM</th>
+          </tr></thead>
+          <tbody data-draw="md-us"></tbody>
+        </table>
+      </div>
+      <div class="efc-tw">
+        <table class="efc-t" id="md-opp" data-source="opp_players" data-row-key="key">
+          <caption>Opponent players, best rated first</caption>
+          <thead><tr>
+            <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="position">Played as</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="passes">Passes</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles">Tackles</th><th scope="col" data-field="tackles_won">Won</th><th scope="col" data-field="tackle_pct">Tackle %</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="red_cards">Red</th><th scope="col" data-field="rating">Rating</th><th scope="col" data-field="motm">MOTM</th>
+          </tr></thead>
+          <tbody data-draw="md-opp"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="lineups" role="tabpanel" hidden aria-labelledby="lineups-h">
+    <header>
+      <h2 id="lineups-h">Lineups</h2>
+      <p class="efc-sub">Built from where each member lined up in each match: in goal, in defence, in midfield or up front. EA doesn't record exact positions (like LW or CDM) or the AI teammates who fill the gaps, so a shape here counts members only, as defenders–midfielders–forwards. Results cover competitive full-time matches.</p>
+    </header>
+    <div class="efc-two">
+      <div class="efc-card efc-stack" id="shapes-card">
+        <h3>Shapes and results</h3>
+        <div class="efc-tw">
+          <table class="efc-t" id="shape-table" data-source="shapes" data-row-key="shape">
+            <caption>Most used first</caption>
+            <thead><tr>
+              <th scope="col" data-field="lineup">Members in each line</th><th scope="col" data-field="matches">Played</th><th scope="col" data-field="won">W</th><th scope="col" data-field="drawn">D</th><th scope="col" data-field="lost">L</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="gf_pg">Scored / match</th><th scope="col" data-field="ga_pg">Conceded / match</th>
+            </tr></thead>
+            <tbody data-draw="shape-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="efc-card efc-stack" id="pos-card">
+        <h3>Who played where</h3>
+        <p class="efc-note">Appearances and average rating in each line. Brighter cells mean a higher rating.</p>
+        <div class="efc-tw">
+          <table class="efc-t efc-grid" id="pos-grid" data-source="player_positions">
+            <thead><tr><th scope="col">Player</th><th scope="col">In goal</th><th scope="col">Defence</th><th scope="col">Midfield</th><th scope="col">Attack</th></tr></thead>
+            <tbody data-draw="pos-grid"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="lineup-table" data-source="matches" data-row-key="match_id">
+        <caption>Lineup in every match, newest first. Select a row for the full match.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" class="grp" data-field="lineup_gk">In goal</th><th scope="col" data-field="lineup_def">DEF</th><th scope="col" data-field="lineup_mid">MID</th><th scope="col" data-field="lineup_fwd">FWD</th><th scope="col" data-field="players_used">Members</th><th scope="col" data-field="lineup_shape">Shape</th>
+        </tr></thead>
+        <tbody data-draw="lineup-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="log" role="tabpanel" hidden aria-labelledby="log-h">
+    <header>
+      <h2 id="log-h">Match log</h2>
+      <p class="efc-sub">The club's match history: <b data-draw="club-field" data-source="club" data-field="history_matches" data-row="0">—</b> matches from <span data-draw="club-field" data-source="club" data-field="history_from" data-row="0" data-fmt="date">—</span> to <span data-draw="club-field" data-source="club" data-field="history_to" data-row="0" data-fmt="date">—</span>. Every refresh adds new matches and keeps the old ones, even after EA stops listing them.</p>
+      <p class="efc-sub">Pick a stat to shade the grid, or filter by player and match type. Select a cell, a match heading or a table row to open that match.</p>
+    </header>
+    <div class="efc-controls" id="log-filters">
+      <label for="log-stat">Stat in the grid
+        <select id="log-stat" class="dash-select">
+          <option value="rating" selected>Match rating</option><option value="goals">Goals</option><option value="assists">Assists</option><option value="shots">Shots</option><option value="passes_made">Passes completed</option><option value="pass_pct">Pass %</option><option value="tackles_won">Tackles won</option><option value="saves">Saves</option><option value="minutes">Minutes played</option>
+        </select>
+      </label>
+      <label for="log-type">Match type
+        <select id="log-type" class="dash-select">
+          <option value="">All types</option><option value="League">League</option><option value="Playoff">Playoff</option><option value="Friendly">Friendly</option><option value="Practice">Practice (internal)</option>
+        </select>
+      </label>
+      <label for="log-player">Player
+        <select id="log-player" class="dash-select" data-draw="log-player" data-source="match_players"></select>
+      </label>
+    </div>
+
+    <div class="efc-card efc-stack" id="log-grid-card">
+      <h3>Every player, every match</h3>
+      <p class="efc-legend"><span class="efc-scale">Lower <i></i> Higher</span><span>· did not play</span><span><span style="color:var(--efc-gold)">★</span> Man of the Match</span><span>Oldest match on the left</span></p>
+      <div class="efc-tw">
+        <table class="efc-t efc-grid" id="log-grid" data-source="match_players">
+          <caption data-draw="log-cap">—</caption>
+          <thead data-draw="log-head"></thead>
+          <tbody data-draw="log-grid"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="efc-tw">
+      <table class="efc-t" id="log-table" data-sortable="log" data-source="match_players" data-row-key="key">
+        <caption>All player lines. Select a column heading to sort.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date" aria-sort="descending"><button type="button" class="efc-sort" data-sort="date">Date</button></th>
+          <th scope="col" class="l" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
+          <th scope="col" class="l" data-field="opponent" aria-sort="none"><button type="button" class="efc-sort" data-sort="opponent" data-asc="1">Opponent</button></th>
+          <th scope="col" class="l" data-field="type" aria-sort="none"><button type="button" class="efc-sort" data-sort="type" data-asc="1">Type</button></th>
+          <th scope="col" data-field="score" aria-sort="none"><button type="button" class="efc-sort" data-sort="score" data-asc="1">Score</button></th>
+          <th scope="col" class="l" data-field="position" aria-sort="none"><button type="button" class="efc-sort" data-sort="position" data-asc="1">Played as</button></th>
+          <th scope="col" data-field="minutes" aria-sort="none"><button type="button" class="efc-sort" data-sort="minutes">Min</button></th>
+          <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
+          <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+          <th scope="col" data-field="shots" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots">Shots</button></th>
+          <th scope="col" data-field="passes" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes">Passes</button></th>
+          <th scope="col" data-field="pass_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="pass_pct">Pass %</button></th>
+          <th scope="col" data-field="tackles" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles">Tackles</button></th>
+          <th scope="col" data-field="tackles_won" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles_won">Won</button></th>
+          <th scope="col" data-field="tackle_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackle_pct">Tackle %</button></th>
+          <th scope="col" data-field="saves" aria-sort="none"><button type="button" class="efc-sort" data-sort="saves">Saves</button></th>
+          <th scope="col" data-field="red_cards" aria-sort="none"><button type="button" class="efc-sort" data-sort="red_cards">Red</button></th>
+          <th scope="col" data-field="rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="rating">Rating</button></th>
+          <th scope="col" data-field="motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="motm">MOTM</button></th>
+        </tr></thead>
+        <tbody data-draw="log-rows"></tbody>
+      </table>
+    </div>
+    <div class="efc-more" id="log-more-bar">
+      <span class="efc-n" data-draw="log-count" data-source="match_players">—</span>
+      <button type="button" class="efc-btn" id="log-more">Show 25 more</button>
+      <button type="button" class="efc-btn" id="log-all">Show all</button>
+      <button type="button" class="efc-btn" id="log-less" hidden>Show fewer</button>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="opponents" role="tabpanel" hidden aria-labelledby="opp-h">
+    <header>
+      <h2 id="opp-h">Opponents</h2>
+      <p class="efc-sub">Every club we met in the recent matches, how strong they are by EA's measures, and how we did against them. Skill gap is their skill rating minus ours.</p>
+    </header>
+    <div class="efc-tw">
+      <table class="efc-t" id="opp-table" data-sortable="opps" data-source="opponents" data-row-key="club_id">
+        <caption>Recent opponents</caption>
+        <thead><tr>
+          <th scope="col" data-field="opponent" aria-sort="none"><button type="button" class="efc-sort" data-sort="opponent" data-asc="1">Opponent</button></th>
+          <th scope="col" data-field="last_met" aria-sort="descending"><button type="button" class="efc-sort" data-sort="last_met">Last met</button></th>
+          <th scope="col" data-field="played" aria-sort="none"><button type="button" class="efc-sort" data-sort="played">Played</button></th>
+          <th scope="col" data-field="won" aria-sort="none"><button type="button" class="efc-sort" data-sort="won">W</button></th>
+          <th scope="col" data-field="drawn" aria-sort="none"><button type="button" class="efc-sort" data-sort="drawn">D</button></th>
+          <th scope="col" data-field="lost" aria-sort="none"><button type="button" class="efc-sort" data-sort="lost">L</button></th>
+          <th scope="col" data-field="goals_for" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals_for">Goals for</button></th>
+          <th scope="col" data-field="goals_against" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals_against">Against</button></th>
+          <th scope="col" class="grp" data-field="skill_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="skill_rating">Their skill rating</button></th>
+          <th scope="col" data-field="skill_gap" aria-sort="none"><button type="button" class="efc-sort" data-sort="skill_gap">Skill gap</button></th>
+          <th scope="col" data-field="best_division" aria-sort="none"><button type="button" class="efc-sort" data-sort="best_division" data-asc="1">Their best division</button></th>
+          <th scope="col" data-field="their_win_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="their_win_pct">Their win %</button></th>
+          <th scope="col" data-field="their_games" aria-sort="none"><button type="button" class="efc-sort" data-sort="their_games">Their games</button></th>
+        </tr></thead>
+        <tbody data-draw="o-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="clubs" role="tabpanel" hidden aria-labelledby="clubs-h">
+    <header>
+      <h2 id="clubs-h">EL Familia vs other clubs</h2>
+      <p class="efc-sub">Each member's Pro Clubs career split in two: games for EL Familia FC, and games for every other club. "Other clubs" is their career total minus their EL Familia total.</p>
+    </header>
+    <div class="efc-card efc-stack" id="split-card">
+      <h3>Where each member's games were played</h3>
+      <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>EL Familia FC</span><span><span class="efc-sw efc-sw-opp"></span>Other clubs</span><span>Most games first</span></p>
+      <div class="efc-chart dash-skeleton" data-draw="split-chart" data-source="club_split"></div>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="split-table" data-sortable="split" data-source="club_split" data-row-key="player">
+        <caption>EF = EL Familia FC. Ratings for other clubs are estimates worked back from EA's rounded averages.</caption>
+        <thead><tr>
+          <th scope="col" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
+          <th scope="col" data-field="club_share_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_share_pct">% of career at EF</button></th>
+          <th scope="col" class="grp" data-field="club_games" aria-sort="descending"><button type="button" class="efc-sort" data-sort="club_games">EF games</button></th>
+          <th scope="col" data-field="club_goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_goals">EF goals</button></th>
+          <th scope="col" data-field="club_assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_assists">EF assists</button></th>
+          <th scope="col" data-field="club_ga_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_ga_pg">EF G+A / game</button></th>
+          <th scope="col" data-field="club_motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_motm">EF MOTM</button></th>
+          <th scope="col" data-field="club_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="club_rating">EF rating</button></th>
+          <th scope="col" class="grp" data-field="other_games" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_games">Other games</button></th>
+          <th scope="col" data-field="other_goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_goals">Other goals</button></th>
+          <th scope="col" data-field="other_assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_assists">Other assists</button></th>
+          <th scope="col" data-field="other_ga_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_ga_pg">Other G+A / game</button></th>
+          <th scope="col" data-field="other_motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_motm">Other MOTM</button></th>
+          <th scope="col" data-field="other_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="other_rating">Other rating (est.)</button></th>
+        </tr></thead>
+        <tbody data-draw="split-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="efc-sec" id="about" role="tabpanel" hidden aria-labelledby="about-h">
+    <details class="efc-about" open>
+      <summary id="about-h">About the data and how each number is worked out</summary>
+      <dl>
+        <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. It was pulled in one go, so these numbers stay as they were when it was taken. Ask Claude to refresh it.</dd>
+        <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
+        <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
+        <dt>Best division</dt><dd>The highest division reached in any season, from EA's season history.</dd>
+        <dt>Ended early</dt><dd>A match that stopped well before full time, usually because a side quit or disconnected. It counts in the form and match list but is left out of averages and "recent" stats.</dd>
+        <dt>Extra time</dt><dd>A match that ran 120 minutes. The score EA reports may include a penalty shootout, so it can differ from the goals credited to players.</dd>
+        <dt>Practice</dt><dd>Internal matches against Vipera FC, where members practise attack against defence. They are listed and can be opened, but left out of the record, averages, form, keeper and opponent figures.</dd>
+        <dt>Lineups</dt><dd>EA records only the broad line each member played in (in goal, defence, midfield or attack), not exact positions like LW or CDM, and nothing about AI teammates. A shape like 4-3-3 +GK means 4 members in defence, 3 in midfield, 3 in attack and a member in goal.</dd>
+        <dt>AI keeper</dt><dd>A match with no member in goal, so the game's computer-controlled keeper played.</dd>
+        <dt>Save %</dt><dd>Saves divided by saves plus goals conceded. Goals conceded uses the match score.</dd>
+        <dt>Save types</dt><dd>EA's own labels for how each save was made. They don't add up to total saves.</dd>
+        <dt>Other clubs</dt><dd>A member's career total minus their EL Familia total. The other-clubs rating is worked back from two rounded averages, so treat it as within about 0.1.</dd>
+        <dt>G+A / game</dt><dd>Goals plus assists, divided by games played.</dd>
+        <dt>Pass % and tackle %</dt><dd>Completed passes as a share of attempted passes; tackles won as a share of tackles attempted.</dd>
+        <dt>Rating</dt><dd>EA's 0–10 match rating, averaged over games.</dd>
+        <dt>Form vs avg</dt><dd>Average rating in recent full-time matches minus the player's overall EL Familia average. A ▲ means playing above their usual level.</dd>
+        <dt>Skill rating</dt><dd>EA's matchmaking rating for a club. Skill gap is the opponent's rating minus ours, so a positive gap means a stronger opponent.</dd>
+      </dl>
+    </details>
+  </section>
+</div>
+
+<script>
+(() => {
+  const S = window.EFC_STATE = window.EFC_STATE || {};
+  Object.assign(S, Object.assign({ tab: null, pos: '', min: 10, sortP: { k: 'ga_pg', d: -1 }, sortS: { k: 'club_games', d: -1 }, sortO: { k: 'last_met', d: -1 }, sortL: { k: 'date', d: -1 }, logLimit: 25, logStat: 'rating', logType: '', logPlayer: null, player: null, mtype: '', match: null }, S));
+  const F = { i: d3.format(','), d1: d3.format('.1f'), d2: d3.format('.2f') };
+  const fmt = (v, f) => {
+    if (v === null || v === undefined || v === '') return '—';
+    if (typeof v !== 'number') return String(v);
+    if (f === 'signed') return (v > 0 ? '+' : '') + F.i(v);
+    return (F[f] || F.i)(v);
+  };
+  const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  const whereVal = (el) => decodeURIComponent(((el.dataset.where || '').split('=')[1]) || '');
+  const get = (id) => { const d = dash.data(id); return { s: d.status, rows: d.status === 'ok' && Array.isArray(d.data) ? d.data : [] }; };
+  const worst = (...ss) => ss.find((s) => s === 'error' || s === 'missing') || ss.find((s) => s === 'loading') || ss.find((s) => s !== 'ok') || 'ok';
+  const fail = (s) => s === 'error' || s === 'missing';
+  const settle = (el, s) => { if (s !== 'loading') el.classList.remove('dash-skeleton'); };
+  const dShort = d3.utcFormat('%-d %b');
+  const day = (s) => dShort(new Date(s));
+  const resCol = (r) => (r === 'W' ? 'var(--color-ok)' : r === 'L' ? 'var(--color-bad)' : 'var(--color-warn)');
+  const colFor = (d) => (d.practice ? 'var(--cds-chart-muted)' : resCol(d.result));
+  const TYPE_LETTER = { League: 'L', Playoff: 'P', Friendly: 'F', Practice: 'I' };
+  const typeCell = (tr, d) => { const td = mk('td', 'l'); if (d.practice) td.append(mk('span', 'efc-tag', 'Practice')); else td.textContent = d.type; tr.append(td); return td; };
+  const resWord = (r) => (r === 'W' ? 'Win' : r === 'L' ? 'Loss' : 'Draw');
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const msg = (el, text, cls = 'efc-err') => el.replaceChildren(mk('p', cls, text));
+  const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const color = (i) => ['var(--efc-pitch)', 'var(--efc-rival)'][i] || 'var(--cds-chart-muted)';
+  const reduced = () => !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const scrollTo = (id) => { const e = document.getElementById(id); if (!e) return; const sec = e.closest('.efc-sec[role="tabpanel"]'); if (sec && sec.hidden && window.EFC_SHOW_TAB) window.EFC_SHOW_TAB(sec.id, { toTop: false }); requestAnimationFrame(() => e.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })); };
+
+  function tipper(wrap) {
+    const t = mk('div', 'efc-tip'); t.hidden = true; t.setAttribute('aria-hidden', 'true'); wrap.append(t);
+    return {
+      show(lines, x, y) {
+        t.replaceChildren(...lines.map((l, i) => mk(i ? 'div' : 'strong', '', l)));
+        t.hidden = false;
+        const W = wrap.clientWidth, w = t.offsetWidth, h = t.offsetHeight;
+        t.style.left = Math.max(0, Math.min(W - w, x - w / 2)) + 'px';
+        t.style.top = (y - h - 12 < 0 ? y + 14 : y - h - 12) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+  function bindTip(sel, tip, lines, wrap) {
+    const at = (ev, d) => {
+      const r = wrap.getBoundingClientRect();
+      if (ev.type === 'focus') { const b = ev.target.getBoundingClientRect(); tip.show(lines(d), b.left + b.width / 2 - r.left, b.top - r.top); }
+      else tip.show(lines(d), ev.clientX - r.left, ev.clientY - r.top);
+    };
+    sel.on('pointerenter pointermove focus', at).on('pointerleave blur', () => tip.hide());
+  }
+  const cell = (tr, text, cls) => { const td = mk('td', cls || '', text); tr.append(td); return td; };
+  const resPill = (r) => { const s = mk('span', 'efc-res', r); s.style.background = resCol(r); s.setAttribute('aria-label', resWord(r)); return s; };
+  const oneRow = (el, cols, text, cls) => { const tr = mk('tr'); const td = mk('td', cls || 'efc-empty', text); td.colSpan = cols; tr.append(td); el.append(tr); };
+  const tableState = (el, s, cols, what) => {
+    el.replaceChildren();
+    if (fail(s)) { oneRow(el, cols, `Couldn't load ${what}.`, 'efc-err'); return false; }
+    if (s !== 'ok') { oneRow(el, cols, 'Loading…'); return false; }
+    return true;
+  };
+  const sortRows = (rows, st) => rows.slice().sort((a, b) => {
+    const x = a[st.k], y = b[st.k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y, undefined, { sensitivity: 'base' }) : x - y) * st.d;
+  });
+  function barValue(el, v, max, ci, f, who) {
+    el.replaceChildren();
+    const bar = mk('i'); bar.style.width = `calc(${max ? (100 * (v || 0)) / max : 0}% - 3.5rem)`; bar.style.background = color(ci);
+    const t = mk('span', '', fmt(v, f));
+    if (who) t.setAttribute('aria-label', `${who}: ${t.textContent}`);
+    el.append(bar, t);
+  }
+
+  dash.onData(() => {
+    document.querySelectorAll('.efc-sw-us').forEach((e) => { e.style.background = color(0); });
+    document.querySelectorAll('.efc-sw-opp').forEach((e) => { e.style.background = color(1); });
+  });
+
+  // ---- shared navigation ----
+  const openMatch = (id, jump = true) => {
+    S.match = id;
+    ['m-rows', 'md-select', 'md-head', 'md-pitch', 'md-cmp', 'md-best', 'md-us', 'md-opp'].forEach((n) => dash.draw(n));
+    if (jump) scrollTo('match-detail');
+  };
+  const focusPlayer = (name) => {
+    S.player = name;
+    ['pf-select', 'pf-val', 'pf-delta', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n));
+    scrollTo('player');
+  };
+
+  // ---- club numbers ----
+  dash.draw('club-field', (el) => {
+    const { s, rows } = get('club'); settle(el, s);
+    const v = s === 'ok' && rows[0] ? rows[0][el.dataset.field] : null;
+    el.textContent = v == null ? '—' : el.dataset.fmt === 'date' ? d3.utcFormat('%-d %b %Y')(new Date(v)) : fmt(v, el.dataset.fmt);
+  });
+  dash.draw('tvo', (el) => {
+    const { s, rows } = get('team_vs_opp'); settle(el, s);
+    const r = rows.find((x) => x.metric === whereVal(el));
+    el.textContent = r ? fmt(r[el.dataset.field], 'd1') : '—';
+  });
+  dash.draw('ks', (el) => {
+    const { s, rows } = get('keeper_split'); settle(el, s);
+    const r = rows.find((x) => x.keeper === whereVal(el));
+    el.textContent = r ? fmt(r[el.dataset.field], el.dataset.fmt) : '—';
+  });
+  dash.draw('seasons', (el) => {
+    const { s, rows } = get('seasons'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the season history.");
+    el.replaceChildren();
+    rows.slice().sort((a, b) => a.season - b.season).forEach((r) => {
+      const li = mk('li');
+      li.append(mk('span', 'efc-k', r.season_name));
+      const v = mk('span', 'efc-v', 'Div ' + r.best_division); v.dataset.source = 'seasons'; v.dataset.field = 'best_division'; v.dataset.where = 'season=' + r.season;
+      v.textContent = String(r.best_division); const lab = mk('span', 'efc-n', 'best division');
+      li.append(v, lab); el.append(li);
+    });
+  });
+
+  // ---- recent form ----
+  dash.draw('form', (el) => {
+    const { s, rows } = get('matches'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the recent matches.");
+    if (s !== 'ok') return el.replaceChildren();
+    el.replaceChildren();
+    const tip = tipper(el);
+    rows.slice().sort(byDate).forEach((m) => {
+      const li = mk('li', 'efc-chip' + (m.practice ? ' is-practice' : m.complete ? '' : ' is-early'));
+      li.style.background = colFor(m);
+      li.tabIndex = 0; li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `${m.practice ? 'Practice match: ' : ''}${resWord(m.result)} ${m.score} against ${m.opponent}, ${m.type}, ${day(m.date)}${m.note ? ', ' + m.note.toLowerCase() : ''}. Open match details.`);
+      li.append(mk('b', '', m.result), mk('span', '', m.score));
+      el.append(li);
+      const lines = () => [`${resWord(m.result)} ${m.score} vs ${m.opponent}`, `${m.type} · ${day(m.date)}`].concat(m.note ? [m.note] : []);
+      const show = () => { const r = el.getBoundingClientRect(), b = li.getBoundingClientRect(); tip.show(lines(), b.left + b.width / 2 - r.left, b.top - r.top); };
+      li.addEventListener('pointerenter', show); li.addEventListener('focus', show);
+      li.addEventListener('pointerleave', () => tip.hide()); li.addEventListener('blur', () => tip.hide());
+      li.addEventListener('click', () => openMatch(m.match_id));
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m.match_id); } });
+    });
+  });
+
+  // ---- goal difference chart ----
+  dash.draw('gd-chart', (el) => {
+    const { s, rows } = get('matches'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the recent matches.");
+    if (s !== 'ok') return el.replaceChildren();
+    const data = rows.slice().sort(byDate);
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth || 600), H = 250, m = { t: 20, r: 6, b: 44, l: 30 };
+    const gd = (d) => d.goals_for - d.goals_against;
+    const x = d3.scaleBand().domain(data.map((d) => d.match_id)).range([m.l, W - m.r]).padding(0.25);
+    const mx = d3.max(data, (d) => Math.abs(gd(d))) || 1;
+    const y = d3.scaleLinear().domain([-mx, mx]).nice().range([H - m.b, m.t]);
+    const wins = data.filter((d) => d.result === 'W').length, losses = data.filter((d) => d.result === 'L').length;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', `Goal difference in each of the last ${data.length} matches, oldest first: ${wins} wins and ${losses} losses.`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', (d) => (d === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+    svg.append('g').attr('transform', `translate(${m.l - 4},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat((d) => (d > 0 ? '+' + d : d)))
+      .call((g) => g.select('.domain').remove());
+    const bw = x.bandwidth();
+    const bars = svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (d) => x(d.match_id)).attr('width', bw)
+      .attr('y', (d) => (gd(d) === 0 ? y(0) - 1 : Math.min(y(gd(d)), y(0))))
+      .attr('height', (d) => (gd(d) === 0 ? 2 : Math.abs(y(gd(d)) - y(0))))
+      .attr('rx', 2)
+      .style('fill', (d) => colFor(d)).style('fill-opacity', (d) => (d.complete || d.practice ? 1 : 0.4))
+      .style('stroke', (d) => (d.complete ? 'none' : 'var(--color-fg-muted)')).style('stroke-dasharray', '3 2')
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', (d) => `${day(d.date)}, ${d.type}: ${resWord(d.result)} ${d.score} against ${d.opponent}. Open match details.`);
+    if (bw >= 26) {
+      svg.append('g').selectAll('text').data(data).join('text').attr('class', 'efc-lbl')
+        .attr('x', (d) => x(d.match_id) + bw / 2).attr('text-anchor', 'middle')
+        .attr('y', (d) => (gd(d) >= 0 ? y(Math.max(gd(d), 0)) - 4 : y(gd(d)) + 12))
+        .style('font-size', '10px').style('pointer-events', 'none').text((d) => d.score);
+    }
+    svg.append('g').selectAll('text').data(data).join('text')
+      .attr('x', (d) => x(d.match_id) + bw / 2).attr('y', H - 6).attr('text-anchor', 'middle')
+      .style('font-size', '10px').text((d) => TYPE_LETTER[d.type] || d.type[0]);
+    bars.on('click', (ev, d) => openMatch(d.match_id)).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openMatch(d.match_id); } });
+    bindTip(bars, tipper(el), (d) => [`${resWord(d.result)} ${d.score} vs ${d.opponent}`, `${d.type} · ${day(d.date)}`, `Shots ${d.shots_for}–${d.shots_against}`].concat(d.note ? [d.note] : []).concat(['Select for match details']), el);
+  });
+
+  // ---- us vs opponents ----
+  dash.draw('cmp', (el) => {
+    const { s, rows } = get('team_vs_opp'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the team comparison.");
+    if (s !== 'ok') return el.replaceChildren();
+    el.replaceChildren();
+    rows.forEach((r) => {
+      const row = mk('div', 'efc-cmp-row');
+      const bars = mk('div', 'efc-cmp-bars');
+      const max = Math.max(r.us || 0, r.opponents || 0) * 1.08 || 1;
+      const f = r.metric.startsWith('Goals') ? 'd2' : r.metric.startsWith('Passes') ? 'i' : 'd1';
+      [['us', 0, 'EL Familia FC'], ['opponents', 1, 'Opponents']].forEach(([k, ci, who]) => {
+        const b = mk('div', 'efc-bar'); barValue(b, r[k], max, ci, f, who);
+        const v = b.lastChild; v.dataset.source = 'team_vs_opp'; v.dataset.field = k; v.dataset.where = 'metric=' + enc(r.metric);
+        bars.append(b);
+      });
+      row.append(mk('div', 'efc-cmp-lbl', r.metric), bars); el.append(row);
+    });
+  });
+
+  // ---- leaders ----
+  const leader = (rows, stat) => rows.filter((r) => r.games >= (stat === 'avg_rating' ? 20 : 1) && r[stat] != null).sort((a, b) => b[stat] - a[stat] || b.games - a.games)[0];
+  dash.draw('leader', (el) => {
+    const { s, rows } = get('players'); settle(el, s);
+    const l = s === 'ok' ? leader(rows, el.dataset.stat) : null;
+    if (l) el.dataset.where = 'player=' + enc(l.player);
+    el.textContent = l ? l.player : '—';
+  });
+  dash.draw('leader-val', (el) => {
+    const { s, rows } = get('players'); settle(el, s);
+    const l = s === 'ok' ? leader(rows, el.dataset.stat) : null;
+    if (l) el.dataset.where = 'player=' + enc(l.player);
+    el.textContent = l ? fmt(l[el.dataset.stat], el.dataset.fmt) : '—';
+  });
+
+  // ---- players table + scatter ----
+  const filtered = (rows) => rows.filter((r) => (!S.pos || r.position === S.pos) && r.games >= S.min);
+  const PCOLS = [['player'], ['position'], ['overall'], ['games'], ['win_pct'], ['goals'], ['assists'], ['ga_pg', 'd2'], ['shot_conv_pct'], ['passes_pg', 'd1'], ['pass_pct'], ['tackles_pg', 'd2'], ['tackle_pct'], ['clean_sheets'], ['avg_rating', 'd1'], ['motm'], ['recent_apps'], ['recent_rating', 'd2'], ['form_delta', 'd2']];
+  const deltaText = (v) => (v == null ? '—' : (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '') + F.d2(v));
+  dash.draw('p-rows', (el) => {
+    const { s, rows } = get('players');
+    if (!tableState(el, s, PCOLS.length, 'player stats')) return;
+    const data = sortRows(filtered(rows), S.sortP);
+    if (!data.length) return oneRow(el, PCOLS.length, 'No players match these filters.');
+    data.forEach((r) => {
+      const tr = mk('tr');
+      PCOLS.forEach(([k, f]) => {
+        if (k === 'player') { const td = mk('td'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td); return; }
+        if (k === 'position') return cell(tr, r.position, 'l pos');
+        if (k === 'form_delta') { const td = cell(tr, deltaText(r.form_delta)); if (r.form_delta != null && Math.abs(r.form_delta) >= 0.15) td.className = r.form_delta > 0 ? 'efc-up' : 'efc-down'; return; }
+        cell(tr, fmt(r[k], f));
+      });
+      el.append(tr);
+    });
+  });
+
+  dash.draw('scatter', (el) => {
+    const { s, rows } = get('players'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load player stats.");
+    if (s !== 'ok') return el.replaceChildren();
+    const data = filtered(rows).filter((r) => r.ga_pg != null && r.avg_rating);
+    el.replaceChildren();
+    if (!data.length) return msg(el, 'No players match these filters.', 'efc-note');
+    const W = Math.max(280, el.clientWidth || 600), H = 300, m = { t: 22, r: 18, b: 40, l: 38 };
+    const x = d3.scaleLinear().domain([0, (d3.max(data, (d) => d.ga_pg) || 1) * 1.08]).nice().range([m.l, W - m.r]);
+    const [lo, hi] = d3.extent(data, (d) => d.avg_rating);
+    const y = d3.scaleLinear().domain([Math.min(6, lo - 0.2), Math.max(8, hi + 0.2)]).nice().range([H - m.b, m.t]);
+    const r = d3.scaleSqrt().domain([0, d3.max(data, (d) => d.games)]).range([3, 13]);
+    const top = data.slice().sort((a, b) => b.games - a.games).slice(0, 4);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `Scatter of ${data.length} players: goals plus assists per game against average match rating. ${top.map((d) => `${d.player} ${F.d2(d.ga_pg)} per game, rating ${F.d1(d.avg_rating)}`).join('; ')}.`);
+    const nx = Math.max(2, Math.floor((W - m.l - m.r) / 70));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nx).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l - 6},0)`).call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat(d3.format('.1f'))).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Goals + assists per game →');
+    svg.append('text').attr('x', m.l - 6).attr('y', 10).text('↑ Average rating');
+    const dots = svg.append('g').selectAll('circle').data(data.slice().sort((a, b) => b.games - a.games)).join('circle')
+      .attr('cx', (d) => x(d.ga_pg)).attr('cy', (d) => y(d.avg_rating)).attr('r', (d) => r(d.games))
+      .style('fill', color(0)).style('fill-opacity', 0.72).style('stroke', 'var(--color-bg)').style('stroke-width', 1.5)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', (d) => `${d.player}, ${d.position}, ${d.games} games: ${F.d2(d.ga_pg)} goals plus assists per game, average rating ${F.d1(d.avg_rating)}. Open player page.`);
+    const labelled = data.length <= 10 ? data : data.slice().sort((a, b) => b.ga_pg + b.avg_rating / 4 - (a.ga_pg + a.avg_rating / 4)).slice(0, 7);
+    svg.append('g').selectAll('text').data(labelled).join('text').attr('class', 'efc-lbl')
+      .attr('x', (d) => x(d.ga_pg) + (x(d.ga_pg) > W - 110 ? -(r(d.games) + 4) : r(d.games) + 4))
+      .attr('text-anchor', (d) => (x(d.ga_pg) > W - 110 ? 'end' : 'start'))
+      .attr('y', (d) => y(d.avg_rating) + 4).style('font-size', '11px').style('pointer-events', 'none').text((d) => d.player);
+    const placed = [];
+    const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    svg.selectAll('text.efc-lbl').each(function (d) {
+      const b = this.getBBox(), box = { x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2 };
+      const onDot = data.some((o) => o !== d && hit(box, { x: x(o.ga_pg) - r(o.games), y: y(o.avg_rating) - r(o.games), width: 2 * r(o.games), height: 2 * r(o.games) }));
+      if (onDot || placed.some((p) => hit(p, box)) || box.y < 12) this.remove(); else placed.push(box);
+    });
+    dots.on('click', (ev, d) => focusPlayer(d.player)).on('keydown', (ev, d) => { if (ev.key === 'Enter') focusPlayer(d.player); });
+    bindTip(dots, tipper(el), (d) => [d.player, `${d.position} · ${d.games} games`, `G+A per game ${F.d2(d.ga_pg)}`, `Average rating ${F.d1(d.avg_rating)}`, 'Select to open their page'], el);
+  });
+
+  // ---- goalkeeping ----
+  const topKeeper = () => { const k = get('keeper_recent'); return k.rows.slice().sort((a, b) => b.matches - a.matches)[0] || null; };
+  dash.draw('gk-name', (el) => {
+    const { s } = get('keeper_recent'); settle(el, s);
+    const k = topKeeper(); if (k) el.dataset.where = 'keeper=' + enc(k.keeper);
+    el.textContent = k ? k.keeper : (s === 'ok' ? 'No member has kept goal recently' : '—');
+  });
+  dash.draw('gk-val', (el) => {
+    const src = el.dataset.source; const { s, rows } = get(src); const ks = get('keeper_recent').s; settle(el, worst(s, ks));
+    const k = topKeeper(); if (!k) { el.textContent = '—'; return; }
+    const keyCol = src === 'players' ? 'player' : 'keeper';
+    const r = rows.find((x) => x[keyCol] === k.keeper);
+    if (r) el.dataset.where = keyCol + '=' + enc(k.keeper);
+    el.textContent = r ? fmt(r[el.dataset.field], el.dataset.fmt) : '—';
+  });
+  dash.draw('gk-type', (el) => {
+    const { s } = get('keeper_recent'); settle(el, s);
+    const k = topKeeper(); el.replaceChildren(); el.className = 'efc-bar';
+    if (!k) { el.textContent = '—'; return; }
+    el.dataset.where = 'keeper=' + enc(k.keeper);
+    const fields = ['good_positioning_saves', 'reflex_saves', 'cross_claims', 'diving_saves', 'punches', 'parry_saves'];
+    const max = Math.max(1, ...fields.map((f) => k[f] || 0)) * 1.08;
+    barValue(el, k[el.dataset.field], max, 0, 'i');
+  });
+  dash.draw('ks-bar', (el) => {
+    const { s, rows } = get('keeper_split'); settle(el, s);
+    const f = el.dataset.field; const max = Math.max(0, ...rows.map((r) => r[f] || 0)) * 1.08;
+    const r = rows.find((x) => x.keeper === whereVal(el));
+    if (!r) { el.textContent = '—'; return; }
+    barValue(el, r[f], max, +el.dataset.ci, el.dataset.fmt, r.keeper === 'AI keeper' ? 'AI keeper' : 'Member in goal');
+  });
+  dash.draw('gk-rows', (el) => {
+    const { s, rows } = get('gk_matches');
+    if (!tableState(el, s, 17, 'goalkeeping stats')) return;
+    const data = rows.filter((r) => r.human_keeper).sort(byDate).reverse();
+    if (!data.length) return oneRow(el, 17, 'No member has kept goal in the recent matches.');
+    data.forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.match_id);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l'); cell(tr, d.keeper, 'l');
+      const sc = cell(tr, ''); sc.append(resPill(d.result), document.createTextNode(' ' + d.score));
+      [['shots_faced'], ['saves'], ['save_pct', 'd1'], ['goals_against'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, fmt(d.good_positioning_saves), 'grp');
+      [['reflex_saves'], ['cross_claims'], ['diving_saves'], ['punches'], ['parry_saves'], ['pass_pct', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.note || '', 'l efc-n');
+      el.append(tr);
+    });
+  });
+
+  // ---- player focus ----
+  const curPlayer = (rows) => {
+    if (S.player && rows.some((r) => r.player === S.player)) return S.player;
+    const c = rows.filter((r) => r.games >= 10).sort((a, b) => b.ga_pg - a.ga_pg)[0] || rows[0];
+    return c ? c.player : null;
+  };
+  dash.draw('pf-select', (sel) => {
+    const { s, rows } = get('players');
+    const list = rows.slice().sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base' }));
+    sel.replaceChildren(...(s === 'ok' ? list.map((r) => new Option(`${r.player} (${r.position}, ${r.games} games)`, r.player)) : [new Option('Loading…', '')]));
+    const cur = curPlayer(rows); if (cur) sel.value = cur;
+    sel.onchange = () => { S.player = sel.value; ['pf-val', 'pf-delta', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n)); };
+  });
+  dash.draw('pf-val', (el) => {
+    const p = get('players'); const src = el.dataset.source; const d = src === 'players' ? p : get(src);
+    settle(el, worst(p.s, d.s));
+    const name = curPlayer(p.rows); const me = d.rows.find((r) => r.player === name);
+    if (me) el.dataset.where = 'player=' + enc(name);
+    el.textContent = me ? fmt(me[el.dataset.field], el.dataset.fmt) : '—';
+  });
+  dash.draw('pf-delta', (el) => {
+    const { s, rows } = get('players'); settle(el, s);
+    const me = rows.find((r) => r.player === curPlayer(rows));
+    if (me) el.dataset.where = 'player=' + enc(me.player);
+    const v = me ? me.form_delta : null;
+    el.className = v != null && Math.abs(v) >= 0.15 ? (v > 0 ? 'efc-up' : 'efc-down') : '';
+    el.textContent = v == null ? 'no recent games' : (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '±') + F.d2(v) + ' vs average';
+  });
+  dash.draw('pf-trend', (el) => {
+    const a = get('match_players'), p = get('players');
+    const s = worst(a.s, p.s); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load match ratings.");
+    if (s !== 'ok') return el.replaceChildren();
+    const name = curPlayer(p.rows), me = p.rows.find((r) => r.player === name);
+    const data = a.rows.filter((r) => r.player === name).sort(byDate);
+    el.replaceChildren();
+    if (!data.length) return msg(el, `${name || 'This player'} hasn't played in the recent matches EA keeps.`, 'efc-note');
+    const W = Math.max(260, el.clientWidth || 600), H = 240, m = { t: 16, r: 14, b: 28, l: 34 };
+    const x = d3.scalePoint().domain(data.map((d) => d.key)).range([m.l, W - m.r]).padding(0.5);
+    const vals = data.map((d) => d.rating).concat(me && me.avg_rating ? [me.avg_rating] : []);
+    const y = d3.scaleLinear().domain([Math.min(5, d3.min(vals) - 0.3), Math.max(9, d3.max(vals) + 0.3)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `${name}'s match rating in ${data.length} recent matches, oldest first: ${data.map((d) => F.d1(d.rating)).join(', ')}.${me ? ` EL Familia average ${F.d1(me.avg_rating)}.` : ''}`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').attr('transform', `translate(${m.l - 6},0)`).call(d3.axisLeft(y).ticks(5).tickSize(0)).call((g) => g.select('.domain').remove());
+    if (me && me.avg_rating) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(me.avg_rating)).attr('y2', y(me.avg_rating)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 1.5);
+      svg.append('text').attr('x', W - m.r).attr('y', y(me.avg_rating) - 5).attr('text-anchor', 'end').text(`EL Familia average ${F.d1(me.avg_rating)}`);
+    }
+    svg.append('path').datum(data).attr('d', d3.line().x((d) => x(d.key)).y((d) => y(d.rating))).style('fill', 'none').style('stroke', color(0)).style('stroke-width', 2);
+    const every = Math.ceil(44 / Math.max(x.step(), 1));
+    svg.append('g').selectAll('text').data(data.filter((d, i) => i % every === 0 || i === data.length - 1)).join('text')
+      .attr('x', (d) => x(d.key)).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => day(d.date));
+    const dots = svg.append('g').selectAll('circle').data(data).join('circle')
+      .attr('cx', (d) => x(d.key)).attr('cy', (d) => y(d.rating)).attr('r', 5)
+      .style('fill', (d) => (d.complete ? color(0) : 'var(--color-bg)')).style('stroke', color(0)).style('stroke-width', 2)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', (d) => `${day(d.date)} against ${d.opponent}: rating ${F.d1(d.rating)}, ${d.goals} goals, ${d.assists} assists. Open match details.`);
+    dots.on('click', (ev, d) => openMatch(d.match_id)).on('keydown', (ev, d) => { if (ev.key === 'Enter') openMatch(d.match_id); });
+    bindTip(dots, tipper(el), (d) => [`${F.d1(d.rating)} vs ${d.opponent}`, `${d.type} · ${day(d.date)} · ${resWord(d.result)} ${d.score}`, `${d.goals} G · ${d.assists} A · ${d.shots} shots · ${d.pass_pct == null ? '—' : F.d1(d.pass_pct) + '%'} passing`].concat(d.motm ? ['Man of the Match'] : []).concat(d.complete ? [] : ['Match ended early']), el);
+  });
+  dash.draw('pf-rows', (el) => {
+    const a = get('match_players'), p = get('players');
+    if (!tableState(el, worst(a.s, p.s), 13, 'match lines')) return;
+    const name = curPlayer(p.rows);
+    const data = a.rows.filter((r) => r.player === name).sort(byDate).reverse();
+    if (!data.length) return oneRow(el, 13, `${name} has no matches in the recent list.`);
+    data.forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.key);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l'); typeCell(tr, d);
+      const sc = cell(tr, ''); sc.append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, d.position, 'l pos');
+      [['goals'], ['assists'], ['shots'], ['pass_pct', 'd1'], ['tackles_won'], ['saves'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.motm ? '★' : '').setAttribute('aria-label', d.motm ? 'Man of the Match' : 'No');
+      el.append(tr);
+    });
+  });
+
+  // ---- matches ----
+  dash.draw('m-rows', (el) => {
+    const { s, rows } = get('matches');
+    if (!tableState(el, s, 11, 'the match list')) return;
+    const data = rows.filter((r) => !S.mtype || r.type === S.mtype).sort(byDate).reverse();
+    if (!data.length) return oneRow(el, 11, 'No matches of this type in the recent list.');
+    const cur = curMatch(rows);
+    data.forEach((d) => {
+      const tr = mk('tr', 'is-click' + (d.match_id === cur ? ' is-sel' : '')); tr.dataset.key = enc(d.match_id);
+      if (d.match_id === cur) tr.setAttribute('aria-current', 'true');
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      cell(tr, day(d.date));
+      const td = mk('td', 'l'); const b = mk('button', 'efc-link', d.opponent); b.type = 'button';
+      b.setAttribute('aria-label', `Match details: ${d.score} against ${d.opponent} on ${day(d.date)}`);
+      b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      typeCell(tr, d); cell(tr, d.score);
+      cell(tr, '').append(resPill(d.result));
+      cell(tr, `${d.shots_for}–${d.shots_against}`);
+      cell(tr, `${fmt(d.pass_pct_for, 'd1')}–${fmt(d.pass_pct_against, 'd1')}`);
+      cell(tr, fmt(d.tackle_pct_for, 'd1')); cell(tr, fmt(d.avg_rating, 'd1')); cell(tr, fmt(d.opp_skill_rating));
+      cell(tr, d.note || '', 'l efc-n');
+      el.append(tr);
+    });
+  });
+  const curMatch = (rows) => {
+    if (S.match && rows.some((r) => r.match_id === S.match)) return S.match;
+    const c = rows.filter((r) => r.complete).sort(byDate).reverse()[0] || rows[0];
+    return c ? c.match_id : null;
+  };
+  const curMatchRow = () => { const m = get('matches'); const id = curMatch(m.rows); return m.rows.find((r) => r.match_id === id) || null; };
+  dash.draw('md-select', (sel) => {
+    const { s, rows } = get('matches');
+    sel.replaceChildren(...(s === 'ok' ? rows.slice().sort(byDate).reverse().map((r) => new Option(`${day(r.date)} · ${r.type} · ${r.result} ${r.score} vs ${r.opponent}`, r.match_id)) : [new Option('Loading…', '')]));
+    const cur = curMatch(rows); if (cur) sel.value = cur;
+    sel.onchange = () => openMatch(sel.value, false);
+  });
+  dash.draw('md-head', (el) => {
+    const { s } = get('matches');
+    if (fail(s)) return msg(el, "Couldn't load the match.");
+    const d = curMatchRow(); el.replaceChildren();
+    if (!d) { el.textContent = '—'; return; }
+    const sc = mk('div', 'efc-md-score');
+    const t = mk('span', '', `EL Familia FC ${d.score} ${d.opponent}`);
+    const sf = mk('span'); sf.dataset.source = 'matches'; sf.dataset.field = 'score'; sf.dataset.where = 'match_id=' + enc(d.match_id); sf.textContent = d.score;
+    t.replaceChildren(document.createTextNode('EL Familia FC '), sf, document.createTextNode(' ' + d.opponent));
+    sc.append(resPill(d.result), t);
+    if (d.practice) sc.append(mk('span', 'efc-tag', 'Practice · attack vs defence'));
+    const info = [`${d.type} · ${d3.utcFormat('%-d %b %Y, %H:%M UTC')(new Date(d.date))}`, `${d.minutes} minutes`, `Lineup ${d.lineup}`];
+    if (d.opp_skill_rating) info.push(`${d.opponent}: skill rating ${F.i(d.opp_skill_rating)}${d.opp_best_division ? ', best division ' + d.opp_best_division : ''}`);
+    el.append(sc, mk('p', 'efc-n', info.join(' · ')));
+    if (d.note) el.append(mk('p', 'efc-note', d.note));
+  });
+  const MD = [
+    ['Goals', 'goals_for', 'goals_against', 'i'], ['Assists', 'assists_for', 'assists_against', 'i'], ['Shots', 'shots_for', 'shots_against', 'i'],
+    ['Passes attempted', 'passes_for', 'passes_against', 'i'], ['Passes completed', 'passes_made_for', 'passes_made_against', 'i'],
+    ['Pass accuracy %', 'pass_pct_for', 'pass_pct_against', 'd1'], ['Tackles attempted', 'tackles_for', 'tackles_against', 'i'],
+    ['Tackles won', 'tackles_won_for', 'tackles_won_against', 'i'], ['Tackle success %', 'tackle_pct_for', 'tackle_pct_against', 'd1'],
+    ['Keeper saves', 'saves_for', 'saves_against', 'i'], ['Red cards', 'red_cards_for', 'red_cards_against', 'i'],
+    ['Average player rating', 'avg_rating', 'opp_avg_rating', 'd1'], ['Players used', 'players_used', 'opp_players_used', 'i'],
+  ];
+  dash.draw('md-cmp', (el) => {
+    const { s } = get('matches');
+    if (fail(s)) return msg(el, "Couldn't load the match.");
+    const d = curMatchRow(); el.replaceChildren();
+    if (!d) return;
+    MD.forEach(([label, a, b, f]) => {
+      const row = mk('div', 'efc-cmp-row'); const bars = mk('div', 'efc-cmp-bars');
+      const max = Math.max(d[a] || 0, d[b] || 0) * 1.08 || 1;
+      [[a, 0, 'EL Familia FC'], [b, 1, d.opponent]].forEach(([k, ci, who]) => {
+        const bar = mk('div', 'efc-bar'); barValue(bar, d[k], max, ci, f, who);
+        const v = bar.lastChild; v.dataset.source = 'matches'; v.dataset.field = k; v.dataset.where = 'match_id=' + enc(d.match_id);
+        bars.append(bar);
+      });
+      row.append(mk('div', 'efc-cmp-lbl', label), bars); el.append(row);
+    });
+  });
+  dash.draw('md-best', (el) => {
+    const a = get('match_players'), o = get('opp_players'); const s = worst(a.s, o.s);
+    if (fail(s)) return msg(el, "Couldn't load player lines.");
+    el.replaceChildren(); const d = curMatchRow(); if (!d || s !== 'ok') return;
+    const us = a.rows.filter((r) => r.match_id === d.match_id), them = o.rows.filter((r) => r.match_id === d.match_id);
+    const best = (rows) => rows.slice().sort((x, y) => y.rating - x.rating)[0];
+    const motm = us.find((r) => r.motm) || them.find((r) => r.motm);
+    const line = (label, r, src) => {
+      const row = mk('div', 'efc-hrow'); row.append(mk('span', 'efc-n', label));
+      const v = mk('span');
+      if (!r) { v.textContent = '—'; row.append(v); el.append(row); return; }
+      const n = mk('span', 'efc-name', r.player); n.dataset.source = src; n.dataset.field = 'player'; n.dataset.where = 'key=' + enc(r.key);
+      const rt = mk('span', 'efc-n', ''); const rv = mk('span', '', F.d1(r.rating)); rv.dataset.source = src; rv.dataset.field = 'rating'; rv.dataset.where = 'key=' + enc(r.key);
+      rt.append(document.createTextNode(' · rating '), rv, document.createTextNode(` · ${r.goals} G, ${r.assists} A`));
+      v.append(n, rt); row.append(v); el.append(row);
+    };
+    line('Our best', best(us), 'match_players');
+    line('Their best', best(them), 'opp_players');
+    line('Man of the Match', motm, us.includes(motm) ? 'match_players' : 'opp_players');
+  });
+  const LCOLS = [['minutes'], ['goals'], ['assists'], ['shots'], ['passes'], ['pass_pct', 'd1'], ['tackles'], ['tackles_won'], ['tackle_pct', 'd1'], ['saves'], ['red_cards'], ['rating', 'd1']];
+  function lineRows(el, src, who) {
+    const a = get(src), m = get('matches');
+    if (!tableState(el, worst(a.s, m.s), 15, `${who} player lines`)) return;
+    const id = curMatch(m.rows);
+    const data = a.rows.filter((r) => r.match_id === id).sort((x, y) => y.rating - x.rating);
+    if (!data.length) return oneRow(el, 15, `No ${who} player lines for this match.`);
+    data.forEach((d) => {
+      const tr = mk('tr'); tr.dataset.key = enc(d.key);
+      if (src === 'match_players') { const td = mk('td'); const b = mk('button', 'efc-link', d.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${d.player}'s player page`); b.addEventListener('click', () => focusPlayer(d.player)); td.append(b); tr.append(td); }
+      else cell(tr, d.player);
+      cell(tr, d.position, 'l pos');
+      LCOLS.forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.motm ? '★' : '').setAttribute('aria-label', d.motm ? 'Man of the Match' : 'No');
+      el.append(tr);
+    });
+  }
+  dash.draw('md-us', (el) => lineRows(el, 'match_players', 'our'));
+  dash.draw('md-opp', (el) => lineRows(el, 'opp_players', 'opponent'));
+
+  // ---- match log ----
+  const LOG_STATS = { rating: ['Match rating', 'd1'], goals: ['Goals', 'i'], assists: ['Assists', 'i'], shots: ['Shots', 'i'], passes_made: ['Passes completed', 'i'], pass_pct: ['Pass %', 'd1'], tackles_won: ['Tackles won', 'i'], saves: ['Saves', 'i'], minutes: ['Minutes played', 'i'] };
+  const logStat = () => (LOG_STATS[S.logStat] ? S.logStat : 'rating');
+  const logMatches = (rows) => rows.filter((r) => !S.logType || r.type === S.logType).sort(byDate);
+  const logLines = (rows) => rows.filter((r) => (!S.logType || r.type === S.logType) && (!S.logPlayer || r.player === S.logPlayer));
+  dash.draw('log-player', (sel) => {
+    const { s, rows } = get('match_players');
+    const names = [...new Set(rows.map((r) => r.player))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    sel.replaceChildren(new Option(s === 'ok' ? 'All players' : 'Loading…', ''), ...names.map((n) => new Option(n, n)));
+    sel.value = S.logPlayer && names.includes(S.logPlayer) ? S.logPlayer : '';
+    sel.onchange = () => { S.logPlayer = sel.value || null; S.logLimit = 25; ['log-cap', 'log-head', 'log-grid', 'log-rows', 'log-count'].forEach((n) => dash.draw(n)); };
+  });
+  dash.draw('log-cap', (el) => {
+    const m = get('matches'), a = get('match_players');
+    if (worst(m.s, a.s) !== 'ok') { el.textContent = '—'; return; }
+    const ms = logMatches(m.rows); const k = logStat();
+    const ids = new Set(ms.map((x) => x.match_id));
+    const nPlayers = new Set(logLines(a.rows).filter((l) => ids.has(l.match_id)).map((l) => l.player)).size;
+    el.textContent = `${LOG_STATS[k][0]} for ${nPlayers} player${nPlayers === 1 ? '' : 's'} across ${ms.length} match${ms.length === 1 ? '' : 'es'}`;
+  });
+  dash.draw('log-head', (el) => {
+    const m = get('matches'); el.replaceChildren();
+    const tr = mk('tr'); tr.append(mk('th', '', 'Player')); tr.firstChild.scope = 'col';
+    if (m.s === 'ok') logMatches(m.rows).forEach((d) => {
+      const th = mk('th', 'efc-gh'); th.scope = 'col';
+      const b = mk('button'); b.type = 'button';
+      b.setAttribute('aria-label', `${day(d.date)}, ${d.type}: ${resWord(d.result)} ${d.score} against ${d.opponent}. Open match details.`);
+      b.append(mk('span', '', day(d.date)), mk('span', 'efc-gh-opp', d.opponent), resPill(d.result));
+      if (d.practice) b.append(mk('span', 'efc-tag', 'Prac'));
+      b.addEventListener('click', () => openMatch(d.match_id));
+      th.append(b); tr.append(th);
+    });
+    el.append(tr);
+  });
+  dash.draw('log-grid', (el) => {
+    const m = get('matches'), a = get('match_players');
+    if (!tableState(el, worst(m.s, a.s), 2, 'the match log')) return;
+    const ms = logMatches(m.rows); const ids = new Set(ms.map((x) => x.match_id));
+    const lines = logLines(a.rows).filter((l) => ids.has(l.match_id));
+    if (!lines.length) return oneRow(el, ms.length + 1, 'No player lines match these filters.');
+    const k = logStat(), f = LOG_STATS[k][1];
+    const by = d3.group(lines, (l) => l.player);
+    const vals = lines.map((l) => l[k]).filter((v) => v != null);
+    const lo = k === 'rating' ? Math.min(5, d3.min(vals)) : 0, hi = Math.max(lo + 1e-9, d3.max(vals) || 1);
+    const players = [...by.keys()].sort((p, q) => by.get(q).length - by.get(p).length || p.localeCompare(q));
+    players.forEach((p) => {
+      const tr = mk('tr'); const th = mk('th', 'l'); th.scope = 'row';
+      const b = mk('button', 'efc-link', p); b.type = 'button'; b.setAttribute('aria-label', `Open ${p}'s player page`); b.addEventListener('click', () => focusPlayer(p));
+      th.append(b); th.style.textAlign = 'left'; tr.append(th);
+      const mine = new Map(by.get(p).map((l) => [l.match_id, l]));
+      ms.forEach((d) => {
+        const l = mine.get(d.match_id);
+        if (!l) { const td = mk('td', 'efc-dnp', '·'); td.setAttribute('aria-label', `${p} did not play against ${d.opponent} on ${day(d.date)}`); tr.append(td); return; }
+        const v = l[k]; const td = mk('td', 'efc-g');
+        const span = mk('span', '', fmt(v, f)); span.dataset.source = 'match_players'; span.dataset.field = k; span.dataset.where = 'key=' + enc(l.key);
+        td.append(span);
+        if (l.motm) { const st = mk('span', 'efc-star', '★'); st.setAttribute('aria-label', 'Man of the Match'); td.append(st); }
+        const t = v == null ? 0 : (v - lo) / (hi - lo);
+        td.style.background = `color-mix(in srgb, var(--efc-pitch) ${Math.round(6 + 64 * Math.max(0, Math.min(1, t)))}%, transparent)`;
+        if (!l.complete) td.style.opacity = '.55';
+        td.title = '';
+        td.setAttribute('aria-label', `${p} against ${d.opponent}, ${day(d.date)}: ${LOG_STATS[k][0]} ${fmt(v, f)}, ${l.position}, ${l.minutes} minutes${l.motm ? ', Man of the Match' : ''}`);
+        td.tabIndex = 0;
+        td.addEventListener('click', () => openMatch(d.match_id));
+        td.addEventListener('keydown', (e) => { if (e.key === 'Enter') openMatch(d.match_id); });
+        tr.append(td);
+      });
+      el.append(tr);
+    });
+  });
+  dash.draw('log-rows', (el) => {
+    const a = get('match_players');
+    if (!tableState(el, a.s, 19, 'the match log')) return;
+    const all = sortRows(logLines(a.rows), S.sortL);
+    if (!all.length) return oneRow(el, 19, 'No player lines match these filters.');
+    const data = all.slice(0, S.logLimit);
+    data.forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.key);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.player, 'l'); cell(tr, d.opponent, 'l'); typeCell(tr, d);
+      const sc = cell(tr, ''); sc.append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, d.position, 'l pos');
+      [['minutes'], ['goals'], ['assists'], ['shots'], ['passes'], ['pass_pct', 'd1'], ['tackles'], ['tackles_won'], ['tackle_pct', 'd1'], ['saves'], ['red_cards'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.motm ? '★' : '').setAttribute('aria-label', d.motm ? 'Man of the Match' : 'No');
+      el.append(tr);
+    });
+  });
+
+  dash.draw('log-count', (el) => {
+    const a = get('match_players'); const n = a.s === 'ok' ? logLines(a.rows).length : 0;
+    el.textContent = a.s === 'ok' ? `Showing ${Math.min(S.logLimit, n)} of ${n} player lines` : '—';
+    const more = document.getElementById('log-more'), all = document.getElementById('log-all'), less = document.getElementById('log-less');
+    if (more) more.hidden = S.logLimit >= n; if (all) all.hidden = S.logLimit >= n; if (less) less.hidden = S.logLimit <= 25;
+  });
+
+  // ---- opponents ----
+  dash.draw('o-rows', (el) => {
+    const { s, rows } = get('opponents');
+    if (!tableState(el, s, 13, 'opponents')) return;
+    sortRows(rows, S.sortO).forEach((o) => {
+      const tr = mk('tr'); tr.dataset.key = enc(o.club_id);
+      cell(tr, o.opponent); cell(tr, day(o.last_met));
+      [['played'], ['won'], ['drawn'], ['lost'], ['goals_for'], ['goals_against']].forEach(([k]) => cell(tr, fmt(o[k])));
+      cell(tr, fmt(o.skill_rating), 'grp');
+      const g = cell(tr, fmt(o.skill_gap, 'signed')); if (o.skill_gap != null && Math.abs(o.skill_gap) >= 100) g.className = o.skill_gap > 0 ? 'efc-down' : 'efc-up';
+      cell(tr, fmt(o.best_division)); cell(tr, fmt(o.their_win_pct, 'd1')); cell(tr, fmt(o.their_games));
+      el.append(tr);
+    });
+  });
+
+  // ---- EL Familia vs other clubs ----
+  dash.draw('split-chart', (el) => {
+    const { s, rows } = get('club_split'); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the club split.");
+    if (s !== 'ok') return el.replaceChildren();
+    const data = rows.filter((r) => r.career_games > 0).sort((a, b) => b.career_games - a.career_games);
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 600), row = 22, m = { t: 8, r: 64, b: 24, l: 8 };
+    const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img')
+      .attr('aria-label', `Games for EL Familia FC and for other clubs, per member. ${data.slice(0, 5).map((d) => `${d.player}: ${d.club_games} for EL Familia, ${d.other_games} elsewhere`).join('; ')}.`);
+    const probe = svg.append('g').selectAll('text').data(data).join('text').style('font-size', '12px').text((d) => d.player);
+    const lw = Math.min(150, (d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 80) + 10); probe.remove();
+    const H = m.t + data.length * row + m.b; svg.attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.career_games) || 1]).nice().range([m.l + lw, W - m.r]);
+    const y = d3.scaleBand().domain(data.map((d) => d.player)).range([m.t, H - m.b]).padding(0.25);
+    svg.append('g').selectAll('line').data(x.ticks(Math.max(2, Math.floor((W - lw) / 90)))).join('line').attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - lw) / 90))).tickSize(0).tickPadding(6)).call((g) => g.select('.domain').remove());
+    svg.append('g').selectAll('text').data(data).join('text').attr('class', 'efc-lbl').attr('x', m.l + lw - 8).attr('y', (d) => y(d.player) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end').style('font-size', '12px').text((d) => d.player);
+    const g = svg.append('g').selectAll('g').data(data).join('g').attr('tabindex', 0).attr('role', 'img')
+      .attr('aria-label', (d) => `${d.player}: ${d.club_games} games for EL Familia FC, ${d.other_games} for other clubs, ${F.d1(d.club_share_pct || 0)}% of career at EL Familia`);
+    g.append('rect').attr('x', x(0)).attr('y', (d) => y(d.player)).attr('height', y.bandwidth()).attr('width', (d) => x(d.club_games) - x(0)).attr('rx', 2).style('fill', color(0));
+    g.append('rect').attr('x', (d) => x(d.club_games)).attr('y', (d) => y(d.player)).attr('height', y.bandwidth()).attr('width', (d) => Math.max(0, x(d.career_games) - x(d.club_games))).attr('rx', 2).style('fill', color(1));
+    g.append('text').attr('x', (d) => x(d.career_games) + 5).attr('y', (d) => y(d.player) + y.bandwidth() / 2 + 4).style('font-size', '11px').text((d) => `${F.d1(d.club_share_pct || 0)}% EF`);
+    bindTip(g, tipper(el), (d) => [d.player, `EL Familia: ${d.club_games} games, ${d.club_goals} G, ${d.club_assists} A`, `Other clubs: ${d.other_games} games, ${d.other_goals} G, ${d.other_assists} A`], el);
+  });
+  dash.draw('split-rows', (el) => {
+    const { s, rows } = get('club_split');
+    if (!tableState(el, s, 14, 'the club split')) return;
+    sortRows(rows, S.sortS).forEach((r) => {
+      const tr = mk('tr');
+      cell(tr, r.player); cell(tr, fmt(r.club_share_pct, 'd1'));
+      cell(tr, fmt(r.club_games), 'grp');
+      [['club_goals'], ['club_assists'], ['club_ga_pg', 'd2'], ['club_motm'], ['club_rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      cell(tr, fmt(r.other_games), 'grp');
+      [['other_goals'], ['other_assists'], ['other_ga_pg', 'd2'], ['other_motm'], ['other_rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      el.append(tr);
+    });
+  });
+
+  // ---- lineups ----
+  const POS_COLS = ['goalkeeper', 'defender', 'midfielder', 'forward'];
+  dash.draw('shape-rows', (el) => {
+    const { s, rows } = get('shapes');
+    if (!tableState(el, s, 8, 'lineup shapes')) return;
+    if (!rows.length) return oneRow(el, 8, 'No competitive full-time matches yet.');
+    rows.forEach((r) => {
+      const tr = mk('tr'); tr.dataset.key = enc(r.shape);
+      cell(tr, r.lineup);
+      [['matches'], ['won'], ['drawn'], ['lost'], ['win_pct', 'd1'], ['gf_pg', 'd2'], ['ga_pg', 'd2']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      el.append(tr);
+    });
+  });
+  dash.draw('pos-grid', (el) => {
+    const { s, rows } = get('player_positions');
+    if (!tableState(el, s, 5, 'positions')) return;
+    const by = d3.group(rows, (r) => r.player);
+    const total = (p) => d3.sum(by.get(p), (r) => r.apps);
+    [...by.keys()].sort((a, b) => total(b) - total(a) || a.localeCompare(b)).forEach((p) => {
+      const tr = mk('tr'); const th = mk('th', 'l'); th.scope = 'row'; th.style.textAlign = 'left';
+      const b = mk('button', 'efc-link', p); b.type = 'button'; b.setAttribute('aria-label', `Open ${p}'s player page`); b.addEventListener('click', () => focusPlayer(p));
+      th.append(b); tr.append(th);
+      const mine = new Map(by.get(p).map((r) => [r.position, r]));
+      POS_COLS.forEach((pos) => {
+        const r = mine.get(pos);
+        if (!r) { const td = mk('td', 'efc-dnp', '·'); td.setAttribute('aria-label', `${p} has not played ${pos}`); tr.append(td); return; }
+        const td = mk('td');
+        const a = mk('span', '', String(r.apps)); a.dataset.source = 'player_positions'; a.dataset.field = 'apps'; a.dataset.where = 'key=' + enc(r.key);
+        const rt = mk('span', 'efc-n', ''); const rv = mk('span', '', F.d1(r.avg_rating)); rv.dataset.source = 'player_positions'; rv.dataset.field = 'avg_rating'; rv.dataset.where = 'key=' + enc(r.key);
+        rt.append(document.createTextNode(' · '), rv);
+        td.append(a, rt);
+        const t = Math.max(0, Math.min(1, (r.avg_rating - 5.5) / 3));
+        td.style.background = `color-mix(in srgb, var(--efc-pitch) ${Math.round(6 + 60 * t)}%, transparent)`;
+        td.setAttribute('aria-label', `${p} in ${pos}: ${r.apps} appearances, average rating ${F.d1(r.avg_rating)}, ${r.goals} goals, ${r.assists} assists`);
+        tr.append(td);
+      });
+      el.append(tr);
+    });
+  });
+  dash.draw('lineup-rows', (el) => {
+    const { s, rows } = get('matches');
+    if (!tableState(el, s, 10, 'lineups')) return;
+    rows.slice().sort(byDate).reverse().forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.match_id);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l'); typeCell(tr, d);
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, d.lineup_gk ? 'Member' : 'AI', 'grp');
+      [['lineup_def'], ['lineup_mid'], ['lineup_fwd'], ['players_used']].forEach(([k]) => cell(tr, fmt(d[k])));
+      cell(tr, d.lineup_shape);
+      el.append(tr);
+    });
+  });
+  dash.draw('md-pitch', (el) => {
+    const a = get('match_players'), m = get('matches'); const s = worst(a.s, m.s); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the lineup.");
+    if (s !== 'ok') return el.replaceChildren();
+    const d = curMatchRow(); el.replaceChildren(); if (!d) return;
+    const ps = a.rows.filter((r) => r.match_id === d.match_id);
+    const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(340, Math.max(230, W * 0.5))), pad = 10;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `Our lineup against ${d.opponent}: ${d.lineup}. ` + POS_COLS.map((pos) => ps.filter((p) => p.position === pos).map((p) => `${p.player} (${pos}, ${F.d1(p.rating)})`).join(', ')).filter(Boolean).join('; '));
+    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.2);
+    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'rgba(41,224,200,.04)');
+    g.append('line').attr('x1', W / 2).attr('x2', W / 2).attr('y1', pad).attr('y2', H - pad);
+    g.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', Math.min(46, H * 0.16));
+    const bw = (W - 2 * pad) * 0.15, bh = (H - 2 * pad) * 0.56;
+    g.append('rect').attr('x', pad).attr('y', H / 2 - bh / 2).attr('width', bw).attr('height', bh);
+    g.append('rect').attr('x', W - pad - bw).attr('y', H / 2 - bh / 2).attr('width', bw).attr('height', bh);
+    const X = { goalkeeper: 0.07, defender: 0.3, midfielder: 0.55, forward: 0.8 };
+    const r = Math.max(14, Math.min(19, W / 40));
+    const dots = [];
+    POS_COLS.forEach((pos) => {
+      const line = ps.filter((p) => p.position === pos).sort((p, q) => p.player.localeCompare(q.player));
+      if (pos === 'goalkeeper' && !line.length) dots.push({ ai: true, x: pad + (W - 2 * pad) * X.goalkeeper + r, y: H / 2 });
+      line.forEach((p, i) => dots.push({ p, x: pad + (W - 2 * pad) * X[pos] + (pos === 'goalkeeper' ? r : 0), y: pad + ((H - 2 * pad) * (i + 1)) / (line.length + 1) }));
+    });
+    const node = svg.append('g').selectAll('g').data(dots).join('g').attr('transform', (n) => `translate(${n.x},${n.y})`);
+    node.append('circle').attr('r', r).style('fill', (n) => (n.ai ? 'var(--cds-chart-muted)' : 'var(--efc-pitch)')).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    node.append('text').attr('class', 'efc-pr').attr('text-anchor', 'middle').attr('dy', 4).text((n) => (n.ai ? 'AI' : F.d1(n.p.rating)));
+    node.append('text').attr('class', 'efc-pl').attr('text-anchor', 'middle').attr('dy', r + 13)
+      .text((n) => (n.ai ? 'AI keeper' : n.p.player.length > 14 ? n.p.player.slice(0, 13) + '…' : n.p.player) + (n.p && n.p.motm ? ' ★' : ''));
+    const real = node.filter((n) => !n.ai).attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', (n) => `${n.p.player}, ${n.p.position}: rating ${F.d1(n.p.rating)}, ${n.p.goals} goals, ${n.p.assists} assists. Open player page.`);
+    real.on('click', (ev, n) => focusPlayer(n.p.player)).on('keydown', (ev, n) => { if (ev.key === 'Enter') focusPlayer(n.p.player); });
+    bindTip(real, tipper(el), (n) => [n.p.player, `${n.p.position} · ${n.p.minutes} min · rating ${F.d1(n.p.rating)}`, `${n.p.goals} G · ${n.p.assists} A · ${n.p.shots} shots · ${n.p.pass_pct == null ? '—' : F.d1(n.p.pass_pct) + '%'} passing`, `${n.p.tackles_won} tackles won${n.p.saves ? ` · ${n.p.saves} saves` : ''}`], el);
+  });
+
+  // ---- tabs ----
+  const TABS = [...document.querySelectorAll('.efc-tab')].map((t) => t.dataset.tab);
+  const redrawIn = (id) => { const sec = document.getElementById(id); if (!sec) return; new Set([...sec.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n)); };
+  const showTab = window.EFC_SHOW_TAB = (id, opts = {}) => {
+    if (!TABS.includes(id)) id = 'team';
+    const changed = S.tab !== id; S.tab = id;
+    document.querySelectorAll('.efc-sec[role="tabpanel"]').forEach((sec) => { sec.hidden = sec.id !== id; });
+    document.querySelectorAll('.efc-tab').forEach((t) => { const on = t.dataset.tab === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    if (dash.setLink) dash.setLink(id);
+    redrawIn(id);
+    if (opts.focusTab) { const t = document.getElementById('tab-' + id); if (t) t.focus(); }
+    if (changed && opts.toTop !== false) { const bar = document.querySelector('.efc-tabs'); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' }); }
+  };
+  document.querySelectorAll('.efc-tabs').forEach((bar) => {
+    bar.addEventListener('click', (e) => { const t = e.target.closest('.efc-tab'); if (t) showTab(t.dataset.tab); });
+    bar.addEventListener('keydown', (e) => {
+      const cur = e.target.closest('.efc-tab'); const i = TABS.indexOf(cur ? cur.dataset.tab : S.tab); let n = null;
+      if (e.key === 'ArrowRight') n = TABS[(i + 1) % TABS.length]; else if (e.key === 'ArrowLeft') n = TABS[(i - 1 + TABS.length) % TABS.length];
+      else if (e.key === 'Home') n = TABS[0]; else if (e.key === 'End') n = TABS[TABS.length - 1];
+      if (n) { e.preventDefault(); showTab(n, { focusTab: true }); }
+    });
+  });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== S.tab) showTab(h); });
+  window.addEventListener('beforeprint', () => { document.querySelectorAll('.efc-sec[role="tabpanel"]').forEach((sec) => { sec.hidden = false; }); TABS.forEach(redrawIn); });
+  window.addEventListener('afterprint', () => showTab(S.tab || 'team', { toTop: false }));
+  showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.tab || 'team'), { toTop: false });
+
+  // ---- controls (listen only; drawings redraw) ----
+  const SORTS = { players: ['sortP', 'p-rows'], split: ['sortS', 'split-rows'], opps: ['sortO', 'o-rows'], log: ['sortL', 'log-rows'] };
+  document.querySelectorAll('table[data-sortable]').forEach((tb) => {
+    tb.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-sort]'); const cfg = SORTS[tb.dataset.sortable]; if (!b || !cfg) return;
+      const st = S[cfg[0]], k = b.dataset.sort;
+      st.d = st.k === k ? -st.d : (b.dataset.asc ? 1 : -1); st.k = k;
+      tb.querySelectorAll('th[aria-sort]').forEach((th) => th.setAttribute('aria-sort', th.contains(b) ? (st.d > 0 ? 'ascending' : 'descending') : 'none'));
+      dash.draw(cfg[1]);
+    });
+  });
+  document.querySelectorAll('#f-pos').forEach((sel) => sel.addEventListener('change', () => { S.pos = sel.value; dash.draw('p-rows'); dash.draw('scatter'); }));
+  document.querySelectorAll('#f-min').forEach((sel) => sel.addEventListener('change', () => { S.min = +sel.value || 1; dash.draw('p-rows'); dash.draw('scatter'); }));
+  document.querySelectorAll('#log-stat').forEach((sel) => sel.addEventListener('change', () => { S.logStat = sel.value; ['log-cap', 'log-grid'].forEach((n) => dash.draw(n)); }));
+  document.querySelectorAll('#log-type').forEach((sel) => sel.addEventListener('change', () => { S.logType = sel.value; S.logLimit = 25; ['log-cap', 'log-head', 'log-grid', 'log-rows', 'log-count'].forEach((n) => dash.draw(n)); }));
+  const logPage = (n) => { S.logLimit = n; dash.draw('log-rows'); dash.draw('log-count'); };
+  document.querySelectorAll('#log-more').forEach((b) => b.addEventListener('click', () => logPage(S.logLimit + 25)));
+  document.querySelectorAll('#log-all').forEach((b) => b.addEventListener('click', () => logPage(100000)));
+  document.querySelectorAll('#log-less').forEach((b) => b.addEventListener('click', () => { logPage(25); const t = document.getElementById('log-table'); if (t) t.scrollIntoView({ block: 'start' }); }));
+  document.querySelectorAll('#f-type').forEach((sel) => sel.addEventListener('change', () => { S.mtype = sel.value; dash.draw('m-rows'); }));
+})();
+</script>

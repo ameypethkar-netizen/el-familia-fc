@@ -1,0 +1,354 @@
+"""Turn the club's EA Pro Clubs data into the dashboard's datasets.
+
+Inputs (both written by merge_extract.py from extracts pulled off proclubs.ea.com, platform
+common-gen5, club 679640, through the club owner's browser):
+  latest.json  - club, member and career totals from the newest extract
+  history.json - every match ever pulled, kept even after EA stops listing it
+Output: out/*.json, each {rows, meta}.
+"""
+import json, os, sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+L = json.load(open(os.path.join(HERE, "latest.json")))
+H = json.load(open(os.path.join(HERE, "history.json")))
+D = dict(L, PH=H["PH"], AH=H["AH"])
+D["matches"] = [[mid, m["type"], m["timestamp"], m["gf"], m["ga"], m["rcode"], m["opponent"], m["aggUs"], m["aggOpp"], m["players"]]
+                for mid, m in H["matches"].items()]
+CODE = open(os.path.abspath(__file__)).read()
+# Opponent side of each match, opponent club profiles and playoff history, in the shape used below.
+X = {"OH": H["OH"], "oppClubs": L["oppClubs"], "playoffAchievements": L["playoffAchievements"],
+     "opp": {mid: {"clubId": m["oppClubId"], "players": m["oppPlayers"]} for mid, m in H["matches"].items()}}
+OPP_CLUB = {str(c["clubId"]): c for c in X["oppClubs"]}
+MEMBER_NAMES = {r[0] for r in D["members"]}
+PRACTICE_OPPONENT = "Vipera FC"
+FETCHED = D["fetchedAt"]
+_ts = sorted(m["timestamp"] for m in H["matches"].values())
+HIST_FROM = datetime.fromtimestamp(_ts[0], tz=timezone.utc).strftime("%Y-%m-%d") if _ts else None
+HIST_TO = datetime.fromtimestamp(_ts[-1], tz=timezone.utc).strftime("%Y-%m-%d") if _ts else None
+OUT = os.path.join(HERE, "out")
+os.makedirs(OUT, exist_ok=True)
+
+
+POS_ORDER = ["goalkeeper", "defender", "midfielder", "forward"]
+
+
+def shape_key(ps):
+    c = {k: sum(p["pos"] == k for p in ps) for k in POS_ORDER}
+    return f"{c['defender']}-{c['midfielder']}-{c['forward']}" + (" +GK" if c["goalkeeper"] else "")
+
+
+def shape_label(ps):
+    c = {k: sum(p["pos"] == k for p in ps) for k in POS_ORDER}
+    parts = [f"{c['defender']} DEF", f"{c['midfielder']} MID", f"{c['forward']} FWD"]
+    return " · ".join(parts) + (" · member in goal" if c["goalkeeper"] else " · AI keeper")
+
+
+def pct(a, b):
+    return round(100 * a / b, 1) if b else None
+
+
+def per(a, b, nd=2):
+    return round(a / b, nd) if b else None
+
+
+def save(name, rows, what):
+    meta = [
+        {"label": "build_data.py", "value": CODE, "type": "code", "lang": "python"},
+        {"label": "Input", "value": f"EA Pro Clubs API (proclubs.ea.com, platform common-gen5, club {D['clubId']}), totals fetched {FETCHED}; match history of {len(H['matches'])} matches kept since {HIST_FROM}, last merged {H.get('lastMerged')}"},
+        {"label": "Contents", "value": what},
+    ]
+    with open(os.path.join(OUT, name + ".json"), "w") as f:
+        json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False)
+    print(name, len(rows))
+
+
+# ---- matches ---------------------------------------------------------------
+PH, AH = D["PH"], D["AH"]
+matches, lines, gk_rows, opp_lines = [], [], [], []
+SAVE_TYPES = [("reflex_saves", "reflexSaves"), ("diving_saves", "ballDiveSaves"), ("parry_saves", "parrySaves"),
+              ("cross_claims", "crossSaves"), ("punches", "punchSaves"), ("good_positioning_saves", "goodDirectionSaves")]
+for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
+    au, ao = dict(zip(AH, agg_us)), dict(zip(AH, agg_op))
+    ps = [dict(zip(PH, p)) for p in players]
+    secs = max((p["secondsPlayed"] for p in ps), default=0)
+    dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+    result = "W" if gf > ga else "L" if gf < ga else "D"
+    note = ""
+    if rcode == 10 or secs < 5000:
+        note = "Ended early"
+    elif secs >= 7000:
+        note = "Went to extra time; score may include a shootout"
+    elif au["goals"] != gf or ao["goals"] != ga:
+        note = "Score differs from player goal totals"
+    n = len(ps)
+    ox = X["opp"].get(str(mid), {"clubId": None, "players": []})
+    ops = [dict(zip(X["OH"], p)) for p in ox["players"]]
+    oc = OPP_CLUB.get(str(ox["clubId"]), {})
+    internal = any(p["playername"] in MEMBER_NAMES for p in ops)
+    early = note == "Ended early"
+    # Matches against Vipera FC are the club's internal practice games (attack vs defence), as are any
+    # where our own members played on the other side. They get their own type and stay out of
+    # competitive averages and records.
+    practice = internal or opp == PRACTICE_OPPONENT
+    mtype_label = "Practice" if practice else mtype.capitalize()
+    if practice:
+        note = (note + "; " if note else "") + "internal practice match (attack vs defence)"
+        note = note[0].upper() + note[1:]
+    counts = not early and not practice
+    for p in ops:
+        opp_lines.append({
+            "key": f"{mid}-{p['playername']}", "match_id": str(mid), "opponent": opp, "player": p["playername"],
+            "position": p["pos"], "goals": p["goals"], "assists": p["assists"], "shots": p["shots"],
+            "passes": p["passattempts"], "passes_made": p["passesmade"], "pass_pct": pct(p["passesmade"], p["passattempts"]),
+            "tackles": p["tackleattempts"], "tackles_won": p["tacklesmade"], "tackle_pct": pct(p["tacklesmade"], p["tackleattempts"]),
+            "rating": p["rating"], "motm": p["mom"], "red_cards": p["redcards"], "saves": p["saves"],
+            "minutes": round(p["secondsPlayed"] / 60)})
+    matches.append({
+        "opponent_club_id": str(ox["clubId"]) if ox["clubId"] else None,
+        "opp_skill_rating": oc.get("skillRating"), "opp_best_division": oc.get("bestDivision") or None,
+        "internal": internal, "opp_players_used": len(ops),
+        "assists_for": au["assists"], "assists_against": ao["assists"],
+        "passes_made_for": au["passesmade"], "passes_made_against": ao["passesmade"],
+        "tackles_against": ao["tackleattempts"], "tackles_won_for": au["tacklesmade"], "tackles_won_against": ao["tacklesmade"],
+        "tackle_pct_against": pct(ao["tacklesmade"], ao["tackleattempts"]),
+        "saves_for": au["saves"], "saves_against": ao["saves"],
+        "red_cards_for": au["redcards"], "red_cards_against": ao["redcards"],
+        "opp_avg_rating": per(ao["rating"], len(ops), 1) if ops else None,
+        "human_keeper": any(p["pos"] == "goalkeeper" for p in ps),
+        # Human lineup: EA records only each member's broad position, and nothing for AI teammates.
+        "lineup_gk": sum(p["pos"] == "goalkeeper" for p in ps), "lineup_def": sum(p["pos"] == "defender" for p in ps),
+        "lineup_mid": sum(p["pos"] == "midfielder" for p in ps), "lineup_fwd": sum(p["pos"] == "forward" for p in ps),
+        "lineup": shape_label(ps), "lineup_shape": shape_key(ps),
+        "opp_human_keeper": any(p["pos"] == "goalkeeper" for p in ops),
+        "match_id": str(mid), "date": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": mtype_label, "ea_type": mtype.capitalize(),
+        "opponent": opp, "goals_for": gf, "goals_against": ga, "result": result,
+        "score": f"{gf}–{ga}", "note": note, "complete": not early, "practice": practice, "counts": counts,
+        "players_used": n, "minutes": round(secs / 60),
+        "shots_for": au["shots"], "shots_against": ao["shots"],
+        "passes_for": au["passattempts"], "passes_against": ao["passattempts"],
+        "pass_pct_for": pct(au["passesmade"], au["passattempts"]),
+        "pass_pct_against": pct(ao["passesmade"], ao["passattempts"]),
+        "tackles_for": au["tackleattempts"], "tackle_pct_for": pct(au["tacklesmade"], au["tackleattempts"]),
+        "avg_rating": per(au["rating"], n, 1),
+    })
+    keeper = next((p for p in ps if p["pos"] == "goalkeeper"), None)
+    gk_rows.append({
+        "match_id": str(mid), "date": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": mtype_label, "ea_type": mtype.capitalize(), "opponent": opp,
+        "score": f"{gf}–{ga}", "result": result, "complete": not early, "practice": practice, "counts": counts, "note": note,
+        "keeper": keeper["playername"] if keeper else "AI keeper",
+        "human_keeper": bool(keeper),
+        "goals_against": ga, "shots_faced": ao["shots"],
+        "saves": keeper["saves"] if keeper else None,
+        "save_pct": pct(keeper["saves"], keeper["saves"] + ga) if keeper else None,
+        "clean_sheet": ga == 0,
+        "rating": keeper["rating"] if keeper else None,
+        "motm": keeper["mom"] if keeper else None,
+        "passes": keeper["passattempts"] if keeper else None,
+        "pass_pct": pct(keeper["passesmade"], keeper["passattempts"]) if keeper else None,
+        **{k: (keeper[s] if keeper else None) for k, s in SAVE_TYPES},
+        "minutes": round(keeper["secondsPlayed"] / 60) if keeper else round(secs / 60),
+    })
+    for p in ps:
+        lines.append({
+            "key": f"{mid}-{p['playername']}", "match_id": str(mid), "date": dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "type": mtype_label, "ea_type": mtype.capitalize(), "opponent": opp, "score": f"{gf}–{ga}", "result": result,
+            "complete": not early, "practice": practice, "counts": counts,
+            "player": p["playername"], "position": p["pos"], "goals": p["goals"], "assists": p["assists"],
+            "shots": p["shots"], "passes": p["passattempts"], "passes_made": p["passesmade"],
+            "pass_pct": pct(p["passesmade"], p["passattempts"]),
+            "tackles": p["tackleattempts"], "tackles_won": p["tacklesmade"],
+            "tackle_pct": pct(p["tacklesmade"], p["tackleattempts"]),
+            "rating": p["rating"], "motm": p["mom"], "red_cards": p["redcards"], "saves": p["saves"],
+            "minutes": round(p["secondsPlayed"] / 60),
+        })
+matches.sort(key=lambda m: m["date"])
+lines.sort(key=lambda l: (l["date"], l["player"]))
+opp_lines.sort(key=lambda l: (l["match_id"], -l["rating"]))
+save("opp_players", opp_lines, "One row per opponent player per recent match: their stat line against us.")
+
+# opponents: their club profile and our record against them
+opps = {}
+for m in matches:
+    if not m["opponent_club_id"] or m["practice"]: continue
+    o = opps.setdefault(m["opponent_club_id"], {"club_id": m["opponent_club_id"], "opponent": m["opponent"], "played": 0, "won": 0, "drawn": 0, "lost": 0, "goals_for": 0, "goals_against": 0, "last_met": m["date"]})
+    o["opponent"] = m["opponent"]; o["last_met"] = max(o["last_met"], m["date"])
+    o["played"] += 1; o["goals_for"] += m["goals_for"]; o["goals_against"] += m["goals_against"]
+    o[{"W": "won", "D": "drawn", "L": "lost"}[m["result"]]] += 1
+opp_rows = []
+for cid, o in opps.items():
+    c = OPP_CLUB.get(cid, {})
+    o.update({"skill_rating": c.get("skillRating"), "best_division": c.get("bestDivision") or None,
+              "their_games": c.get("gamesPlayed"), "their_win_pct": pct(c.get("wins", 0), c.get("gamesPlayed", 0)),
+              "skill_gap": (c.get("skillRating") - D["overall"]["skillRating"]) if c.get("skillRating") else None})
+    opp_rows.append(o)
+opp_rows.sort(key=lambda o: o["last_met"], reverse=True)
+save("opponents", opp_rows, "Each club we met in the recent matches: their EA skill rating, best division and record, and our results against them.")
+
+seasons = [{"season": int(s["seasonId"]), "season_name": f"Season {int(s['seasonId'])}", "best_division": int(s["bestDivision"]),
+            "best_finish_group": int(s["bestFinishGroup"])} for s in X["playoffAchievements"]]
+seasons.sort(key=lambda s: s["season"])
+save("seasons", seasons, "The club's best division reached in each completed league season, from EA's playoff achievements.")
+
+gk_rows.sort(key=lambda r: r["date"])
+save("gk_matches", gk_rows, "One row per recent match: who kept goal (a member or the AI keeper), the shots they faced, saves, save type and rating. Goals against is the match score.")
+
+# keeper split: human keeper vs AI keeper, full-time matches only
+split = []
+for label, rows in (("Human keeper", [r for r in gk_rows if r["human_keeper"] and r["counts"]]),
+                    ("AI keeper", [r for r in gk_rows if not r["human_keeper"] and r["counts"]])):
+    n = len(rows)
+    ga_ = sum(r["goals_against"] for r in rows); sh = sum(r["shots_faced"] for r in rows)
+    split.append({"keeper": label, "matches": n, "goals_against": ga_, "conceded_pg": per(ga_, n),
+                  "shots_faced_pg": per(sh, n, 1), "goals_per_shot_faced_pct": pct(ga_, sh),
+                  "clean_sheets": sum(1 for r in rows if r["clean_sheet"]),
+                  "won": sum(1 for r in rows if r["result"] == "W"), "win_pct": pct(sum(1 for r in rows if r["result"] == "W"), n)})
+kr = []
+for name in sorted({r["keeper"] for r in gk_rows if r["human_keeper"]}):
+    rows = [r for r in gk_rows if r["keeper"] == name and r["counts"]]
+    n = len(rows); sv = sum(r["saves"] for r in rows); ga_ = sum(r["goals_against"] for r in rows)
+    kr.append({"keeper": name, "matches": n, "saves": sv, "saves_pg": per(sv, n, 1), "goals_against": ga_,
+               "conceded_pg": per(ga_, n), "save_pct": pct(sv, sv + ga_),
+               "shots_faced_pg": per(sum(r["shots_faced"] for r in rows), n, 1),
+               "clean_sheets": sum(1 for r in rows if r["clean_sheet"]),
+               "avg_rating": per(sum(r["rating"] for r in rows), n, 2), "motm": sum(r["motm"] for r in rows),
+               **{k: sum(r[k] for r in rows) for k, _ in SAVE_TYPES}})
+save("keeper_recent", kr, "Each member who kept goal: totals over the recent full-time matches they played in goal.")
+
+save("keeper_split", split,"Recent full-time matches with a member in goal against those with the AI keeper.")
+
+save("matches", matches,"The club's most recent matches EA keeps: league, playoff and friendly, one row per match.")
+save("match_players", lines, "One row per player per recent match: that player's stat line.")
+
+# ---- team vs opponents (complete matches only) -----------------------------
+full = [m for m in matches if m["counts"]]
+def tot(k): return sum(m[k] for m in full)
+raw = {str(m[0]): (dict(zip(AH, m[7])), dict(zip(AH, m[8]))) for m in D["matches"]}
+U = {k: sum(raw[m["match_id"]][0][k] for m in full) for k in AH}
+O = {k: sum(raw[m["match_id"]][1][k] for m in full) for k in AH}
+GF, GA, N = tot("goals_for"), tot("goals_against"), len(full)
+team = [
+    {"metric": "Goals per match", "us": per(GF, N), "opponents": per(GA, N)},
+    {"metric": "Shots per match", "us": per(U["shots"], N, 1), "opponents": per(O["shots"], N, 1)},
+    {"metric": "Shot conversion %", "us": pct(GF, U["shots"]), "opponents": pct(GA, O["shots"])},
+    {"metric": "Passes per match", "us": per(U["passattempts"], N, 0), "opponents": per(O["passattempts"], N, 0)},
+    {"metric": "Pass accuracy %", "us": pct(U["passesmade"], U["passattempts"]), "opponents": pct(O["passesmade"], O["passattempts"])},
+    {"metric": "Tackles per match", "us": per(U["tackleattempts"], N, 1), "opponents": per(O["tackleattempts"], N, 1)},
+    {"metric": "Tackle success %", "us": pct(U["tacklesmade"], U["tackleattempts"]), "opponents": pct(O["tacklesmade"], O["tackleattempts"])},
+]
+save("team_vs_opp", team, f"Averages over the {N} recent matches that ran to full time, ours against our opponents'.")
+
+# ---- club -----------------------------------------------------------------
+o, lb = D["overall"], D["lb"]
+recent = {"W": 0, "D": 0, "L": 0}
+comp = [m for m in matches if not m["practice"]]
+for m in comp: recent[m["result"]] += 1
+club = [{
+    "name": D["info"]["name"], "stadium": D["info"]["stadium"], "skill_rating": o["skillRating"],
+    "current_division": lb["currentDivision"],
+    # best ever: the better of the leaderboard field and the overall stats (the leaderboard one can lag)
+    "best_division": min(d for d in (lb["bestDivision"], o["bestDivision"]) if d),
+    "league_played": lb["gamesPlayed"], "league_won": lb["wins"], "league_drawn": lb["ties"], "league_lost": lb["losses"],
+    "league_win_pct": pct(lb["wins"], lb["gamesPlayed"]), "league_goals_for": lb["goals"], "league_goals_against": lb["goalsAgainst"],
+    "league_goal_diff": lb["goals"] - lb["goalsAgainst"], "league_clean_sheets": lb["cleanSheets"], "league_points": lb["points"],
+    "promotions": lb["promotions"], "relegations": lb["relegations"], "playoff_played": lb["gamesPlayedPlayoff"],
+    "alltime_played": o["gamesPlayed"], "alltime_won": o["wins"], "alltime_drawn": o["ties"], "alltime_lost": o["losses"],
+    "alltime_win_pct": pct(o["wins"], o["gamesPlayed"]), "alltime_goals_for": o["goals"], "alltime_goals_against": o["goalsAgainst"],
+    "alltime_promotions": o["promotions"], "alltime_relegations": o["relegations"],
+    "history_matches": len(matches), "history_from": HIST_FROM, "history_to": HIST_TO,
+    "recent_played": len(comp), "practice_played": len(matches) - len(comp), "recent_won": recent["W"], "recent_drawn": recent["D"], "recent_lost": recent["L"],
+    "squad_size": sum(1 for m in D["members"] if m[4] > 0),
+}]
+save("club", club, "Club summary: the leaderboard record EA shows for the club, all-time totals, and the record over the recent matches.")
+
+# ---- players ---------------------------------------------------------------
+MH = D["MH"]
+rec = {}
+for l in lines:
+    if not l["counts"]: continue
+    r = rec.setdefault(l["player"], {"apps": 0, "g": 0, "a": 0, "rt": 0.0, "pm": 0, "pa": 0, "sh": 0, "tk": 0, "tw": 0, "mom": 0})
+    r["apps"] += 1; r["g"] += l["goals"]; r["a"] += l["assists"]; r["rt"] += l["rating"]
+    r["pm"] += l["passes_made"]; r["pa"] += l["passes"]; r["sh"] += l["shots"]; r["tk"] += l["tackles"]; r["tw"] += l["tackles_won"]; r["mom"] += l["motm"]
+players = []
+for row in D["members"]:
+    m = dict(zip(MH, row))
+    gp = m["gamesPlayed"]
+    if not gp: continue
+    r = rec.get(m["name"])
+    players.append({
+        "player": m["name"], "position": m["favoritePosition"], "overall": m["proOverall"], "height_cm": m["proHeight"],
+        "games": gp, "win_pct": m["winRate"], "goals": m["goals"], "assists": m["assists"], "g_plus_a": m["goals"] + m["assists"],
+        "goals_pg": per(m["goals"], gp), "assists_pg": per(m["assists"], gp), "ga_pg": per(m["goals"] + m["assists"], gp),
+        "shot_conv_pct": m["shotSuccessRate"], "passes_made": m["passesMade"], "passes_pg": per(m["passesMade"], gp, 1),
+        "pass_pct": m["passSuccessRate"], "tackles_won": m["tacklesMade"], "tackles_pg": per(m["tacklesMade"], gp, 2),
+        "tackle_pct": m["tackleSuccessRate"], "avg_rating": m["ratingAve"], "motm": m["manOfTheMatch"],
+        "motm_pct": pct(m["manOfTheMatch"], gp), "clean_sheets": m["cleanSheetsDef"] + m["cleanSheetsGK"], "red_cards": m["redCards"],
+        "gk_clean_sheets": m["cleanSheetsGK"], "gk_clean_sheet_pct": pct(m["cleanSheetsGK"], gp) if m["favoritePosition"] == "goalkeeper" else None,
+        "recent_apps": r["apps"] if r else 0,
+        "recent_goals": r["g"] if r else 0, "recent_assists": r["a"] if r else 0,
+        "recent_rating": round(r["rt"] / r["apps"], 2) if r else None,
+        "recent_pass_pct": pct(r["pm"], r["pa"]) if r else None,
+        "form_delta": round(r["rt"] / r["apps"] - m["ratingAve"], 2) if r else None,
+    })
+players.sort(key=lambda p: -p["games"])
+save("players", players, "Each member's stats for EL Familia FC (games, goals, passing, tackling, ratings), plus their form over the recent full-time matches.")
+
+career = [dict(zip(D["careerH"], c)) for c in D["career"] if c[1] > 0]
+for c in career:
+    c["player"] = c.pop("name"); c["games"] = c.pop("gamesPlayed"); c["motm"] = c.pop("manOfTheMatch"); c["avg_rating"] = c.pop("ratingAve")
+    c["g_plus_a_pg"] = per(c["goals"] + c["assists"], c["games"])
+career.sort(key=lambda c: -c["games"])
+save("career", career, "Each member's Pro Clubs career across every club they've played for, not just this one.")
+
+# El Familia vs other clubs: career minus club totals
+club_by = {dict(zip(MH, r))["name"]: dict(zip(MH, r)) for r in D["members"]}
+split_rows = []
+for c in career:
+    m = club_by.get(c["player"])
+    if not m: continue
+    cg, og = m["gamesPlayed"], c["games"] - m["gamesPlayed"]
+    row = {"player": c["player"], "position": m["favoritePosition"] or None,
+           "club_games": cg, "club_goals": m["goals"], "club_assists": m["assists"], "club_motm": m["manOfTheMatch"],
+           "club_ga_pg": per(m["goals"] + m["assists"], cg), "club_rating": m["ratingAve"] if cg else None,
+           "other_games": og, "other_goals": c["goals"] - m["goals"], "other_assists": c["assists"] - m["assists"],
+           "other_motm": c["motm"] - m["manOfTheMatch"],
+           "other_ga_pg": per(c["goals"] + c["assists"] - m["goals"] - m["assists"], og),
+           # EA gives ratings to one decimal, so this back-calculated average is an estimate.
+           "other_rating": round((c["avg_rating"] * c["games"] - m["ratingAve"] * cg) / og, 1) if og > 0 else None,
+           "career_games": c["games"], "club_share_pct": pct(cg, c["games"])}
+    split_rows.append(row)
+split_rows.sort(key=lambda r: -r["career_games"])
+# ---- lineups: shapes and who played where (competitive full-time matches only) ----
+counted = [m for m in matches if m["counts"]]
+shapes = {}
+for m in counted:
+    s_ = shapes.setdefault(m["lineup_shape"], {"shape": m["lineup_shape"], "lineup": m["lineup"], "def": m["lineup_def"], "mid": m["lineup_mid"],
+                                                  "fwd": m["lineup_fwd"], "member_in_goal": m["human_keeper"], "matches": 0, "won": 0, "drawn": 0, "lost": 0,
+                                                  "goals_for": 0, "goals_against": 0, "last_used": m["date"]})
+    s_["matches"] += 1; s_["goals_for"] += m["goals_for"]; s_["goals_against"] += m["goals_against"]
+    s_[{"W": "won", "D": "drawn", "L": "lost"}[m["result"]]] += 1; s_["last_used"] = max(s_["last_used"], m["date"])
+shape_rows = []
+for s_ in shapes.values():
+    n = s_["matches"]
+    s_.update({"humans": s_["def"] + s_["mid"] + s_["fwd"] + (1 if s_["member_in_goal"] else 0), "win_pct": pct(s_["won"], n),
+               "gf_pg": per(s_["goals_for"], n), "ga_pg": per(s_["goals_against"], n)})
+    shape_rows.append(s_)
+shape_rows.sort(key=lambda r: (-r["matches"], -(r["win_pct"] or 0)))
+save("shapes", shape_rows, "Each human lineup shape used in competitive full-time matches (defenders-midfielders-forwards, and whether a member kept goal), with results.")
+
+counted_ids = {m["match_id"] for m in counted}
+pp = {}
+for l in lines:
+    if l["match_id"] not in counted_ids: continue
+    r = pp.setdefault((l["player"], l["position"]), {"key": f"{l['player']}|{l['position']}", "player": l["player"], "position": l["position"],
+                                                     "apps": 0, "goals": 0, "assists": 0, "rating_sum": 0.0, "motm": 0, "won": 0})
+    r["apps"] += 1; r["goals"] += l["goals"]; r["assists"] += l["assists"]; r["rating_sum"] += l["rating"]; r["motm"] += l["motm"]
+    r["won"] += l["result"] == "W"
+pos_rows = []
+for r in pp.values():
+    r["avg_rating"] = round(r.pop("rating_sum") / r["apps"], 2); r["win_pct"] = pct(r["won"], r["apps"])
+    pos_rows.append(r)
+pos_rows.sort(key=lambda r: (r["player"].lower(), POS_ORDER.index(r["position"]) if r["position"] in POS_ORDER else 9))
+save("player_positions", pos_rows, "Each player's appearances, goals, assists, Man of the Match awards and average rating in each position, over competitive full-time matches.")
+
+save("club_split", split_rows, "Each member's games, goals, assists, Man of the Match awards and rating for EL Familia FC, and for every other club (career totals minus EL Familia totals).")

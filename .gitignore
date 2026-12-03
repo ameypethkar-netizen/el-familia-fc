@@ -1,0 +1,13 @@
+# scratch and intermediate files
+out/
+out_v*/
+store/
+site/
+extracts/
+data.js
+data_v1.js
+opp_extract.json
+index_v*.html
+__pycache__/
+.DS_Store
+.claude/

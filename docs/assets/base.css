@@ -1,0 +1,33 @@
+/* Base sizes and controls the dashboard's own styles build on. Colours and fonts live in the page's theme. */
+:root {
+  color-scheme: dark;
+  --cds-font-size-caption: .75rem; --cds-font-size-body: .9375rem; --cds-font-size-heading: 1.125rem; --cds-font-size-title: 1.5rem;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: .25rem; --cds-gap-sm: .5rem; --cds-gap-md: .75rem; --cds-gap-lg: 1.25rem; --cds-gap-xl: 2rem;
+  --cds-pad-sm: .5rem; --cds-pad-md: .75rem; --cds-pad-lg: 1.1rem; --cds-radius: 6px;
+}
+html, body { margin: 0; background: #080c15; }
+body { font-size: var(--cds-font-size-body); -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+#dash-root { max-width: 1320px; margin: 0 auto; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+.dash-select {
+  -webkit-appearance: none; appearance: none; font: inherit; font-size: .875rem;
+  padding: .45rem 2rem .45rem .7rem; border: 1px solid #2a3954; border-radius: 4px; min-width: 10rem; max-width: 100%;
+  background-color: #0c1320; color: #eef2f8; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2393a0b8' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .7rem center;
+}
+
+.dash-skeleton { position: relative; color: transparent !important; min-height: 1em; border-radius: 4px;
+  background: linear-gradient(90deg, #111a2b 0%, #18233a 50%, #111a2b 100%); background-size: 200% 100%; }
+.dash-skeleton > * { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-skeleton { animation: dash-shimmer 1.4s ease-in-out infinite; }
+  @keyframes dash-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+}
+
+.efc-foot { margin: 0; padding: 1.5rem max(16px, env(safe-area-inset-right, 0px)) 2rem max(16px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid #1d2940; color: #93a0b8; font: .75rem/1.6 "Barlow", ui-sans-serif, system-ui, sans-serif; background: #080c15; }
+.efc-foot a { color: #29e0c8; }
