@@ -393,7 +393,7 @@
         <select id="pf-select" class="dash-select" data-draw="pf-select" data-source="players"></select>
       </label>
     </div>
-    <div class="efc-tiles" id="pf-tiles">
+    <div class="efc-tiles" id="pf-tiles" data-pf-mode="outfield">
       <div class="efc-card efc-tile"><span class="efc-k">EL Familia games</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="games">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="win_pct">—</span>% won</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">Goals + assists</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="goals">—</span><small> G </small><span data-draw="pf-val" data-source="players" data-field="assists">—</span><small> A</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="ga_pg" data-fmt="d2">—</span> per game</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">Average rating</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="avg_rating" data-fmt="d1">—</span><span class="efc-n">Recent: <span data-draw="pf-val" data-source="players" data-field="recent_rating" data-fmt="d2">—</span> (<span data-draw="pf-delta" data-source="players" data-field="form_delta">—</span>)</span></div>
@@ -401,6 +401,16 @@
       <div class="efc-card efc-tile"><span class="efc-k">Tackling</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="tackle_pct">—</span><small>%</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="tackles_pg" data-fmt="d2">—</span> won per game</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">Man of the Match</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="motm">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="motm_pct" data-fmt="d1">—</span>% of games · <span data-draw="pf-val" data-source="players" data-field="clean_sheets">—</span> clean sheets</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">For other clubs</span><span class="efc-v"><span data-draw="pf-val" data-source="club_split" data-field="other_games">—</span><small> games</small></span><span class="efc-n"><span data-draw="pf-val" data-source="club_split" data-field="other_goals">—</span> G · <span data-draw="pf-val" data-source="club_split" data-field="other_assists">—</span> A · rating about <span data-draw="pf-val" data-source="club_split" data-field="other_rating" data-fmt="d1">—</span></span></div>
+    </div>
+    <div class="efc-tiles" id="pf-gk-tiles" data-pf-mode="gk" hidden>
+      <div class="efc-card efc-tile"><span class="efc-k">EL Familia games</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="games">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="win_pct">—</span>% won</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Clean sheets in goal</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="gk_clean_sheets">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="gk_clean_sheet_pct" data-fmt="d1">—</span>% of club games</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Save percentage</span><span class="efc-v"><span data-draw="pf-val" data-source="keeper_recent" data-field="save_pct" data-fmt="d1">—</span><small>%</small></span><span class="efc-n">Over <span data-draw="pf-val" data-source="keeper_recent" data-field="matches">—</span> recent full-time matches in goal</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Saves per match</span><span class="efc-v" data-draw="pf-val" data-source="keeper_recent" data-field="saves_pg" data-fmt="d1">—</span><span class="efc-n">Facing <span data-draw="pf-val" data-source="keeper_recent" data-field="shots_faced_pg" data-fmt="d1">—</span> shots a match</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Conceded per match</span><span class="efc-v" data-draw="pf-val" data-source="keeper_recent" data-field="conceded_pg" data-fmt="d2">—</span><span class="efc-n"><span data-draw="pf-val" data-source="keeper_recent" data-field="clean_sheets">—</span> clean sheets in recent matches</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Average rating</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="avg_rating" data-fmt="d1">—</span><span class="efc-n">In goal recently: <span data-draw="pf-val" data-source="keeper_recent" data-field="avg_rating" data-fmt="d2">—</span></span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">How the saves were made</span><span class="efc-n" style="font-size:.8rem;line-height:1.7">Positioning <b data-draw="pf-val" data-source="keeper_recent" data-field="good_positioning_saves">—</b> · Reflex <b data-draw="pf-val" data-source="keeper_recent" data-field="reflex_saves">—</b> · Crosses <b data-draw="pf-val" data-source="keeper_recent" data-field="cross_claims">—</b><br>Diving <b data-draw="pf-val" data-source="keeper_recent" data-field="diving_saves">—</b> · Punches <b data-draw="pf-val" data-source="keeper_recent" data-field="punches">—</b> · Parries <b data-draw="pf-val" data-source="keeper_recent" data-field="parry_saves">—</b></span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">For other clubs</span><span class="efc-v"><span data-draw="pf-val" data-source="club_split" data-field="other_games">—</span><small> games</small></span><span class="efc-n">Rating about <span data-draw="pf-val" data-source="club_split" data-field="other_rating" data-fmt="d1">—</span></span></div>
     </div>
     <div class="efc-card efc-stack" id="pf-pos-card">
       <h3>By position</h3>
@@ -422,13 +432,22 @@
       <p class="efc-legend"><span><span class="efc-sw efc-sw-us"></span>Match rating</span><span>Dashed line: their EL Familia average</span><span>Hollow dots: match ended early</span></p>
       <div class="efc-chart dash-skeleton" data-draw="pf-trend" data-source="match_players players"></div>
     </div>
-    <div class="efc-tw">
+    <div class="efc-tw" data-pf-mode="outfield">
       <table class="efc-t" id="pf-table" data-source="match_players" data-row-key="key">
         <caption>Match by match, newest first. Select a row for the full match.</caption>
         <thead><tr>
           <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" class="l" data-field="position">Played as</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="rating">Rating</th><th scope="col" data-field="motm">MOTM</th>
         </tr></thead>
         <tbody data-draw="pf-rows"></tbody>
+      </table>
+    </div>
+    <div class="efc-tw" data-pf-mode="gk" hidden>
+      <table class="efc-t" id="pf-gk-table" data-source="gk_matches" data-row-key="match_id">
+        <caption>Every match in goal, newest first. Select a row for the full match.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_against">Conceded</th><th scope="col" data-field="clean_sheet">Clean sheet</th><th scope="col" class="grp" data-field="good_positioning_saves">Positioning</th><th scope="col" data-field="reflex_saves">Reflex</th><th scope="col" data-field="cross_claims">Crosses</th><th scope="col" data-field="diving_saves">Diving</th><th scope="col" data-field="punches">Punches</th><th scope="col" data-field="parry_saves">Parries</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="rating">Rating</th><th scope="col" data-field="motm">MOTM</th>
+        </tr></thead>
+        <tbody data-draw="pf-gk-rows"></tbody>
       </table>
     </div>
   </section>
@@ -784,8 +803,8 @@
     if (jump) scrollTo('match-detail');
   };
   const focusPlayer = (name) => {
-    S.player = name;
-    ['pf-select', 'pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n));
+    S.player = name; if (window.EFC_PF_MODE) window.EFC_PF_MODE();
+    ['pf-select', 'pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows', 'pf-gk-rows'].forEach((n) => dash.draw(n));
     scrollTo('player');
   };
 
@@ -1045,13 +1064,14 @@
     const list = rows.slice().sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base' }));
     sel.replaceChildren(...(s === 'ok' ? list.map((r) => new Option(`${r.player} (${r.position}, ${r.games} games)`, r.player)) : [new Option('Loading…', '')]));
     const cur = curPlayer(rows); if (cur) sel.value = cur;
-    sel.onchange = () => { S.player = sel.value; ['pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n)); };
+    sel.onchange = () => { S.player = sel.value; if (window.EFC_PF_MODE) window.EFC_PF_MODE(); ['pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows', 'pf-gk-rows'].forEach((n) => dash.draw(n)); };
   });
   dash.draw('pf-val', (el) => {
     const p = get('players'); const src = el.dataset.source; const d = src === 'players' ? p : get(src);
     settle(el, worst(p.s, d.s));
-    const name = curPlayer(p.rows); const me = d.rows.find((r) => r.player === name);
-    if (me) el.dataset.where = 'player=' + enc(name);
+    const name = curPlayer(p.rows); const keyCol = src === 'keeper_recent' ? 'keeper' : 'player';
+    const me = d.rows.find((r) => r[keyCol] === name);
+    if (me) el.dataset.where = keyCol + '=' + enc(name);
     el.textContent = me ? fmt(me[el.dataset.field], el.dataset.fmt) : '—';
   });
   dash.draw('pf-delta', (el) => {
@@ -1467,6 +1487,34 @@
       .attr('aria-label', (n) => `${n.p.player}, ${n.p.position}: rating ${F.d1(n.p.rating)}, ${n.p.goals} goals, ${n.p.assists} assists. Open player page.`);
     real.on('click', (ev, n) => focusPlayer(n.p.player)).on('keydown', (ev, n) => { if (ev.key === 'Enter') focusPlayer(n.p.player); });
     bindTip(real, tipper(el), (n) => [n.p.player, `${n.p.position} · ${n.p.minutes} min · rating ${F.d1(n.p.rating)}`, `${n.p.goals} G · ${n.p.assists} A · ${n.p.shots} shots · ${n.p.pass_pct == null ? '—' : F.d1(n.p.pass_pct) + '%'} passing`, `${n.p.tackles_won} tackles won${n.p.saves ? ` · ${n.p.saves} saves` : ''}`], el);
+  });
+
+  // ---- keeper or outfield view in Player focus ----
+  const isKeeper = (name) => { const r = get('players').rows.find((x) => x.player === name); return !!r && (r.position === 'goalkeeper' || r.latest_position === 'goalkeeper'); };
+  const pfMode = window.EFC_PF_MODE = () => {
+    const keeper = isKeeper(curPlayer(get('players').rows));
+    document.querySelectorAll('[data-pf-mode]').forEach((e) => { e.hidden = (e.dataset.pfMode === 'gk') !== keeper; });
+  };
+  dash.onData(pfMode);
+  dash.draw('pf-gk-rows', (el) => {
+    const g = get('gk_matches'), p = get('players');
+    if (!tableState(el, worst(g.s, p.s), 18, 'goalkeeping stats')) return;
+    const name = curPlayer(p.rows);
+    const data = g.rows.filter((r) => r.keeper === name).sort(byDate).reverse();
+    if (!data.length) return oneRow(el, 18, `${name} hasn't kept goal in the matches saved so far.`);
+    data.forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.match_id);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l'); typeCell(tr, d);
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      [['shots_faced'], ['saves'], ['save_pct', 'd1'], ['goals_against']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.clean_sheet ? '✓' : '').setAttribute('aria-label', d.clean_sheet ? 'Clean sheet' : 'No clean sheet');
+      cell(tr, fmt(d.good_positioning_saves), 'grp');
+      [['reflex_saves'], ['cross_claims'], ['diving_saves'], ['punches'], ['parry_saves'], ['pass_pct', 'd1'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      cell(tr, d.motm ? '★' : '').setAttribute('aria-label', d.motm ? 'Man of the Match' : 'No');
+      el.append(tr);
+    });
   });
 
   // ---- player positions ----
