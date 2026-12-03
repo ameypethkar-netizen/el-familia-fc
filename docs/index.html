@@ -213,7 +213,8 @@
 .efc .efc-rt-bar{display:flex;align-items:center;gap:.5rem;min-width:9rem}
 .efc .efc-rt-bar i{display:block;height:8px;border-radius:4px;background:#e6e6e6;flex:1;position:relative;overflow:hidden}
 .efc .efc-rt-bar i b{position:absolute;inset:0 auto 0 0;border-radius:4px}
-.efc .efc-rt-bar span{font-family:var(--efc-num);font-weight:600;min-width:2.2rem;text-align:right}
+.efc .efc-rt-bar span{font-family:var(--efc-num);font-weight:600;min-width:3.4rem;text-align:right;white-space:nowrap}
+.efc .efc-rt-num small{font-family:var(--font-anthropic-sans);font-weight:500;font-size:.72rem;color:var(--color-fg-muted);margin-left:1px}
 .efc .efc-tier{display:inline-block;border-radius:3px;padding:.1rem .45rem;font-size:.74rem;font-weight:700;font-family:var(--font-anthropic-sans)}
 .efc .efc-tier.t-Elite{background:#fbf1cf;color:#7a5c00}.efc .efc-tier.t-Strong{background:#e0f5e8;color:#0d7a43}
 .efc .efc-tier.t-Solid{background:#e8eefc;color:#2a4fb8}.efc .efc-tier.t-Developing{background:#efefef;color:#5f6368}
@@ -478,7 +479,7 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches</th><th scope="col" class="l" data-field="rating">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th><th scope="col" data-field="vs_ea">Difference</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="l grp" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
+            <th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches played</th><th scope="col" class="l" data-field="rating">Our rating (out of 10)</th><th scope="col" data-field="ea_rating">EA rating (out of 10)</th><th scope="col" data-field="vs_ea">Difference</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="l grp" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
           </tr></thead>
           <tbody data-draw="rt-rows"></tbody>
         </table>
@@ -487,7 +488,7 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-gk-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" class="l" data-field="rating">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th><th scope="col" data-field="vs_ea">Difference</th>
+            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" class="l" data-field="rating">Our rating (out of 10)</th><th scope="col" data-field="ea_rating">EA rating (out of 10)</th><th scope="col" data-field="vs_ea">Difference</th>
           </tr></thead>
           <tbody data-draw="rt-gk-rows"></tbody>
         </table>
@@ -506,7 +507,7 @@
       <table class="efc-t" id="wk-table" data-source="week_players" data-row-key="key">
         <caption>Every member's stats for the selected week, best score first. ✓ marks the Team of the Week.</caption>
         <thead><tr>
-          <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="line">Main line</th><th scope="col" data-field="apps">Apps</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="motm">MOTM</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="avg_rating">EA rating</th><th scope="col" data-field="rating">Our rating</th><th scope="col">Team</th>
+          <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="line">Main line</th><th scope="col" data-field="apps">Apps</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="motm">MOTM</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="avg_rating">EA rating /10</th><th scope="col" data-field="rating">Our rating /10</th><th scope="col">Team</th>
         </tr></thead>
         <tbody data-draw="wk-rows"></tbody>
       </table>
@@ -792,7 +793,7 @@
       </div>
       <div class="efc-card efc-stack" id="pos-card">
         <h3>Who played where</h3>
-        <p class="efc-note">Appearances and average rating in each line. Brighter cells mean a higher rating.</p>
+        <p class="efc-note">Appearances and EA's average match rating (out of 10) in each line. Brighter cells mean a higher rating.</p>
         <div class="efc-tw">
           <table class="efc-t efc-grid" id="pos-grid" data-source="player_positions">
             <thead><tr><th scope="col">Player</th><th scope="col">In goal</th><th scope="col">Defence</th><th scope="col">Midfield</th><th scope="col">Attack</th></tr></thead>
@@ -1756,9 +1757,9 @@
         const r = mine.get(pos);
         if (!r) { const td = mk('td', 'efc-dnp', '·'); td.setAttribute('aria-label', `${p} has not played ${pos}`); tr.append(td); return; }
         const td = mk('td');
-        const a = mk('span', '', String(r.apps)); a.dataset.source = 'player_positions'; a.dataset.field = 'apps'; a.dataset.where = 'key=' + enc(r.key);
+        const a = mk('span', '', `${r.apps} app${r.apps === 1 ? '' : 's'}`); a.dataset.source = 'player_positions'; a.dataset.field = 'apps'; a.dataset.where = 'key=' + enc(r.key);
         const rt = mk('span', 'efc-n', ''); const rv = mk('span', '', F.d1(r.avg_rating)); rv.dataset.source = 'player_positions'; rv.dataset.field = 'avg_rating'; rv.dataset.where = 'key=' + enc(r.key);
-        rt.append(document.createTextNode(' · '), rv);
+        rt.append(document.createTextNode(' · '), rv, document.createTextNode('/10'));
         td.append(a, rt);
         const t = Math.max(0, Math.min(1, (r.avg_rating - 5.5) / 3));
         td.style.background = `color-mix(in srgb, var(--efc-pitch) ${Math.round(6 + 60 * t)}%, transparent)`;
@@ -2012,7 +2013,8 @@
   });
   const rtBar = (rating, tierName) => {
     const wrap = mk('span', 'efc-rt-bar'); const track = mk('i'); const fill = mk('b'); fill.style.width = `${Math.max(0, Math.min(100, ((rating || 3) - 3) / 7 * 100))}%`; fill.style.background = tierColor(tierName);
-    track.append(fill); wrap.append(track, mk('span', '', fmt(rating, 'd1'))); return wrap;
+    const lab = mk('span', 'efc-rt-num', fmt(rating, 'd1')); if (rating != null) lab.append(mk('small', '', '/10'));
+    track.append(fill); wrap.append(track, lab); return wrap;
   };
   const diffCell = (tr, v) => {
     const td = cell(tr, v == null ? '—' : v > 0 ? `+${F.d1(v)}` : F.d1(v));
@@ -2030,7 +2032,7 @@
       const td = mk('td', 'l'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td);
       cell(tr, lineOf(r.line)[1], 'l'); cell(tr, fmt(r.line === 'goalkeeper' && r.gk_apps != null ? r.gk_apps : r.apps));
       const sc = cell(tr, '', 'l'); sc.append(rtBar(r.rating, r.tier)); sc.setAttribute('aria-label', `Our rating ${fmt(r.rating, 'd1')}`);
-      cell(tr, fmt(r.ea_rating, 'd1')); diffCell(tr, r.vs_ea);
+      cell(tr, r.ea_rating == null ? '—' : `${F.d1(r.ea_rating)}/10`); diffCell(tr, r.vs_ea);
       cell(tr, '', 'l').append(mk('span', 'efc-tier t-' + r.tier, r.tier));
       cell(tr, r.strengths || '', 'l efc-n grp'); cell(tr, r.work_on || '', 'l efc-n');
       el.append(tr);
@@ -2048,7 +2050,7 @@
       cell(tr, r.goals_saved == null ? '—' : (r.goals_saved > 0 ? '+' : '') + F.d1(r.goals_saved));
       cell(tr, fmt(r.clean_sheets));
       const sc = cell(tr, '', 'l'); sc.append(rtBar(r.rating, r.tier));
-      cell(tr, fmt(r.ea_rating, 'd1')); diffCell(tr, r.vs_ea);
+      cell(tr, r.ea_rating == null ? '—' : `${F.d1(r.ea_rating)}/10`); diffCell(tr, r.vs_ea);
       el.append(tr);
     });
   });
