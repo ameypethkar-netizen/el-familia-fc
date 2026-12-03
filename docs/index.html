@@ -346,6 +346,24 @@
 .efc.efc-ea .efc-btn:hover{background:#18c95f;color:#000;border-color:#18c95f}
 .efc.efc-ea .dash-select{background-color:#fff;color:#111;border-color:#bdbdbd;border-radius:999px}
 .efc.efc-ea .efc-controls label{color:#5f6368}
+.efc.efc-ea .efc-opp-head{display:grid;gap:.5rem;padding:1rem 1.1rem}
+.efc.efc-ea .efc-opp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.efc.efc-ea .efc-opp-name{font-size:1.5rem;font-weight:800;color:#111;text-decoration:none;font-family:var(--font-anthropic-sans)}
+.efc.efc-ea .efc-opp-name:hover{color:var(--efc-pitch)}
+.efc.efc-ea .efc-opp-form{display:flex;gap:.25rem;align-items:center}
+.efc.efc-ea .efc-opp-next{margin:0;font-weight:600}
+.efc.efc-ea .efc-opp-sum{margin:0;line-height:1.55;max-width:75ch}
+.efc .efc-opp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start;margin-top:.5rem}
+.efc .efc-opp-cols .efc-card{padding:.8rem 1rem}
+.efc .efc-opp-cols h3{margin-top:.25rem}
+.efc .efc-opp-list{margin:.25rem 0 0;padding-left:1.2rem;display:grid;gap:.45rem;line-height:1.5;max-width:90ch}
+.efc .efc-opp-good{border-top:3px solid var(--efc-pitch)}
+.efc .efc-opp-bad{border-top:3px solid #d93a3a}
+.efc .efc-opp-keys .efc-tile{gap:.25rem}
+.efc .efc-pitch .efc-pp{font-size:10px;opacity:.7}
+.efc #opp-jobs-table td,.efc #opp-jobs-table th{white-space:normal;vertical-align:top}
+.efc #opp-jobs-table th{width:16rem}
+.efc .efc-opp-why{font-size:.85rem;line-height:1.4}
 /* charts and pitch */
 .efc.efc-ea .efc-tip{background:#fff;color:#111;border-color:#d9d9d9}
 .efc.efc-ea .efc-chart .efc-lbl,.efc.efc-ea .efc-pitch .efc-pl{fill:#111}
@@ -381,7 +399,7 @@
     <span class="efc-brand" aria-hidden="true"><img class="efc-brand-crest" src="assets/crest.webp" alt="" width="30" height="30">EL FAMILIA FC</span>
     <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
     <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Team of the week</button>
     <button type="button" class="efc-tab" role="tab" id="tab-safa" data-tab="safa" aria-controls="safa" aria-selected="false" tabindex="-1">SAFA</button>
     <button type="button" class="efc-tab" role="tab" id="tab-players" data-tab="players" aria-controls="players" aria-selected="false" tabindex="-1">Players</button>
     <button type="button" class="efc-tab" role="tab" id="tab-goalkeeping" data-tab="goalkeeping" aria-controls="goalkeeping" aria-selected="false" tabindex="-1">Goalkeeping</button>
@@ -453,7 +471,7 @@
 
   <section class="efc-sec" id="weekly" role="tabpanel" hidden aria-labelledby="weekly-h">
     <header>
-      <h2 id="weekly-h">Weekly</h2>
+      <h2 id="weekly-h">Team of the week</h2>
       <p class="efc-sub">Each week runs Monday to Sunday, India time. The record counts every competitive match; player stats and the Team of the Week use competitive matches that ran to full time, so forfeits don't skew them. Practice matches are left out.</p>
     </header>
     <div class="efc-controls">
@@ -551,6 +569,7 @@
     <div class="efc-subtabs" role="tablist" aria-label="SAFA sections">
       <button type="button" class="efc-subtab is-on" role="tab" id="safa-sub-fixtures" aria-controls="safa-fixtures" aria-selected="true" data-sub="safa-fixtures">Fixtures</button>
       <button type="button" class="efc-subtab" role="tab" id="safa-sub-stats" aria-controls="safa-stats" aria-selected="false" data-sub="safa-stats">Stats</button>
+      <button type="button" class="efc-subtab" role="tab" id="safa-sub-opp" aria-controls="safa-opp" aria-selected="false" data-sub="safa-opp">Opponent analysis</button>
     </div>
     <div class="efc-subpanel" id="safa-fixtures" role="tabpanel" aria-labelledby="safa-sub-fixtures">
     <p class="efc-note">Home and away fixtures from <a href="https://playsafa.com/fixtures" target="_blank" rel="noopener">playsafa.com/fixtures</a>. Dates and kick-off times are India time, as shown on SAFA.</p>
@@ -632,6 +651,65 @@
           <tbody data-draw="ssm-rows"></tbody>
         </table>
       </div>
+    </div>
+    <div class="efc-subpanel" id="safa-opp" role="tabpanel" aria-labelledby="safa-sub-opp" hidden>
+      <p class="efc-note">A scouting report on an upcoming SAFA opponent, built from their club page and every SAFA match they've played this season on playsafa.com: how they line up, how they play, where they're strong and weak, and what we can do about it. <span data-draw="opp-cap" data-source="safa_opp_teams">—</span></p>
+      <div class="efc-controls">
+        <label for="opp-select">Opponent
+          <select id="opp-select" class="dash-select" data-draw="opp-select" data-source="safa_opp_teams"></select>
+        </label>
+      </div>
+      <div class="efc-card efc-opp-head" data-draw="opp-head" data-source="safa_opp_teams">—</div>
+      <div class="efc-tiles" data-draw="opp-tiles" data-source="safa_opp_teams safa_opp_players"></div>
+      <h3>Recent results</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="opp-res-table" data-source="safa_opp_matches" data-row-key="match_id">
+          <caption>Their SAFA matches this season, newest first. Team stats are theirs–opponent's.</caption>
+          <thead><tr>
+            <th scope="col">Date</th><th scope="col">MD</th><th scope="col" class="l">Against</th><th scope="col" class="l">Home / Away</th><th scope="col">Result</th><th scope="col">Formation</th><th scope="col">Shots</th><th scope="col">Pass %</th><th scope="col">Tackles won</th><th scope="col" class="l">Their scorers</th><th scope="col" class="l">Scored against them</th><th scope="col" class="l">Man of the Match</th>
+          </tr></thead>
+          <tbody data-draw="opp-res"></tbody>
+        </table>
+      </div>
+      <div class="efc-opp-cols">
+        <div>
+          <h3>Expected lineup</h3>
+          <div class="efc-chart efc-pitch" data-draw="opp-pitch" data-source="safa_opp_lineup safa_opp_teams"></div>
+          <p class="efc-note" data-draw="opp-pitch-note" data-source="safa_opp_teams">—</p>
+        </div>
+        <div>
+          <h3>How they play</h3>
+          <ul class="efc-opp-list" data-draw="opp-list" data-key="how_they_play" data-source="safa_opp_teams"></ul>
+        </div>
+      </div>
+      <div class="efc-opp-cols">
+        <div class="efc-card efc-opp-good"><h3>Strengths</h3><ul class="efc-opp-list" data-draw="opp-list" data-key="strengths" data-source="safa_opp_teams"></ul></div>
+        <div class="efc-card efc-opp-bad"><h3>Weaknesses</h3><ul class="efc-opp-list" data-draw="opp-list" data-key="weaknesses" data-source="safa_opp_teams"></ul></div>
+      </div>
+      <h3>What to expect from them</h3>
+      <ul class="efc-opp-list" data-draw="opp-list" data-key="expect" data-source="safa_opp_teams"></ul>
+      <h3>Our game plan</h3>
+      <ol class="efc-opp-list efc-opp-plan" data-draw="opp-list" data-key="game_plan" data-source="safa_opp_teams"></ol>
+      <h3>Jobs for our players</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="opp-jobs-table" data-source="safa_opp_teams">
+          <thead><tr><th scope="col" class="l">Who</th><th scope="col" class="l">Job</th></tr></thead>
+          <tbody data-draw="opp-jobs"></tbody>
+        </table>
+      </div>
+      <h3>Players to watch</h3>
+      <div class="efc-tiles efc-opp-keys" data-draw="opp-keys" data-source="safa_opp_teams safa_opp_players"></div>
+      <h3>Their players this season</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="opp-pl-table" data-source="safa_opp_players" data-row-key="player">
+          <caption>Every player who has played for them in SAFA this season, from the match pages. Career totals are from their SAFA squad page.</caption>
+          <thead><tr>
+            <th scope="col" class="l">Player</th><th scope="col" class="l">Position</th><th scope="col" class="l">Archetype</th><th scope="col">Apps</th><th scope="col">Avg rating</th><th scope="col">Avg MPS</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Shots</th><th scope="col">Passes</th><th scope="col">Pass %</th><th scope="col">Tackles won</th><th scope="col">Saves</th><th scope="col">Career G / A</th>
+          </tr></thead>
+          <tbody data-draw="opp-pl"></tbody>
+        </table>
+      </div>
+      <p class="efc-note">The written report was prepared before the match from the numbers above. Ratings and MPS are SAFA's own. "Shots" in team stats is SAFA's match statistic; player shots come from the player lines.</p>
     </div>
   </section>
 
@@ -1104,7 +1182,7 @@
         <dt>Extra time</dt><dd>A match that ran 120 minutes. The score EA reports may include a penalty shootout, so it can differ from the goals credited to players.</dd>
         <dt>Practice</dt><dd>Internal matches against Vipera FC, where members practise attack against defence. They are listed and can be opened, but left out of the record, averages, form, keeper and opponent figures.</dd>
         <dt>Positions</dt><dd>"EA pos" is the position EA lists for a player. "Latest pos" is the line they played in their most recent match, marked ↻ when it differs. Position splits cover only matches saved in the history, so positions from before the history began are not included.</dd>
-        <dt>Player ratings and Team of the Week</dt><dd>Every player gets a 0–100 rating from competitive full-time matches, based on what their position is for: forwards on goals, assists, finishing and shots; midfielders on assists, goals, passing and tackling; defenders on tackling, goals conceded and clean sheets; goalkeepers on saves, goals saved compared with the AI keeper, save rate and clean sheets. EA's match rating is shown beside it for comparison. The Team of the Week is the best-rated keeper and the three best-rated players in each line that week. Weeks run Monday to Sunday, India time. Full details are under "How the rating works" on the Weekly tab.</dd>
+        <dt>Player ratings and Team of the Week</dt><dd>Every player gets a 0–100 rating from competitive full-time matches, based on what their position is for: forwards on goals, assists, finishing and shots; midfielders on assists, goals, passing and tackling; defenders on tackling, goals conceded and clean sheets; goalkeepers on saves, goals saved compared with the AI keeper, save rate and clean sheets. EA's match rating is shown beside it for comparison. The Team of the Week is the best-rated keeper and the three best-rated players in each line that week. Weeks run Monday to Sunday, India time. Full details are under "How the rating works" on the Team of the week tab.</dd>
         <dt>Lineups</dt><dd>EA records only the broad line each member played in (in goal, defence, midfield or attack), not exact positions like LW or CDM, and nothing about AI teammates. A shape like 4-3-3 +GK means 4 members in defence, 3 in midfield, 3 in attack and a member in goal.</dd>
         <dt>AI keeper</dt><dd>A match with no member in goal, so the game's computer-controlled keeper played.</dd>
         <dt>Save %</dt><dd>Saves divided by saves plus goals conceded. Goals conceded uses the match score.</dd>
@@ -1133,7 +1211,7 @@
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
   const whereVal = (el) => decodeURIComponent(((el.dataset.where || '').split('=')[1]) || '');
-  const ALL_TIME_ONLY = new Set(['club_split', 'seasons', 'safa_fixtures', 'safa_players', 'safa_player_matches', 'safa_matches']);
+  const ALL_TIME_ONLY = new Set(['club_split', 'seasons', 'safa_fixtures', 'safa_players', 'safa_player_matches', 'safa_matches', 'safa_opp_teams', 'safa_opp_matches', 'safa_opp_players', 'safa_opp_lineup']);
   const scoped = (id) => (S.scope === 'season' && !ALL_TIME_ONLY.has(id) ? id + '__season' : id);
   const get = (id) => { const d = dash.data(scoped(id)); return { s: d.status, rows: d.status === 'ok' && Array.isArray(d.data) ? d.data : [] }; };
   const worst = (...ss) => ss.find((s) => s === 'error' || s === 'missing') || ss.find((s) => s === 'loading') || ss.find((s) => s !== 'ok') || 'ok';
@@ -2248,7 +2326,7 @@
   document.querySelectorAll('#safa-venue').forEach((sel) => sel.addEventListener('change', () => { S.safaVenue = sel.value; dash.draw('safa-rows'); }));
 
   // ---- SAFA sub-tabs and stats ----
-  const SAFA_SUBS = ['safa-fixtures', 'safa-stats'];
+  const SAFA_SUBS = ['safa-fixtures', 'safa-stats', 'safa-opp'];
   const showSafaSub = (id) => {
     if (!SAFA_SUBS.includes(id)) id = 'safa-fixtures'; S.safaSub = id;
     SAFA_SUBS.forEach((p) => { const e = document.getElementById(p); if (e) e.hidden = p !== id; });
@@ -2257,7 +2335,120 @@
   };
   document.querySelectorAll('.efc-subtabs').forEach((bar) => {
     bar.addEventListener('click', (e) => { const b = e.target.closest('.efc-subtab'); if (b) showSafaSub(b.dataset.sub); });
-    bar.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); showSafaSub(S.safaSub === 'safa-stats' ? 'safa-fixtures' : 'safa-stats'); const on = bar.querySelector('.is-on'); if (on) on.focus(); } });
+    bar.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); { const i = SAFA_SUBS.indexOf(S.safaSub); showSafaSub(SAFA_SUBS[(i + (e.key === 'ArrowRight' ? 1 : SAFA_SUBS.length - 1)) % SAFA_SUBS.length]); } const on = bar.querySelector('.is-on'); if (on) on.focus(); } });
+  });
+
+  // ---- SAFA opponent analysis ----
+  const oppTeam = () => { const { rows } = get('safa_opp_teams'); return rows.find((r) => String(r.team_id) === String(S.oppTeam)) || rows[0]; };
+  dash.draw('opp-cap', (el) => { const t = oppTeam(); el.textContent = t ? `Read from playsafa.com on ${fmtIst(t.fetched, { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''; });
+  dash.draw('opp-select', (el) => {
+    const { rows } = get('safa_opp_teams'); const t = oppTeam(); el.replaceChildren();
+    rows.forEach((r) => { const o = mk('option', '', r.team); o.value = r.team_id; if (t && r.team_id === t.team_id) o.selected = true; el.append(o); });
+  });
+  document.querySelectorAll('#opp-select').forEach((sel) => sel.addEventListener('change', () => {
+    S.oppTeam = sel.value; const sec = document.getElementById('safa-opp');
+    new Set([...sec.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => n !== 'opp-select' && dash.draw(n));
+  }));
+  dash.draw('opp-head', (el) => {
+    const { s } = get('safa_opp_teams'); settle(el, s); const t = oppTeam();
+    if (fail(s)) return msg(el, "Couldn't load the opponent report."); if (!t) return el.replaceChildren(s === 'ok' ? mk('p', 'efc-empty', 'No opponent analysed yet.') : '');
+    el.replaceChildren();
+    const top = mk('div', 'efc-opp-top');
+    const name = mk('div'); const a = mk('a', 'efc-opp-name', t.team); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; name.append(a);
+    name.append(mk('div', 'efc-n', [t.manager && `Manager ${t.manager}`, t.table_position && `${t.table_position}${['th', 'st', 'nd', 'rd'][(+t.table_position % 100 > 10 && +t.table_position % 100 < 14) ? 0 : Math.min(+t.table_position % 10, 4) % 4]} in the table`, t.club_ranking && `All-time club ranking ${t.club_ranking}`].filter(Boolean).join(' · ')));
+    top.append(name);
+    const form = mk('div', 'efc-opp-form'); form.append(mk('span', 'efc-k', 'Form ')); [...(t.form || '')].forEach((r) => form.append(resPill(r))); top.append(form);
+    el.append(top);
+    const nx = t.next_vs_us;
+    if (nx) el.append(mk('p', 'efc-opp-next', `Next against us: Matchday ${nx.matchday}, ${fmtIst(nx.kickoff, { weekday: 'short', day: 'numeric', month: 'short' })} at ${fmtIst(nx.kickoff, { hour: 'numeric', minute: '2-digit' })} India time. ${nx.home} at home.`));
+    else if (t.for_match) el.append(mk('p', 'efc-opp-next', t.for_match));
+    if (t.summary) el.append(mk('p', 'efc-opp-sum', t.summary));
+  });
+  dash.draw('opp-tiles', (el) => {
+    const p = get('safa_opp_players'); const t = oppTeam(); el.replaceChildren(); if (!t) return;
+    const tile = (k, v, sub) => { const x = mk('div', 'efc-card efc-tile'); x.append(mk('span', 'efc-k', k), mk('span', 'efc-v', v), mk('span', 'efc-n', sub)); el.append(x); };
+    tile('Formation', t.latest_formation || '—', t.formations_used ? `Used this season: ${t.formations_used}` : '');
+    tile('This season', `${t.wins}W ${t.draws}D ${t.losses}L`, `${t.goals_for} scored, ${t.goals_against} conceded in ${t.played}`);
+    tile('Shots a game', `${F.d1(t.shots_for)}–${F.d1(t.shots_against)}`, 'Theirs–opponents\'');
+    tile('Pass accuracy', `${F.d1(t.pass_pct_for)}%`, `Opponents ${F.d1(t.pass_pct_against)}%`);
+    const gk = p.rows.filter((r) => r.team_id === t.team_id && r.main_position === 'GK').sort((a, b) => b.apps - a.apps)[0];
+    if (gk) tile('Their keeper', gk.save_pct == null ? '—' : `${F.d1(gk.save_pct)}%`, `${gk.player}: ${gk.saves} saves, ${gk.conceded} conceded, ${F.d1(gk.avg_rating)} avg rating`);
+    tile('All time', t.alltime_win_rate || '—', `${t.alltime_wins}W ${t.alltime_draws}D ${t.alltime_losses}L in ${t.alltime_played} SAFA games`);
+  });
+  dash.draw('opp-res', (el) => {
+    const { s, rows } = get('safa_opp_matches'); if (!tableState(el, s, 12, 'their results')) return; const t = oppTeam();
+    const data = rows.filter((r) => t && r.team_id === t.team_id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.match_id - a.match_id);
+    if (!data.length) return oneRow(el, 12, 'No played matches yet.');
+    data.forEach((d) => {
+      const tr = mk('tr'); tr.dataset.key = enc(d.match_id);
+      const td = cell(tr, ''); const a = mk('a', 'efc-link', d.date ? day(d.date) : '—'); a.href = `https://playsafa.com/matches/${d.match_id}`; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Match page for ${d.score} against ${d.opponent}`); td.append(a);
+      cell(tr, String(d.matchday ?? '—')); cell(tr, d.opponent, 'l'); cell(tr, '', 'l').append(mk('span', 'efc-ha ' + d.venue, d.venue));
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, d.formation); cell(tr, `${fmt(d.shots_for)}–${fmt(d.shots_against)}`); cell(tr, `${fmt(d.pass_pct_for, 'd1')}–${fmt(d.pass_pct_against, 'd1')}`);
+      cell(tr, `${fmt(d.tackles_won_for)}–${fmt(d.tackles_won_against)}`);
+      cell(tr, d.scorers || '—', 'l'); cell(tr, d.conceded_to || '—', 'l'); cell(tr, d.motm || '—', 'l efc-n');
+      el.append(tr);
+    });
+  });
+  dash.draw('opp-list', (el) => {
+    const t = oppTeam(); el.replaceChildren(); if (!t) return;
+    (t[el.dataset.key] || []).forEach((x) => {
+      const li = mk('li'); const m = String(x).match(/^([^:]{2,40}): (.*)$/);
+      if (m) li.append(mk('b', '', m[1] + ': '), document.createTextNode(m[2])); else li.textContent = x;
+      el.append(li);
+    });
+    if (!el.children.length) el.append(mk('li', 'efc-empty', 'Not written yet.'));
+  });
+  dash.draw('opp-jobs', (el) => {
+    const { s } = get('safa_opp_teams'); if (!tableState(el, s, 2, 'player jobs')) return; const t = oppTeam();
+    const jobs = (t && t.player_jobs) || []; if (!jobs.length) return oneRow(el, 2, 'Not written yet.');
+    jobs.forEach((j) => { const tr = mk('tr'); const th = mk('th', 'l', j.who); th.scope = 'row'; th.style.textAlign = 'left'; tr.append(th); cell(tr, j.job, 'l'); el.append(tr); });
+  });
+  dash.draw('opp-keys', (el) => {
+    const p = get('safa_opp_players'); const t = oppTeam(); el.replaceChildren(); if (!t) return;
+    (t.key_players || []).forEach((k) => {
+      const r = p.rows.find((x) => x.team_id === t.team_id && x.player === k.player);
+      const c = mk('div', 'efc-card efc-tile'); c.append(mk('span', 'efc-k', r ? `${r.main_position} · ${r.archetype}` : ''), mk('span', 'efc-name', k.player));
+      if (r) c.append(mk('span', 'efc-n', `${r.apps} apps · ${F.d1(r.avg_rating)} avg · ${r.goals} G ${r.assists} A · ${r.shots} shots`));
+      c.append(mk('span', 'efc-opp-why', k.why)); el.append(c);
+    });
+  });
+  dash.draw('opp-pitch-note', (el) => { const t = oppTeam(); el.textContent = t && t.latest_formation ? `Their latest lineup on SAFA (${t.latest_formation}, against ${t.latest_vs}). Circles show each player's average SAFA rating this season. They attack left to right.` : ''; });
+  dash.draw('opp-pitch', (el) => {
+    const L = get('safa_opp_lineup'); const s = worst(L.s, get('safa_opp_teams').s); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load the lineup."); el.replaceChildren(); const t = oppTeam(); if (s !== 'ok' || !t) return;
+    const ps = L.rows.filter((r) => r.team_id === t.team_id); if (!ps.length) return msg(el, 'No lineup on SAFA yet.', 'efc-empty');
+    const W = Math.max(300, el.clientWidth || 560), H = Math.round(Math.min(360, Math.max(240, W * 0.62))), pad = 10;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `${t.team} expected lineup, ${t.latest_formation}: ` + ps.map((p) => `${p.player} (${p.position}${p.avg_rating == null ? '' : ', ' + F.d1(p.avg_rating)})`).join(', '));
+    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--efc-pitch-line)').style('stroke-width', 1.5);
+    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'var(--efc-grass)');
+    g.append('line').attr('x1', W / 2).attr('x2', W / 2).attr('y1', pad).attr('y2', H - pad);
+    g.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', Math.min(46, H * 0.16));
+    const bw = (W - 2 * pad) * 0.15, bh = (H - 2 * pad) * 0.56;
+    g.append('rect').attr('x', pad).attr('y', H / 2 - bh / 2).attr('width', bw).attr('height', bh);
+    g.append('rect').attr('x', W - pad - bw).attr('y', H / 2 - bh / 2).attr('width', bw).attr('height', bh);
+    const r = Math.max(14, Math.min(19, W / 36));
+    const node = svg.append('g').selectAll('g').data(ps).join('g')
+      .attr('transform', (p) => `translate(${pad + r + (W - 2 * pad - 2 * r) * p.x},${pad + r * 1.6 + (H - 2 * pad - r * 3.4) * p.y})`);
+    node.append('circle').attr('r', r).style('fill', 'var(--efc-rival)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    node.append('text').attr('class', 'efc-pr').attr('text-anchor', 'middle').attr('dy', 4).text((p) => (p.avg_rating == null ? p.position : F.d1(p.avg_rating)));
+    node.append('text').attr('class', 'efc-pl').attr('text-anchor', 'middle').attr('dy', r + 12).text((p) => (p.player.length > 13 ? p.player.slice(0, 12) + '…' : p.player));
+    node.append('text').attr('class', 'efc-pl efc-pp').attr('text-anchor', 'middle').attr('dy', -r - 4).text((p) => p.position);
+  });
+  dash.draw('opp-pl', (el) => {
+    const { s, rows } = get('safa_opp_players'); if (!tableState(el, s, 14, 'their players')) return; const t = oppTeam();
+    const data = rows.filter((r) => t && r.team_id === t.team_id); if (!data.length) return oneRow(el, 14, 'No player data yet.');
+    data.forEach((d) => {
+      const tr = mk('tr'); tr.dataset.key = enc(d.player);
+      const th = mk('th', 'l', d.player); th.scope = 'row'; th.style.textAlign = 'left'; tr.append(th);
+      cell(tr, d.positions, 'l'); cell(tr, d.archetype || '—', 'l');
+      cell(tr, fmt(d.apps)); cell(tr, fmt(d.avg_rating, 'd1')); cell(tr, fmt(d.avg_mps, 'd1')); cell(tr, fmt(d.goals)); cell(tr, fmt(d.assists)); cell(tr, fmt(d.shots));
+      cell(tr, fmt(d.passes)); cell(tr, fmt(d.pass_pct, 'd1')); cell(tr, d.tackles ? `${d.tackles_won}/${d.tackles}` : '0');
+      cell(tr, d.saves == null ? '—' : `${d.saves} (${fmt(d.save_pct, 'd1')}%)`);
+      cell(tr, d.career_apps == null ? '—' : `${d.career_goals} / ${d.career_assists} in ${d.career_apps}`);
+      el.append(tr);
+    });
   });
   dash.draw('sst-cap', (el) => { const { s, rows } = get('safa_players'); el.textContent = s === 'ok' && rows[0] ? `Read from playsafa.com on ${fmtIst(rows[0].fetched, { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''; });
   dash.draw('sst-tiles', (el) => {

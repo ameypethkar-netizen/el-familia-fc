@@ -16,6 +16,12 @@ EA blocks scripted requests, so the pull has to run inside a Chrome tab on www.e
    Save the page text (the JSON starting with `{"source"`) as `safa_stats.json`, then
    `python3 check_safa_stats.py safa_stats.json <checksum>`. Re-run if it reports incomplete matches.
 
+0c. **Opponent scouting (before a SAFA match).** On any playsafa.com page, set `TEAM_ID`/`TEAM` at the top of
+   `safa_opponent_snippet.js` (ids are in the /teams/<id> links) and run it. Save the page text as
+   `safa_opponents/<team id>.json`, then `python3 check_safa_opponent.py safa_opponents/<team id>.json <checksum>`.
+   The written report for that opponent goes in `safa_opponents/notes.json` under the team id; the tables and
+   the lineup update by themselves from the saved file. They show on SAFA → Opponent analysis.
+
 1. **Pull.** In Chrome, open https://www.ea.com/games/ea-sports-fc/clubs/overview and run the contents
    of `refresh_snippet.js` in the page. It writes the full extract into the page as text and returns
    `{bytes, matches, lines, fingerprint}`.

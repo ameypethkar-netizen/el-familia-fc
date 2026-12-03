@@ -6,7 +6,7 @@ common-gen5, club 679640, through the club owner's browser):
   history.json - every match ever pulled, kept even after EA stops listing it
 Output: out/*.json, each {rows, meta}.
 """
-import json, os, re, sys
+import collections, json, os, re, sys
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,7 +96,8 @@ def per(a, b, nd=2):
     return round(a / b, nd) if b else None
 
 
-ALL_TIME_ONLY = {"career", "club_split", "seasons", "safa_fixtures", "safa_players", "safa_player_matches", "safa_matches"}   # no season breakdown (SAFA fixtures are already one season)
+ALL_TIME_ONLY = {"career", "club_split", "seasons", "safa_fixtures", "safa_players", "safa_player_matches", "safa_matches",
+                 "safa_opp_teams", "safa_opp_matches", "safa_opp_players", "safa_opp_lineup"}   # no season breakdown (SAFA fixtures are already one season)
 
 
 def save(name, rows, what):
@@ -870,3 +871,120 @@ if os.path.exists(STATS_PATH) and SCOPE == "all":
     save("safa_players", sp_rows, f"Each El Familia FC squad player's SAFA Pro League totals from their playsafa.com profile (read {st['fetchedAt']}), plus average SAFA match performance score (MPS) and best rating from the match pages.")
     save("safa_player_matches", spm_rows, "Every El Familia FC player's line in each played SAFA match: position, SAFA rating, MPS, goals and assists, from playsafa.com match pages.")
     save("safa_matches", sm_rows, "Team stats for each played SAFA match, ours and the opponent's: shots, pass accuracy, tackles won, saves, red cards, Man of the Match and our best-rated player.")
+
+
+# ---- SAFA opponent scouting ----
+# safa_opponents/<team id>.json comes from safa_opponent_snippet.js (club overview, stats, squad and every played match
+# with both sides' player lines). safa_opponents/notes.json holds the written scouting report for each opponent.
+OPP_DIR = os.path.join(HERE, "safa_opponents")
+if os.path.isdir(OPP_DIR) and SCOPE == "all":
+    notes = json.load(open(os.path.join(OPP_DIR, "notes.json"))) if os.path.exists(os.path.join(OPP_DIR, "notes.json")) else {}
+    LINE = {"GK": "GK", "CB": "D", "LCB": "D", "RCB": "D", "LB": "D", "RB": "D", "LWB": "D", "RWB": "D",
+            "CDM": "DM", "LDM": "DM", "RDM": "DM", "CM": "M", "LCM": "M", "RCM": "M", "LM": "M", "RM": "M",
+            "CAM": "AM", "LAM": "AM", "RAM": "AM", "ST": "F", "LS": "F", "RS": "F", "CF": "F", "LF": "F", "RF": "F", "LW": "F", "RW": "F"}
+    def formation(ps):
+        c = collections.Counter(LINE.get(p, "M") for p in ps)
+        return "-".join(str(c[k]) for k in ("D", "DM", "M", "AM", "F") if c[k])
+    FIELDS = "name pos rating mps g a sh pa pc tk tw red sv con min arch".split()
+    numf = lambda v: float(v) if v not in ("", "-", None) else None
+    ot_rows, om_rows, op_rows, ol_rows = [], [], [], []
+    for fn in sorted(os.listdir(OPP_DIR)):
+        if not re.fullmatch(r"\d+\.json", fn): continue
+        od = json.load(open(os.path.join(OPP_DIR, fn))); team, tid = od["team"], od["teamId"]
+        ov, stl = od["overview"], od["stats"]
+        after = lambda L, lab, k=1: (L[L.index(lab) + k] if lab in L and L.index(lab) + k < len(L) else None)
+        # latest formation from the overview: "FORMATION: 3-1-4-2 | MANAGER: X", then name / "# POS" pairs
+        fi = next((i for i, x in enumerate(ov) if x.startswith("FORMATION:")), None)
+        latest_form = ov[fi].split("|")[0].split(":")[1].strip() if fi is not None else None
+        latest_vs = ov[fi - 1][3:] if fi is not None and ov[fi - 1].startswith("vs ") else None
+        slots = []
+        if fi is not None:
+            k = fi + 1
+            while k + 1 < len(ov) and ov[k + 1].startswith("# "): slots.append((ov[k], ov[k + 1][2:])); k += 2
+        tbl_pos = next((x.split(":")[1].strip() for x in ov if x.startswith("Position:")), None)
+        # matches: our view of each game from the opponent's side
+        per = collections.defaultdict(lambda: collections.defaultdict(float)); ppos = collections.defaultdict(collections.Counter); parch = {}
+        res = collections.Counter(); gf = ga = 0
+        for m in sorted(od["matches"], key=lambda m: int(m["id"])):
+            home = m["home"] == team; side = 0 if home else 1
+            st = {k.upper(): v for k, v in m["st"].items()}
+            us_t = next(t for t in m["teams"] if t["team"] == team); them_t = next(t for t in m["teams"] if t["team"] != team)
+            h, a = map(int, m["score"].split("-")); f, g = (h, a) if home else (a, h); gf += f; ga += g
+            r = "W" if f > g else "L" if f < g else "D"; res[r] += 1
+            rows = [dict(zip(FIELDS, x.split("~"))) for x in us_t["rows"]]
+            orow = [dict(zip(FIELDS, x.split("~"))) for x in them_t["rows"]]
+            ki = lambda k, i: numf((st.get(k) or [None, None])[i].rstrip("%")) if st.get(k) else None
+            when = m.get("when", "")
+            try: dt = datetime.strptime(when.title().replace(" @ ", " "), "%b %d, %Y %I:%M %p")
+            except ValueError: dt = None
+            om_rows.append({"team_id": tid, "match_id": m["id"], "date": dt.strftime("%Y-%m-%d") if dt else None,
+                            "matchday": int(re.search(r"MATCHDAY (\d+)", m["hdr"]).group(1)) if re.search(r"MATCHDAY (\d+)", m["hdr"]) else None,
+                            "opponent": them_t["team"], "venue": "Home" if home else "Away", "score": f"{f}-{g}", "result": r,
+                            "formation": formation([x["pos"] for x in rows]), "opp_formation": formation([x["pos"] for x in orow]),
+                            "shots_for": ki("SHOTS", side), "shots_against": ki("SHOTS", 1 - side),
+                            "pass_pct_for": ki("PASS ACCURACY", side), "pass_pct_against": ki("PASS ACCURACY", 1 - side),
+                            "tackles_won_for": ki("TACKLES WON", side), "tackles_won_against": ki("TACKLES WON", 1 - side),
+                            "saves": ki("SAVES", side), "motm": m.get("motm", ""),
+                            "scorers": ", ".join(f"{x['name']}{' ×' + x['g'] if int(x['g']) > 1 else ''}" for x in rows if int(x["g"] or 0)),
+                            "conceded_to": ", ".join(f"{x['name']} ({x['pos']}){' ×' + x['g'] if int(x['g']) > 1 else ''}" for x in orow if int(x["g"] or 0))})
+            for x in rows:
+                p = per[x["name"]]; p["apps"] += 1; ppos[x["name"]][x["pos"]] += 1; parch[x["name"]] = x["arch"]
+                p["rating"] += numf(x["rating"]) or 0
+                if numf(x["mps"]) is not None: p["mps"] += numf(x["mps"]); p["mps_n"] += 1
+                for k in ("g", "a", "sh", "pa", "pc", "tk", "tw", "sv", "con", "min"): p[k] += numf(x[k]) or 0
+        for name, p in per.items():
+            n = p["apps"]; sq = od["squad"].get(name, "")
+            car = re.search(r"(\d+) Apps (\d+) Goals (\d+) Assists", sq)
+            main = ppos[name].most_common(1)[0][0]
+            op_rows.append({"team_id": tid, "player": name, "main_position": main, "positions": ", ".join(f"{k} {v}" for k, v in ppos[name].most_common()),
+                            "line": LINE.get(main, "M"), "archetype": parch.get(name, ""), "apps": int(n),
+                            "avg_rating": round(p["rating"] / n, 2), "avg_mps": round(p["mps"] / p["mps_n"], 1) if p["mps_n"] else None,
+                            "goals": int(p["g"]), "assists": int(p["a"]), "shots": int(p["sh"]),
+                            "passes": int(p["pa"]), "pass_pct": round(100 * p["pc"] / p["pa"], 1) if p["pa"] else None,
+                            "tackles": int(p["tk"]), "tackles_won": int(p["tw"]), "tackle_pct": round(100 * p["tw"] / p["tk"], 1) if p["tk"] else None,
+                            "saves": int(p["sv"]) if main == "GK" else None, "conceded": int(p["con"]) if main == "GK" else None,
+                            "save_pct": round(100 * p["sv"] / (p["sv"] + p["con"]), 1) if main == "GK" and p["sv"] + p["con"] else None,
+                            "career_apps": int(car.group(1)) if car else None, "career_goals": int(car.group(2)) if car else None,
+                            "career_assists": int(car.group(3)) if car else None,
+                            "in_latest_xi": name in [a for a, _ in slots]})
+        op_rows.sort(key=lambda r: (r["team_id"], -r["apps"], -r["avg_rating"]))
+        # pitch slots for the latest formation; same-position players spread across the width in listed order
+        X = {"GK": .06, "D": .24, "DM": .41, "M": .56, "AM": .72, "F": .88}
+        SIDE = {"L": .14, "R": .86}
+        groups = collections.defaultdict(list)
+        for pl, pos in slots: groups[LINE.get(pos, "M")].append((pl, pos))
+        avg_r = {r["player"]: r["avg_rating"] for r in op_rows if r["team_id"] == tid}
+        for ln, items in groups.items():
+            wide = [(pl, pos) for pl, pos in items if pos[0] in "LR" and pos not in ("LCB", "RCB", "LCM", "RCM", "LDM", "RDM", "LAM", "RAM", "LS", "RS")]
+            mid = [it for it in items if it not in wide]
+            for pl, pos in wide: ol_rows.append({"team_id": tid, "player": pl, "position": pos, "x": round(X[ln] + (.08 if ln in ("M", "AM") else 0), 3), "y": SIDE[pos[0]], "avg_rating": avg_r.get(pl)})
+            lo, hi = (.3, .7) if wide or ln in ("F", "DM", "AM") else (.2, .8)
+            for i, (pl, pos) in enumerate(mid):
+                y = .5 if len(mid) == 1 else lo + (hi - lo) * i / (len(mid) - 1)
+                ol_rows.append({"team_id": tid, "player": pl, "position": pos, "x": X[ln], "y": round(y, 3), "avg_rating": avg_r.get(pl)})
+        ms = [r for r in om_rows if r["team_id"] == tid]
+        mean = lambda k: round(sum(r[k] for r in ms if r[k] is not None) / max(1, sum(1 for r in ms if r[k] is not None)), 1)
+        forms = collections.Counter(r["formation"] for r in ms)
+        nt = notes.get(str(tid), {})
+        nxt = next((x for x in json.load(open(os.path.join(OUT, "safa_fixtures.json")))["rows"] if x.get("opponent") == team and x.get("status") != "Played"), None) \
+            if os.path.exists(os.path.join(OUT, "safa_fixtures.json")) else None
+        ot_rows.append({"team_id": tid, "team": team, "url": f"https://playsafa.com/teams/{tid}", "fetched": od["fetchedAt"],
+                        "manager": after(ov, "MANAGER"), "club_ranking": after(ov, "ALL TIME CLUB RANKING"), "table_position": tbl_pos,
+                        "latest_formation": latest_form, "latest_vs": latest_vs,
+                        "formations_used": ", ".join(f"{k} ×{v}" for k, v in forms.most_common()),
+                        "played": len(ms), "wins": res["W"], "draws": res["D"], "losses": res["L"], "goals_for": gf, "goals_against": ga,
+                        "form": "".join(r["result"] for r in sorted(ms, key=lambda r: (r["date"] or "", r["match_id"]))[-5:]),
+                        "shots_for": mean("shots_for"), "shots_against": mean("shots_against"),
+                        "pass_pct_for": mean("pass_pct_for"), "pass_pct_against": mean("pass_pct_against"),
+                        "tackles_won_for": mean("tackles_won_for"), "tackles_won_against": mean("tackles_won_against"),
+                        "alltime_played": int(after(stl, "MATCHES PLAYED") or 0), "alltime_wins": int(after(stl, "RECORD") or 0),
+                        "alltime_draws": int(after(stl, "WINS") or 0), "alltime_losses": int(after(stl, "DRAWS") or 0),
+                        "alltime_goals": after(stl, "GOALS"), "alltime_win_rate": after(stl, "WIN RATE"),
+                        "next_vs_us": nxt, "notes_written": nt.get("written"), "for_match": nt.get("for_match"), "summary": nt.get("summary"),
+                        "how_they_play": nt.get("how_they_play", []), "strengths": nt.get("strengths", []), "weaknesses": nt.get("weaknesses", []),
+                        "expect": nt.get("expect", []), "game_plan": nt.get("game_plan", []), "player_jobs": nt.get("player_jobs", []),
+                        "key_players": nt.get("key_players", [])})
+    save("safa_opp_teams", ot_rows, "Scouting summary for each SAFA opponent we've analysed: club details, latest formation, this season's record and team averages from playsafa.com, plus the written scouting report.")
+    save("safa_opp_matches", om_rows, "Every played SAFA match of each analysed opponent, from their side: score, formation used, shots, pass accuracy, tackles won, saves, their scorers and who scored against them.")
+    save("safa_opp_players", op_rows, "Each analysed opponent's players this SAFA season, from the match pages: positions, archetype, average rating and MPS, goals, assists, shots, passing, tackling, keeper saves, plus career totals from the squad page.")
+    save("safa_opp_lineup", ol_rows, "Each analysed opponent's latest formation from their club page, with pitch positions for drawing (x: own goal to opponent's goal, y: left to right).")
