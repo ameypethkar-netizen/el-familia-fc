@@ -31,6 +31,11 @@ html = f"""<!doctype html>
 <title>EL Familia FC · Club Stats</title>
 <meta name="description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC: team, players, goalkeeping, every match and every player line.">
 <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="EL Familia FC · Club Stats">
+<meta property="og:description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC.">
+<meta property="og:image" content="https://ameypethkar-netizen.github.io/el-familia-fc/assets/crest.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="assets/base.css">
@@ -54,6 +59,8 @@ open(os.path.join(SITE, "index.html"), "w").write(html)
 open(os.path.join(SITE, ".nojekyll"), "w").write("")
 for f in ("dash-lite.js", "base.css"):
     shutil.copy(os.path.join(HERE, "site_src", f), os.path.join(SITE, "assets", f))
+for f in ("crest.webp", "crest.png", "favicon-32.png", "apple-touch-icon.png"):
+    shutil.copy(os.path.join(HERE, "site_src", "crest", f), os.path.join(SITE, "assets", f))
 # every dataset, all-time and (with a __season suffix) current-season versions
 SEASON = [d for d in DATASETS if os.path.exists(os.path.join(HERE, "out", d + "__season.json"))]
 for ds in DATASETS + [d + "__season" for d in SEASON]:

@@ -6,6 +6,11 @@
 <title>EL Familia FC · Club Stats</title>
 <meta name="description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC: team, players, goalkeeping, every match and every player line.">
 <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="EL Familia FC · Club Stats">
+<meta property="og:description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC.">
+<meta property="og:image" content="https://ameypethkar-netizen.github.io/el-familia-fc/assets/crest.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="assets/base.css">
@@ -335,11 +340,15 @@
   .efc.efc-ea .efc-tile{padding:.8rem}
   .efc.efc-ea .efc-v{font-size:1.45rem;white-space:normal}
   .efc.efc-ea .efc-head{padding-top:2rem}}
+
+.efc.efc-ea .efc-brand-crest{width:30px;height:30px;object-fit:contain;flex:none}
+.efc.efc-ea .efc-hero-crest{width:clamp(88px,12vw,132px);height:auto;max-width:100%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18));margin-bottom:.25rem}
+@media (max-width:640px){.efc.efc-ea .efc-brand{display:inline-flex;font-size:0;gap:0}.efc.efc-ea .efc-brand-crest{width:28px;height:28px}}
 </style>
 
 <div class="efc efc-ea">
   <div class="efc-topbar">
-    <span class="efc-brand" aria-hidden="true"><span class="efc-brand-mark">EF</span>EL FAMILIA FC</span>
+    <span class="efc-brand" aria-hidden="true"><img class="efc-brand-crest" src="assets/crest.webp" alt="" width="30" height="30">EL FAMILIA FC</span>
     <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
     <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
     <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly</button>
@@ -357,6 +366,7 @@
   </div>
   <header class="efc-head" id="overview">
     <p class="efc-eyebrow">FC 27 Pro Clubs · PS5 / PC crossplay · Home ground <span data-draw="club-field" data-source="club" data-field="stadium" data-row="0" data-fmt="s">—</span></p>
+    <img class="efc-hero-crest" src="assets/crest.webp" alt="EL Familia FC crest" width="632" height="640">
     <h1 class="efc-title">EL Familia FC</h1>
     <p class="efc-takeaway">We won <b data-draw="club-field" data-source="club" data-field="recent_won" data-row="0">—</b> of the last <b data-draw="club-field" data-source="club" data-field="recent_played" data-row="0">—</b> competitive matches and lost <b data-draw="club-field" data-source="club" data-field="recent_lost" data-row="0">—</b>. Opponents average <b data-draw="tvo" data-source="team_vs_opp" data-field="opponents" data-where="metric=Shots per match">—</b> shots a match to our <b data-draw="tvo" data-source="team_vs_opp" data-field="us" data-where="metric=Shots per match">—</b>. With the AI in goal we concede <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=AI keeper" data-fmt="d1">—</b> a match; with a member in goal, <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=Human keeper" data-fmt="d1">—</b>.</p>
     <div class="efc-scope-bar">
