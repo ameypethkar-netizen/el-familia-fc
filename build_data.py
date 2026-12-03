@@ -6,7 +6,7 @@ common-gen5, club 679640, through the club owner's browser):
   history.json - every match ever pulled, kept even after EA stops listing it
 Output: out/*.json, each {rows, meta}.
 """
-import json, os, sys
+import json, os, re, sys
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,7 +96,7 @@ def per(a, b, nd=2):
     return round(a / b, nd) if b else None
 
 
-ALL_TIME_ONLY = {"career", "club_split", "seasons", "safa_fixtures"}   # no season breakdown (SAFA fixtures are already one season)
+ALL_TIME_ONLY = {"career", "club_split", "seasons", "safa_fixtures", "safa_players", "safa_player_matches", "safa_matches"}   # no season breakdown (SAFA fixtures are already one season)
 
 
 def save(name, rows, what):
@@ -789,3 +789,84 @@ if os.path.exists(SAFA_PATH) and SCOPE == "all":
                    "competition": sf.get("competition"), "fetched": sf["fetchedAt"]})
     fx.sort(key=lambda r: r["kickoff"])
     save("safa_fixtures", fx, f"El Familia FC's fixtures in the {sf.get('competition', 'SAFA league')}, from {sf['source']} (read {sf['fetchedAt']}). Times as shown on the site, India time.")
+
+
+
+# ---- SAFA player stats: El Familia FC's players in the SAFA Pro League, read from playsafa.com ----
+# safa_stats.json holds each squad player's SAFA profile (season totals) and the player lines from every
+# played SAFA match page. SAFA names can differ from EA gamertags; ea_name links them where they clearly match.
+STATS_PATH = os.path.join(HERE, "safa_stats.json")
+if os.path.exists(STATS_PATH) and SCOPE == "all":
+    st = json.load(open(STATS_PATH))
+    norm = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
+    ea_names = {norm(r[0]): r[0] for r in D["members"]}
+
+    def num(x):
+        try: return float(str(x).replace("%", ""))
+        except (TypeError, ValueError): return None
+
+    # match each SAFA match to its fixture for the date, venue and kick-off
+    fx_by = {}
+    if os.path.exists(SAFA_PATH):
+        for r in json.load(open(os.path.join(OUT, "safa_fixtures.json")))["rows"]:
+            fx_by[(norm(r["home"]), norm(r["away"]))] = r
+    sm_rows, spm_rows = [], []
+    for m in st["matches"]:
+        f = fx_by.get((norm(m["home"]), norm(m["away"])), {})
+        home_game = norm(m["home"]) == norm(st["club"])
+        hs, as_ = (int(x) for x in m["score"].split("-"))
+        gf, ga = (hs, as_) if home_game else (as_, hs)
+        opp = m["away"] if home_game else m["home"]
+        md = int((re.search(r"MATCHDAY (\d+)", m["hdr"]) or [0, 0])[1])
+        side = (lambda k: (m["st"].get(k, [None, None])[0 if home_game else 1], m["st"].get(k, [None, None])[1 if home_game else 0]))
+        motm_name, motm_team = (m["motm"].split(" · ") + ["", ""])[:2]
+        best = max((x.split("~") for x in m["ours"]), key=lambda r: float(r[2]), default=None)
+        sm_rows.append({"match_id": m["id"], "matchday": md, "date": f.get("date"), "kickoff": f.get("kickoff"), "time": f.get("time"),
+                        "venue": "Home" if home_game else "Away", "opponent": opp, "goals_for": gf, "goals_against": ga,
+                        "score": f"{gf}–{ga}", "result": "W" if gf > ga else "L" if gf < ga else "D",
+                        "shots_for": num(side("SHOTS")[0]), "shots_against": num(side("SHOTS")[1]),
+                        "pass_pct_for": num(side("PASS ACCURACY")[0]), "pass_pct_against": num(side("PASS ACCURACY")[1]),
+                        "tackles_won_for": num(side("TACKLES WON")[0]), "tackles_won_against": num(side("TACKLES WON")[1]),
+                        "saves_for": num(side("SAVES")[0]), "saves_against": num(side("SAVES")[1]),
+                        "red_cards_for": num(side("RED CARDS")[0]), "red_cards_against": num(side("RED CARDS")[1]),
+                        "motm": motm_name, "motm_team": motm_team, "motm_ours": norm(motm_team) == norm(st["club"]),
+                        "our_best": best[0] if best else None, "our_best_rating": float(best[2]) if best else None,
+                        "players_used": len(m["ours"])})
+        for line in m["ours"]:
+            name, pos, rating, mps, g, a = line.split("~")
+            spm_rows.append({"key": f"{m['id']}-{name}", "match_id": m["id"], "matchday": md, "date": f.get("date"), "kickoff": f.get("kickoff"),
+                             "opponent": opp, "venue": "Home" if home_game else "Away", "score": f"{gf}–{ga}",
+                             "result": "W" if gf > ga else "L" if gf < ga else "D", "player": name, "ea_name": ea_names.get(norm(name)),
+                             "position": pos, "rating": float(rating), "mps": num(mps), "goals": int(g), "assists": int(a),
+                             "motm": norm(name) == norm(motm_name)})
+    sm_rows.sort(key=lambda r: (r["kickoff"] or "", r["match_id"]))
+    spm_rows.sort(key=lambda r: (r["kickoff"] or "", r["player"].lower()))
+
+    sp_rows = []
+    for pl in st["players"]:
+        so, top = pl["so"], pl["top"]
+        games = int(num(top.get("GAMES")) or 0)
+        lines_ = [r for r in spm_rows if r["player"] == pl["n"]]
+        mps_vals = [r["mps"] for r in lines_ if r["mps"] is not None]
+        arch = pl["arch"]
+        if "ARCHETYPE USAGE~ATT~MID~DEF~GK~" in arch: arch = arch.split("ARCHETYPE USAGE~ATT~MID~DEF~GK~")[1]
+        if "~RANK~" in arch or "VIEW ALL" in arch: arch = ""
+        pairs = lambda t: [(t.split("~")[i], t.split("~")[i + 1]) for i in range(0, len(t.split("~")) - 1, 2)] if t else []
+        tackles, tpct = num(so.get("Tackles")) or 0, num(so.get("Tackle %")) or 0
+        sp_rows.append({"player": pl["n"], "ea_name": ea_names.get(norm(pl["n"])), "positions": pl["p"],
+                        "position_usage": ", ".join(f"{a} {b}" for a, b in pairs(pl["pos"])), "main_position": (pairs(pl["pos"]) or [("", "")])[0][0],
+                        "archetype": ", ".join(f"{a} {b}" for a, b in pairs(arch)), "rank": pl["r"] or None,
+                        "games": games, "minutes": int(num(so.get("Minutes Played")) or 0), "avg_rating": num(so.get("Avg Rating")),
+                        "avg_mps": round(sum(mps_vals) / len(mps_vals), 1) if mps_vals else None,
+                        "best_rating": max((r["rating"] for r in lines_), default=None),
+                        "goals": int(num(so.get("Goals")) or 0), "assists": int(num(so.get("Assists")) or 0),
+                        "ga_pg": round((num(so.get("Goals")) or 0 + 0) / games + (num(so.get("Assists")) or 0) / games, 2) if games else None,
+                        "motm": int(num(top.get("MOTMS")) or 0), "tackles": int(tackles), "tackle_pct": tpct,
+                        "tackles_won": round(tackles * tpct / 100), "passes": int(num(so.get("Passes")) or 0),
+                        "pass_pct": num(so.get("Pass Completion")), "saves": int(num(so.get("Saves")) or 0),
+                        "clean_sheets": int(num(so.get("Clean Sheets")) or 0), "red_cards": int(num(so.get("Red Cards")) or 0),
+                        "matches_in_data": len(lines_), "fetched": st["fetchedAt"]})
+    sp_rows.sort(key=lambda r: (-(r["games"] > 0), -(r["avg_rating"] or 0)))
+    save("safa_players", sp_rows, f"Each El Familia FC squad player's SAFA Pro League totals from their playsafa.com profile (read {st['fetchedAt']}), plus average SAFA match performance score (MPS) and best rating from the match pages.")
+    save("safa_player_matches", spm_rows, "Every El Familia FC player's line in each played SAFA match: position, SAFA rating, MPS, goals and assists, from playsafa.com match pages.")
+    save("safa_matches", sm_rows, "Team stats for each played SAFA match, ours and the opponent's: shots, pass accuracy, tackles won, saves, red cards, Man of the Match and our best-rated player.")

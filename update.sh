@@ -11,7 +11,7 @@ python3 merge_extract.py "$EXTRACT"
 python3 build_data.py > /dev/null
 SCOPE=season python3 build_data.py > /dev/null
 python3 build_site.py
-git add docs history.json latest.json safa.json
+git add docs history.json latest.json safa.json safa_stats.json
 if git diff --cached --quiet; then
   echo "NO CHANGES"
   exit 0

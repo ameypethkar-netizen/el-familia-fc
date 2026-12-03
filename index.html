@@ -214,6 +214,13 @@
 .efc #safa-table tbody tr.is-next td:first-child{box-shadow:inset 3px 0 0 var(--efc-green)}
 .efc #safa-table tbody tr.is-past td{color:#5f6368}
 .efc .efc-month td{background:#fafafa!important;font-family:var(--font-anthropic-serif);font-weight:800;font-stretch:112%;text-align:left!important;color:#111;font-size:.9rem;padding-top:.7rem}
+.efc .efc-subtabs{display:flex;gap:.35rem;border-bottom:1px solid #d9d9d9;margin-bottom:.25rem}
+.efc .efc-subtab{font:inherit;font-weight:700;font-size:.95rem;padding:.55rem 1rem;border:0;border-bottom:3px solid transparent;background:transparent;color:#5f6368;cursor:pointer;margin-bottom:-1px}
+.efc .efc-subtab:hover{color:#111}
+.efc .efc-subtab.is-on{color:#111;border-bottom-color:var(--efc-green)}
+.efc .efc-subtab:focus-visible{outline:2px solid #111;outline-offset:2px}
+.efc .efc-subpanel{display:grid;gap:var(--cds-gap-lg);min-width:0}
+.efc .efc-subpanel[hidden]{display:none}
 /* ---- tabs ---- */
 .efc .efc-head{padding-top:1.5rem;padding-bottom:1.1rem}
 .efc .efc-title{font-size:clamp(2rem,5.5vw,3.4rem)}
@@ -356,7 +363,7 @@
     <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
     <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
     <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-safa" data-tab="safa" aria-controls="safa" aria-selected="false" tabindex="-1">SAFA Fixtures</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-safa" data-tab="safa" aria-controls="safa" aria-selected="false" tabindex="-1">SAFA</button>
     <button type="button" class="efc-tab" role="tab" id="tab-players" data-tab="players" aria-controls="players" aria-selected="false" tabindex="-1">Players</button>
     <button type="button" class="efc-tab" role="tab" id="tab-goalkeeping" data-tab="goalkeeping" aria-controls="goalkeeping" aria-selected="false" tabindex="-1">Goalkeeping</button>
     <button type="button" class="efc-tab" role="tab" id="tab-player" data-tab="player" aria-controls="player" aria-selected="false" tabindex="-1">Player focus</button>
@@ -519,9 +526,15 @@
 
   <section class="efc-sec" id="safa" role="tabpanel" hidden aria-labelledby="safa-h">
     <header>
-      <h2 id="safa-h">SAFA Fixtures</h2>
-      <p class="efc-sub">El Familia FC's matches in the <span data-draw="safa-comp" data-source="safa_fixtures">SAFA Pro League</span>, home and away, from <a href="https://playsafa.com/fixtures" target="_blank" rel="noopener">playsafa.com/fixtures</a>. Dates and kick-off times are India time, as shown on SAFA. Refreshed every night.</p>
+      <h2 id="safa-h">SAFA</h2>
+      <p class="efc-sub">El Familia FC in the <span data-draw="safa-comp" data-source="safa_fixtures">SAFA Pro League</span>, from <a href="https://playsafa.com/teams/195" target="_blank" rel="noopener">playsafa.com</a>. Refreshed every night.</p>
     </header>
+    <div class="efc-subtabs" role="tablist" aria-label="SAFA sections">
+      <button type="button" class="efc-subtab is-on" role="tab" id="safa-sub-fixtures" aria-controls="safa-fixtures" aria-selected="true" data-sub="safa-fixtures">Fixtures</button>
+      <button type="button" class="efc-subtab" role="tab" id="safa-sub-stats" aria-controls="safa-stats" aria-selected="false" data-sub="safa-stats">Stats</button>
+    </div>
+    <div class="efc-subpanel" id="safa-fixtures" role="tabpanel" aria-labelledby="safa-sub-fixtures">
+    <p class="efc-note">Home and away fixtures from <a href="https://playsafa.com/fixtures" target="_blank" rel="noopener">playsafa.com/fixtures</a>. Dates and kick-off times are India time, as shown on SAFA.</p>
     <div class="efc-card efc-safa-next" id="safa-next-card" data-draw="safa-next" data-source="safa_fixtures">—</div>
     <div class="efc-tiles" id="safa-tiles" data-draw="safa-tiles" data-source="safa_fixtures"></div>
     <div class="efc-controls">
@@ -542,6 +555,64 @@
         </tr></thead>
         <tbody data-draw="safa-rows"></tbody>
       </table>
+    </div>
+    </div>
+    <div class="efc-subpanel" id="safa-stats" role="tabpanel" aria-labelledby="safa-sub-stats" hidden>
+      <p class="efc-note">How each El Familia player has played in SAFA, from SAFA's own records on playsafa.com: player profiles for season totals and the match pages for each game. Names are SAFA names; the EA gamertag is shown where it's clearly the same player. <b>SAFA rating</b> is SAFA's match rating out of 10; <b>MPS</b> is SAFA's match performance score out of 100. <span data-draw="sst-cap" data-source="safa_players">—</span></p>
+      <div class="efc-tiles" data-draw="sst-tiles" data-source="safa_matches safa_players"></div>
+      <h3>Player stats</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="sst-table" data-sortable="safa" data-source="safa_players" data-row-key="player">
+          <caption>Every squad player's SAFA totals. Select a column heading to sort.</caption>
+          <thead><tr>
+            <th scope="col" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
+            <th scope="col" class="l" data-field="ea_name" aria-sort="none"><button type="button" class="efc-sort" data-sort="ea_name" data-asc="1">EA gamertag</button></th>
+            <th scope="col" class="l" data-field="position_usage" aria-sort="none"><button type="button" class="efc-sort" data-sort="main_position" data-asc="1">Positions played</button></th>
+            <th scope="col" class="l" data-field="archetype" aria-sort="none"><button type="button" class="efc-sort" data-sort="archetype" data-asc="1">Archetype</button></th>
+            <th scope="col" data-field="games" aria-sort="none"><button type="button" class="efc-sort" data-sort="games">Apps</button></th>
+            <th scope="col" data-field="minutes" aria-sort="none"><button type="button" class="efc-sort" data-sort="minutes">Min</button></th>
+            <th scope="col" data-field="avg_rating" aria-sort="descending"><button type="button" class="efc-sort" data-sort="avg_rating">SAFA rating /10</button></th>
+            <th scope="col" data-field="avg_mps" aria-sort="none"><button type="button" class="efc-sort" data-sort="avg_mps">Avg MPS</button></th>
+            <th scope="col" data-field="best_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="best_rating">Best rating</button></th>
+            <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
+            <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+            <th scope="col" data-field="motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="motm">MOTM</button></th>
+            <th scope="col" data-field="tackles_won" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles_won">Tackles won</button></th>
+            <th scope="col" data-field="tackle_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackle_pct">Tackle %</button></th>
+            <th scope="col" data-field="passes" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes">Passes</button></th>
+            <th scope="col" data-field="pass_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="pass_pct">Pass %</button></th>
+            <th scope="col" data-field="saves" aria-sort="none"><button type="button" class="efc-sort" data-sort="saves">Saves</button></th>
+            <th scope="col" data-field="red_cards" aria-sort="none"><button type="button" class="efc-sort" data-sort="red_cards">Red</button></th>
+          </tr></thead>
+          <tbody data-draw="sst-rows"></tbody>
+        </table>
+      </div>
+      <div class="efc-card efc-stack" id="sst-grid-card">
+        <h3>Match by match</h3>
+        <div class="efc-controls">
+          <div class="efc-scope" role="radiogroup" aria-label="Number shown in each cell" id="sst-metric">
+            <button type="button" class="efc-scope-btn is-on" role="radio" aria-checked="true" data-m="rating">SAFA rating</button>
+            <button type="button" class="efc-scope-btn" role="radio" aria-checked="false" data-m="mps">MPS</button>
+          </div>
+        </div>
+        <p class="efc-legend"><span class="efc-scale">Lower <i></i> Higher</span><span>· did not play</span><span><span style="color:var(--efc-gold)">⚽</span> goal</span><span>Oldest match on the left</span></p>
+        <div class="efc-tw">
+          <table class="efc-t efc-grid" id="sst-grid" data-source="safa_player_matches">
+            <thead data-draw="sst-head"></thead>
+            <tbody data-draw="sst-grid"></tbody>
+          </table>
+        </div>
+      </div>
+      <h3>Matches</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="ssm-table" data-source="safa_matches" data-row-key="match_id">
+          <caption>Team stats from each SAFA match page, ours–theirs.</caption>
+          <thead><tr>
+            <th scope="col" data-field="date">Date</th><th scope="col" data-field="matchday">MD</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="venue">Home / Away</th><th scope="col" data-field="score">Score</th><th scope="col">Shots</th><th scope="col">Pass %</th><th scope="col">Tackles won</th><th scope="col">Saves</th><th scope="col" class="l" data-field="our_best">Our best (rating)</th><th scope="col" class="l" data-field="motm">Man of the Match</th>
+          </tr></thead>
+          <tbody data-draw="ssm-rows"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -1004,7 +1075,7 @@
       <summary id="about-h">About the data and how each number is worked out</summary>
       <dl>
         <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. It was pulled in one go, so these numbers stay as they were when it was taken. Ask Claude to refresh it.</dd>
-        <dt>SAFA Fixtures</dt><dd>El Familia FC's fixtures in the SAFA Pro League, read every night from playsafa.com/fixtures. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
+        <dt>SAFA</dt><dd>Two sub-tabs. Stats: every squad player's SAFA totals from their playsafa.com profile, plus each match's player lines (position, SAFA rating, MPS, goals, assists) and team stats from the SAFA match pages. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read every night from playsafa.com/fixtures. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
         <dt>All time and this season</dt><dd>EA publishes no season stats for Pro Clubs, so "This season" is built from the saved matches. A Clubs league season ends with playoffs, so a new season starts on the day of the first league match after a playoff run. EA's career totals have no season split, so the "EL Familia vs other clubs" tab is all time only.</dd>
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
@@ -1033,7 +1104,7 @@
 <script>
 (() => {
   const S = window.EFC_STATE = window.EFC_STATE || {};
-  Object.assign(S, Object.assign({ scope: 'all', tab: null, pos: '', min: 10, sortP: { k: 'ga_pg', d: -1 }, sortS: { k: 'club_games', d: -1 }, sortO: { k: 'last_met', d: -1 }, safaShow: 'all', safaVenue: '', week: null, rtPeriod: 'week', rtLine: '', sortL: { k: 'date', d: -1 }, logLimit: 25, logStat: 'rating', logType: '', logPlayer: null, player: null, mtype: '', match: null }, S));
+  Object.assign(S, Object.assign({ scope: 'all', tab: null, pos: '', min: 10, sortP: { k: 'ga_pg', d: -1 }, sortS: { k: 'club_games', d: -1 }, sortO: { k: 'last_met', d: -1 }, sortSafa: { k: 'avg_rating', d: -1 }, safaSub: 'safa-fixtures', safaMetric: 'rating', safaShow: 'all', safaVenue: '', week: null, rtPeriod: 'week', rtLine: '', sortL: { k: 'date', d: -1 }, logLimit: 25, logStat: 'rating', logType: '', logPlayer: null, player: null, mtype: '', match: null }, S));
   const F = { i: d3.format(','), d1: d3.format('.1f'), d2: d3.format('.2f') };
   const fmt = (v, f) => {
     if (v === null || v === undefined || v === '') return '—';
@@ -1043,7 +1114,7 @@
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
   const whereVal = (el) => decodeURIComponent(((el.dataset.where || '').split('=')[1]) || '');
-  const ALL_TIME_ONLY = new Set(['club_split', 'seasons', 'safa_fixtures']);
+  const ALL_TIME_ONLY = new Set(['club_split', 'seasons', 'safa_fixtures', 'safa_players', 'safa_player_matches', 'safa_matches']);
   const scoped = (id) => (S.scope === 'season' && !ALL_TIME_ONLY.has(id) ? id + '__season' : id);
   const get = (id) => { const d = dash.data(scoped(id)); return { s: d.status, rows: d.status === 'ok' && Array.isArray(d.data) ? d.data : [] }; };
   const worst = (...ss) => ss.find((s) => s === 'error' || s === 'missing') || ss.find((s) => s === 'loading') || ss.find((s) => s !== 'ok') || 'ok';
@@ -2157,6 +2228,103 @@
   }));
   document.querySelectorAll('#safa-venue').forEach((sel) => sel.addEventListener('change', () => { S.safaVenue = sel.value; dash.draw('safa-rows'); }));
 
+  // ---- SAFA sub-tabs and stats ----
+  const SAFA_SUBS = ['safa-fixtures', 'safa-stats'];
+  const showSafaSub = (id) => {
+    if (!SAFA_SUBS.includes(id)) id = 'safa-fixtures'; S.safaSub = id;
+    SAFA_SUBS.forEach((p) => { const e = document.getElementById(p); if (e) e.hidden = p !== id; });
+    document.querySelectorAll('.efc-subtab[data-sub]').forEach((b) => { const on = b.dataset.sub === id; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    const sec = document.getElementById(id); if (sec) new Set([...sec.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n));
+  };
+  document.querySelectorAll('.efc-subtabs').forEach((bar) => {
+    bar.addEventListener('click', (e) => { const b = e.target.closest('.efc-subtab'); if (b) showSafaSub(b.dataset.sub); });
+    bar.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); showSafaSub(S.safaSub === 'safa-stats' ? 'safa-fixtures' : 'safa-stats'); const on = bar.querySelector('.is-on'); if (on) on.focus(); } });
+  });
+  dash.draw('sst-cap', (el) => { const { s, rows } = get('safa_players'); el.textContent = s === 'ok' && rows[0] ? `Read from playsafa.com on ${fmtIst(rows[0].fetched, { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''; });
+  dash.draw('sst-tiles', (el) => {
+    const m = get('safa_matches'), p = get('safa_players'); el.replaceChildren(); if (worst(m.s, p.s) !== 'ok' || !m.rows.length) return;
+    const n = m.rows.length, avg = (k) => d3.mean(m.rows, (r) => r[k]);
+    const tile = (k, v, sub) => { const t = mk('div', 'efc-card efc-tile'); t.append(mk('span', 'efc-k', k), mk('span', 'efc-v', v), mk('span', 'efc-n', sub)); el.append(t); };
+    tile('SAFA matches played', String(n), `${m.rows.filter((r) => r.result === 'W').length}W ${m.rows.filter((r) => r.result === 'D').length}D ${m.rows.filter((r) => r.result === 'L').length}L`);
+    tile('Shots a match', `${F.d1(avg('shots_for'))}–${F.d1(avg('shots_against'))}`, 'Ours–theirs');
+    tile('Pass accuracy', `${F.d1(avg('pass_pct_for'))}%`, `Opponents ${F.d1(avg('pass_pct_against'))}%`);
+    tile('Tackles won a match', `${F.d1(avg('tackles_won_for'))}–${F.d1(avg('tackles_won_against'))}`, 'Ours–theirs');
+    tile('Keeper saves a match', F.d1(avg('saves_for')), `Opponent keepers ${F.d1(avg('saves_against'))}`);
+    const top = p.rows.filter((r) => r.games >= 3).sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0))[0];
+    if (top) tile('Highest SAFA rating', top.player, `${F.d1(top.avg_rating)}/10 over ${top.games} matches`);
+  });
+  dash.draw('sst-rows', (el) => {
+    const { s, rows } = get('safa_players');
+    if (!tableState(el, s, 18, 'SAFA player stats')) return;
+    const played = sortRows(rows.filter((r) => r.games > 0), S.sortSafa), not = rows.filter((r) => !r.games);
+    played.concat(not).forEach((r) => {
+      const tr = mk('tr' , r.games ? '' : 'is-past'); tr.dataset.key = enc(r.player);
+      cell(tr, r.player);
+      const ea = mk('td', 'l');
+      if (r.ea_name) { const b = mk('button', 'efc-link', r.ea_name); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.ea_name}'s player page`); b.addEventListener('click', () => focusPlayer(r.ea_name)); ea.append(b); } else ea.textContent = '—';
+      tr.append(ea);
+      cell(tr, r.position_usage || '—', 'l efc-n'); cell(tr, r.archetype || '—', 'l efc-n');
+      if (!r.games) { const td = mk('td', 'efc-empty', 'No SAFA matches yet'); td.colSpan = 14; tr.append(td); el.append(tr); return; }
+      [['games'], ['minutes'], ['avg_rating', 'd1'], ['avg_mps', 'd1'], ['best_rating', 'd1'], ['goals'], ['assists'], ['motm'], ['tackles_won'], ['tackle_pct', 'd1'], ['passes'], ['pass_pct', 'd1'], ['saves'], ['red_cards']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      el.append(tr);
+    });
+  });
+  const sstMatches = () => get('safa_matches').rows.slice().sort((a, b) => ((a.kickoff || '') < (b.kickoff || '') ? -1 : 1));
+  dash.draw('sst-head', (el) => {
+    const m = get('safa_matches'); el.replaceChildren();
+    const tr = mk('tr'); const th0 = mk('th', '', 'Player'); th0.scope = 'col'; tr.append(th0);
+    if (m.s === 'ok') sstMatches().forEach((d) => {
+      const th = mk('th', 'efc-gh'); th.scope = 'col';
+      th.append(mk('span', '', d.date ? fmtIst(d.kickoff, { day: 'numeric', month: 'short' }) : `MD ${d.matchday}`), mk('span', 'efc-gh-opp', d.opponent), resPill(d.result));
+      th.setAttribute('aria-label', `${d.opponent}, ${resWord(d.result)} ${d.score}`); tr.append(th);
+    });
+    el.append(tr);
+  });
+  dash.draw('sst-grid', (el) => {
+    const a = get('safa_player_matches'), m = get('safa_matches');
+    if (!tableState(el, worst(a.s, m.s), 2, 'SAFA match lines')) return;
+    const ms = sstMatches(); const k = S.safaMetric === 'mps' ? 'mps' : 'rating';
+    const by = d3.group(a.rows, (r) => r.player);
+    const vals = a.rows.map((r) => r[k]).filter((v) => v != null);
+    const lo = k === 'rating' ? 5 : d3.min(vals), hi = k === 'rating' ? 8.5 : d3.max(vals);
+    [...by.keys()].sort((p, q) => by.get(q).length - by.get(p).length || p.localeCompare(q)).forEach((p) => {
+      const tr = mk('tr'); const th = mk('th', 'l', p); th.scope = 'row'; th.style.textAlign = 'left'; tr.append(th);
+      const mine = new Map(by.get(p).map((r) => [r.match_id, r]));
+      ms.forEach((d) => {
+        const r = mine.get(d.match_id);
+        if (!r) { const td = mk('td', 'efc-dnp', '·'); td.setAttribute('aria-label', `${p} did not play against ${d.opponent}`); tr.append(td); return; }
+        const v = r[k]; const td = mk('td', 'efc-g'); td.style.cursor = 'default';
+        const span = mk('span', '', v == null ? '—' : k === 'rating' ? F.d1(v) : F.d1(v)); span.dataset.source = 'safa_player_matches'; span.dataset.field = k; span.dataset.where = 'key=' + enc(r.key); td.append(span);
+        if (r.goals) td.append(mk('span', 'efc-star', ' ⚽'.repeat(r.goals)));
+        if (v != null) { const t = Math.max(0, Math.min(1, (v - lo) / ((hi - lo) || 1))); td.style.background = `color-mix(in srgb, var(--efc-pitch) ${Math.round(6 + 60 * t)}%, transparent)`; }
+        td.setAttribute('aria-label', `${p} against ${d.opponent}: ${r.position}, SAFA rating ${F.d1(r.rating)}, MPS ${r.mps == null ? 'not given' : F.d1(r.mps)}${r.goals ? `, ${r.goals} goal${r.goals > 1 ? 's' : ''}` : ''}`);
+        td.title = `${r.position} · rating ${F.d1(r.rating)} · MPS ${r.mps == null ? '—' : F.d1(r.mps)}`;
+        tr.append(td);
+      });
+      el.append(tr);
+    });
+  });
+  dash.draw('ssm-rows', (el) => {
+    const { s } = get('safa_matches');
+    if (!tableState(el, s, 11, 'SAFA match stats')) return;
+    sstMatches().reverse().forEach((d) => {
+      const tr = mk('tr'); tr.dataset.key = enc(d.match_id);
+      cell(tr, d.kickoff ? fmtIst(d.kickoff, { weekday: 'short', day: 'numeric', month: 'short' }) : '—'); cell(tr, String(d.matchday));
+      cell(tr, d.opponent, 'l'); cell(tr, '', 'l').append(mk('span', 'efc-ha ' + d.venue, d.venue));
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, `${fmt(d.shots_for)}–${fmt(d.shots_against)}`); cell(tr, `${fmt(d.pass_pct_for, 'd1')}–${fmt(d.pass_pct_against, 'd1')}`);
+      cell(tr, `${fmt(d.tackles_won_for)}–${fmt(d.tackles_won_against)}`); cell(tr, `${fmt(d.saves_for)}–${fmt(d.saves_against)}`);
+      cell(tr, d.our_best ? `${d.our_best} (${F.d1(d.our_best_rating)})` : '—', 'l');
+      cell(tr, d.motm ? `${d.motm} · ${d.motm_ours ? 'El Familia' : d.motm_team}` : '—', 'l efc-n');
+      el.append(tr);
+    });
+  });
+  document.querySelectorAll('#sst-metric').forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('.efc-scope-btn'); if (!b) return; S.safaMetric = b.dataset.m;
+    g.querySelectorAll('.efc-scope-btn').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    dash.draw('sst-grid');
+  }));
+
   // ---- all time / this season ----
   dash.draw('scope-note', (el) => {
     const { s, rows } = get('club'); const c = rows[0];
@@ -2209,7 +2377,7 @@
   showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.tab || 'team'), { toTop: false });
 
   // ---- controls (listen only; drawings redraw) ----
-  const SORTS = { players: ['sortP', 'p-rows'], split: ['sortS', 'split-rows'], opps: ['sortO', 'o-rows'], log: ['sortL', 'log-rows'] };
+  const SORTS = { players: ['sortP', 'p-rows'], split: ['sortS', 'split-rows'], opps: ['sortO', 'o-rows'], log: ['sortL', 'log-rows'], safa: ['sortSafa', 'sst-rows'] };
   document.querySelectorAll('table[data-sortable]').forEach((tb) => {
     tb.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-sort]'); const cfg = SORTS[tb.dataset.sortable]; if (!b || !cfg) return;
