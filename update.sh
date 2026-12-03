@@ -9,6 +9,7 @@ EXTRACT="$1"
 python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['clubId']=='679640' and d['matches'] and d['members'], 'extract looks incomplete'" "$EXTRACT"
 python3 merge_extract.py "$EXTRACT"
 python3 build_data.py > /dev/null
+SCOPE=season python3 build_data.py > /dev/null
 python3 build_site.py
 git add docs history.json latest.json
 if git diff --cached --quiet; then

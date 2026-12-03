@@ -12,6 +12,36 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 L = json.load(open(os.path.join(HERE, "latest.json")))
 H = json.load(open(os.path.join(HERE, "history.json")))
+
+# ---- seasons ----
+# EA publishes no season data for Pro Clubs (no season endpoint, and every match's season_id is 0), so seasons are
+# read from the club's own matches: a Clubs league season ends with its playoffs, and a new one starts at the first
+# league match after a playoff run. EA's playoff achievements count the seasons already completed.
+SCOPE = os.environ.get("SCOPE", "all")          # "all" (all time) or "season" (current season)
+SUFFIX = "" if SCOPE == "all" else "__season"
+_comp = sorted((m for m in H["matches"].values() if m["type"] in ("league", "playoff")), key=lambda m: m["timestamp"])
+_breaks, _in_playoffs = [], False
+for _m in _comp:
+    if _m["type"] == "playoff":
+        _in_playoffs = True
+    elif _in_playoffs:
+        _breaks.append(_m["timestamp"]); _in_playoffs = False
+SEASONS_DONE = len(L.get("playoffAchievements") or [])
+SEASON_NO = SEASONS_DONE + 1
+# the season starts at the beginning of that day, India time (friendlies played that day count too)
+_IST_SHIFT = 5 * 3600 + 1800
+SEASON_START_TS = ((_breaks[-1] + _IST_SHIFT) // 86400) * 86400 - _IST_SHIFT if _breaks else None
+SEASON_START = datetime.fromtimestamp(SEASON_START_TS + _IST_SHIFT, tz=timezone.utc).strftime("%Y-%m-%d") if SEASON_START_TS else None
+
+
+def season_of(ts):
+    """Season number for a match: breaks are where seasons change, counted back from the current one."""
+    later = sum(1 for b in _breaks if ts < ((b + _IST_SHIFT) // 86400) * 86400 - _IST_SHIFT)
+    return SEASON_NO - later
+
+
+if SCOPE == "season" and SEASON_START_TS:
+    H["matches"] = {k: v for k, v in H["matches"].items() if v["timestamp"] >= SEASON_START_TS}
 D = dict(L, PH=H["PH"], AH=H["AH"])
 D["matches"] = [[mid, m["type"], m["timestamp"], m["gf"], m["ga"], m["rcode"], m["opponent"], m["aggUs"], m["aggOpp"], m["players"]]
                 for mid, m in H["matches"].items()]
@@ -54,15 +84,22 @@ def per(a, b, nd=2):
     return round(a / b, nd) if b else None
 
 
+ALL_TIME_ONLY = {"career", "club_split", "seasons"}   # EA totals with no season breakdown
+
+
 def save(name, rows, what):
+    if SCOPE == "season" and name in ALL_TIME_ONLY:
+        return
+    if SCOPE == "season":
+        what += f" Current season only: Season {SEASON_NO}, from {SEASON_START}."
     meta = [
         {"label": "build_data.py", "value": CODE, "type": "code", "lang": "python"},
         {"label": "Input", "value": f"EA Pro Clubs API (proclubs.ea.com, platform common-gen5, club {D['clubId']}), totals fetched {FETCHED}; match history of {len(H['matches'])} matches kept since {HIST_FROM}, last merged {H.get('lastMerged')}"},
         {"label": "Contents", "value": what},
     ]
-    with open(os.path.join(OUT, name + ".json"), "w") as f:
+    with open(os.path.join(OUT, name + SUFFIX + ".json"), "w") as f:
         json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False)
-    print(name, len(rows))
+    print(name + SUFFIX, len(rows))
 
 
 # ---- matches ---------------------------------------------------------------
@@ -140,7 +177,7 @@ for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
         "match_id": str(mid), "date": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": mtype_label, "ea_type": mtype.capitalize(),
         "opponent": opp, "goals_for": gf, "goals_against": ga, "result": result,
         "score": f"{gf}–{ga}", "note": note, "complete": not early, "practice": practice, "counts": counts,
-        "forfeit_by": forfeit_by, "forfeit_how": forfeit_how,
+        "forfeit_by": forfeit_by, "forfeit_how": forfeit_how, "season": season_of(ts),
         "players_used": n, "minutes": round(secs / 60),
         "shots_for": au["shots"], "shots_against": ao["shots"],
         "passes_for": au["passattempts"], "passes_against": ao["passattempts"],
@@ -300,7 +337,18 @@ club = [{
     "history_matches": len(matches), "history_from": HIST_FROM, "history_to": HIST_TO,
     "recent_played": len(comp), "practice_played": len(matches) - len(comp), "recent_won": recent["W"], "recent_drawn": recent["D"], "recent_lost": recent["L"],
     "squad_size": sum(1 for m in D["members"] if m[4] > 0),
+    "scope": SCOPE, "season_no": SEASON_NO, "season_start": SEASON_START, "seasons_completed": SEASONS_DONE,
 }]
+if SCOPE == "season":
+    # EA's leaderboard and all-time totals have no season split, so the season record comes from the matches.
+    lg = [m for m in matches if m["type"] in ("League", "Playoff")]
+    lw, ld, ll = (sum(m["result"] == k for m in lg) for k in "WDL")
+    lgf, lga = sum(m["goals_for"] for m in lg), sum(m["goals_against"] for m in lg)
+    club[0].update({"league_played": len(lg), "league_won": lw, "league_drawn": ld, "league_lost": ll, "league_win_pct": pct(lw, len(lg)),
+                    "league_goals_for": lgf, "league_goals_against": lga, "league_goal_diff": lgf - lga,
+                    "league_clean_sheets": sum(m["goals_against"] == 0 and m["complete"] for m in lg), "league_points": 3 * lw + ld,
+                    "promotions": None, "relegations": None, "playoff_played": sum(m["type"] == "Playoff" for m in lg),
+                    "alltime_promotions": o["promotions"], "alltime_relegations": o["relegations"]})
 save("club", club, "Club summary: the leaderboard record EA shows for the club, all-time totals, and the record over the recent matches.")
 
 # ---- players ---------------------------------------------------------------
@@ -337,6 +385,40 @@ for row in D["members"]:
         "recent_pass_pct": pct(r["pm"], r["pa"]) if r else None,
         "form_delta": round(r["rt"] / r["apps"] - m["ratingAve"], 2) if r else None,
     })
+if SCOPE == "season":
+    # No season split in EA's player totals, so build them from the season's matches: appearances, goals and
+    # results from every competitive match; ratings, passing and tackling from those that ran to full time.
+    ea = {r[0]: dict(zip(MH, r)) for r in D["members"]}
+    agg = {}
+    for l in lines:
+        if l["practice"]: continue
+        a = agg.setdefault(l["player"], {"gp": 0, "w": 0, "g": 0, "a": 0, "sh": 0, "pm": 0, "pa": 0, "tk": 0, "tw": 0, "rt": 0.0, "n": 0, "mom": 0, "red": 0, "cs": 0, "gkcs": 0, "gkn": 0, "rts": []})
+        a["gp"] += 1; a["w"] += l["result"] == "W"; a["g"] += l["goals"]; a["a"] += l["assists"]; a["mom"] += l["motm"]; a["red"] += l["red_cards"]
+        ga_ = int(l["score"].split("–")[1])
+        # a clean sheet needs a match that was actually played, not a forfeit awarded 3-0
+        if l["complete"] and l["position"] in ("goalkeeper", "defender") and ga_ == 0: a["cs"] += 1
+        if l["position"] == "goalkeeper": a["gkn"] += 1; a["gkcs"] += l["complete"] and ga_ == 0
+        if l["counts"]:
+            a["n"] += 1; a["rt"] += l["rating"]; a["rts"].append((l["date"], l["rating"])); a["sh"] += l["shots"]; a["pm"] += l["passes_made"]
+            a["pa"] += l["passes"]; a["tk"] += l["tackles"]; a["tw"] += l["tackles_won"]
+    players = []
+    for name, a in agg.items():
+        m = ea.get(name, {}); gp = a["gp"]
+        avg = round(a["rt"] / a["n"], 2) if a["n"] else None
+        last5 = [r for _, r in sorted(a["rts"])[-5:]]
+        players.append({
+            "player": name, "position": m.get("favoritePosition") or latest_pos.get(name, (None,))[0], "overall": m.get("proOverall"), "height_cm": m.get("proHeight"),
+            "games": gp, "win_pct": pct(a["w"], gp), "goals": a["g"], "assists": a["a"], "g_plus_a": a["g"] + a["a"],
+            "goals_pg": per(a["g"], gp), "assists_pg": per(a["a"], gp), "ga_pg": per(a["g"] + a["a"], gp),
+            "shot_conv_pct": pct(a["g"], a["sh"]) if a["sh"] else None, "passes_made": a["pm"], "passes_pg": per(a["pm"], a["n"], 1),
+            "pass_pct": pct(a["pm"], a["pa"]), "tackles_won": a["tw"], "tackles_pg": per(a["tw"], a["n"], 2), "tackle_pct": pct(a["tw"], a["tk"]),
+            "avg_rating": avg, "motm": a["mom"], "motm_pct": pct(a["mom"], gp), "clean_sheets": a["cs"], "red_cards": a["red"],
+            "gk_clean_sheets": a["gkcs"], "gk_clean_sheet_pct": pct(a["gkcs"], a["gkn"]) if a["gkn"] else None,
+            "latest_position": latest_pos.get(name, (None, None))[0], "latest_position_date": latest_pos.get(name, (None, None))[1],
+            "recent_apps": min(5, a["n"]), "recent_goals": None, "recent_assists": None,
+            "recent_rating": round(sum(last5) / len(last5), 2) if last5 else None, "recent_pass_pct": None,
+            "form_delta": round(sum(last5) / len(last5) - avg, 2) if last5 and avg else None,
+        })
 players.sort(key=lambda p: -p["games"])
 save("players", players, "Each member's stats for EL Familia FC (games, goals, passing, tackling, ratings), plus their form over the recent full-time matches.")
 

@@ -54,7 +54,9 @@ open(os.path.join(SITE, "index.html"), "w").write(html)
 open(os.path.join(SITE, ".nojekyll"), "w").write("")
 for f in ("dash-lite.js", "base.css"):
     shutil.copy(os.path.join(HERE, "site_src", f), os.path.join(SITE, "assets", f))
-for ds in DATASETS:
+# every dataset, all-time and (with a __season suffix) current-season versions
+SEASON = [d for d in DATASETS if os.path.exists(os.path.join(HERE, "out", d + "__season.json"))]
+for ds in DATASETS + [d + "__season" for d in SEASON]:
     j = json.load(open(os.path.join(HERE, "out", ds + ".json")))
     meta = [m for m in j.get("meta", []) if m.get("type") != "code"]
     json.dump({"rows": j["rows"], "meta": meta}, open(os.path.join(SITE, "data", ds + ".json"), "w"), ensure_ascii=False)

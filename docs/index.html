@@ -197,6 +197,14 @@
 .efc .efc-why-item.is-potw{border-color:var(--efc-gold);background:color-mix(in srgb,var(--efc-gold) 8%,transparent)}
 .efc .efc-why-line{grid-row:span 2;align-self:start;font-family:var(--font-anthropic-serif);font-weight:800;font-size:.72rem;letter-spacing:.06em;padding:.2rem .4rem;border-radius:3px;color:#06101f}
 .efc .efc-why-text{font-size:.84rem;color:var(--color-fg-muted);line-height:1.45}
+.efc .efc-scope-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.35rem}
+.efc .efc-scope{display:inline-flex;border:1px solid #2a3954;border-radius:5px;overflow:hidden;background:#0c1320}
+.efc .efc-scope-btn{font:inherit;font-family:var(--font-anthropic-serif);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.8rem;padding:.45rem .95rem;border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.efc .efc-scope-btn+.efc-scope-btn{border-left:1px solid #2a3954}
+.efc .efc-scope-btn:hover{color:var(--color-fg)}
+.efc .efc-scope-btn.is-on{background:var(--efc-gold);color:#1a1300}
+.efc .efc-scope-btn:focus-visible{outline:2px solid var(--efc-gold);outline-offset:2px}
+.efc .efc-scope-note{margin:0;max-width:60ch}
 /* ---- tabs ---- */
 .efc .efc-head{padding-top:1.5rem;padding-bottom:1.1rem}
 .efc .efc-title{font-size:clamp(2rem,5.5vw,3.4rem)}
@@ -223,6 +231,13 @@
     <p class="efc-eyebrow">FC 27 Pro Clubs · PS5 / PC crossplay · Home ground <span data-draw="club-field" data-source="club" data-field="stadium" data-row="0" data-fmt="s">—</span></p>
     <h1 class="efc-title">EL Familia FC</h1>
     <p class="efc-takeaway">We won <b data-draw="club-field" data-source="club" data-field="recent_won" data-row="0">—</b> of the last <b data-draw="club-field" data-source="club" data-field="recent_played" data-row="0">—</b> competitive matches and lost <b data-draw="club-field" data-source="club" data-field="recent_lost" data-row="0">—</b>. Opponents average <b data-draw="tvo" data-source="team_vs_opp" data-field="opponents" data-where="metric=Shots per match">—</b> shots a match to our <b data-draw="tvo" data-source="team_vs_opp" data-field="us" data-where="metric=Shots per match">—</b>. With the AI in goal we concede <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=AI keeper" data-fmt="d1">—</b> a match; with a member in goal, <b data-draw="ks" data-source="keeper_split" data-field="conceded_pg" data-where="keeper=Human keeper" data-fmt="d1">—</b>.</p>
+    <div class="efc-scope-bar">
+      <div class="efc-scope" role="radiogroup" aria-label="Show stats for">
+        <button type="button" class="efc-scope-btn is-on" role="radio" aria-checked="true" data-scope="all">All time</button>
+        <button type="button" class="efc-scope-btn" role="radio" aria-checked="false" data-scope="season">This season</button>
+      </div>
+      <p class="efc-n efc-scope-note" data-draw="scope-note" data-source="club">—</p>
+    </div>
     <p class="efc-fanmade">Fan-made club dashboard. Not affiliated with or endorsed by Electronic Arts.</p>
   </header>
 
@@ -753,6 +768,7 @@
   <section class="efc-sec" id="clubs" role="tabpanel" hidden aria-labelledby="clubs-h">
     <header>
       <h2 id="clubs-h">EL Familia vs other clubs</h2>
+      <p class="efc-note" data-scope-only="season" hidden>EA only gives career totals for all time, so this tab shows all-time figures even with "This season" selected.</p>
       <p class="efc-sub">Each member's Pro Clubs career split in two: games for EL Familia FC, and games for every other club. "Other clubs" is their career total minus their EL Familia total.</p>
     </header>
     <div class="efc-card efc-stack" id="split-card">
@@ -789,6 +805,7 @@
       <summary id="about-h">About the data and how each number is worked out</summary>
       <dl>
         <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. The club admin refreshes it after games; the date at the bottom of the page says when it was last done.</dd>
+        <dt>All time and this season</dt><dd>EA publishes no season stats for Pro Clubs, so "This season" is built from the saved matches. A Clubs league season ends with playoffs, so a new season starts on the day of the first league match after a playoff run. EA's career totals have no season split, so the "EL Familia vs other clubs" tab is all time only.</dd>
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
         <dt>Best division</dt><dd>The highest division reached in any season, from EA's season history.</dd>
@@ -816,7 +833,7 @@
 <script>
 (() => {
   const S = window.EFC_STATE = window.EFC_STATE || {};
-  Object.assign(S, Object.assign({ tab: null, pos: '', min: 10, sortP: { k: 'ga_pg', d: -1 }, sortS: { k: 'club_games', d: -1 }, sortO: { k: 'last_met', d: -1 }, week: null, sortL: { k: 'date', d: -1 }, logLimit: 25, logStat: 'rating', logType: '', logPlayer: null, player: null, mtype: '', match: null }, S));
+  Object.assign(S, Object.assign({ scope: 'all', tab: null, pos: '', min: 10, sortP: { k: 'ga_pg', d: -1 }, sortS: { k: 'club_games', d: -1 }, sortO: { k: 'last_met', d: -1 }, week: null, sortL: { k: 'date', d: -1 }, logLimit: 25, logStat: 'rating', logType: '', logPlayer: null, player: null, mtype: '', match: null }, S));
   const F = { i: d3.format(','), d1: d3.format('.1f'), d2: d3.format('.2f') };
   const fmt = (v, f) => {
     if (v === null || v === undefined || v === '') return '—';
@@ -826,7 +843,9 @@
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
   const whereVal = (el) => decodeURIComponent(((el.dataset.where || '').split('=')[1]) || '');
-  const get = (id) => { const d = dash.data(id); return { s: d.status, rows: d.status === 'ok' && Array.isArray(d.data) ? d.data : [] }; };
+  const ALL_TIME_ONLY = new Set(['club_split', 'seasons']);
+  const scoped = (id) => (S.scope === 'season' && !ALL_TIME_ONLY.has(id) ? id + '__season' : id);
+  const get = (id) => { const d = dash.data(scoped(id)); return { s: d.status, rows: d.status === 'ok' && Array.isArray(d.data) ? d.data : [] }; };
   const worst = (...ss) => ss.find((s) => s === 'error' || s === 'missing') || ss.find((s) => s === 'loading') || ss.find((s) => s !== 'ok') || 'ok';
   const fail = (s) => s === 'error' || s === 'missing';
   const settle = (el, s) => { if (s !== 'loading') el.classList.remove('dash-skeleton'); };
@@ -1800,6 +1819,30 @@
       el.append(tr);
     });
   });
+
+  // ---- all time / this season ----
+  dash.draw('scope-note', (el) => {
+    const { s, rows } = get('club'); const c = rows[0];
+    if (s !== 'ok' || !c) { el.textContent = '—'; return; }
+    const d = (iso) => (iso ? d3.utcFormat('%-d %b %Y')(new Date(iso)) : '?');
+    el.textContent = S.scope === 'season'
+      ? (c.season_start ? `Season ${c.season_no}, since ${d(c.season_start)}: built from the ${c.history_matches} matches played this season (EA publishes no season stats).` : `Season ${c.season_no}: its start isn't in the saved history yet, so this shows every saved match.`)
+      : `All time: EA's club and player totals, plus the ${c.history_matches} matches saved since ${d(c.history_from)}.`;
+  });
+  const setScope = (sc) => {
+    if (sc !== 'season') sc = 'all';
+    S.scope = sc;
+    try { localStorage.setItem('efc-scope', sc); } catch (e) { /* storage unavailable */ }
+    document.querySelectorAll('.efc-scope-btn').forEach((b) => { const on = b.dataset.scope === sc; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    document.querySelectorAll('[data-scope-only]').forEach((e) => { e.hidden = e.dataset.scopeOnly !== sc; });
+    if (window.EFC_PF_MODE) window.EFC_PF_MODE();
+    new Set([...document.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n));
+  };
+  document.querySelectorAll('.efc-scope').forEach((g) => {
+    g.addEventListener('click', (e) => { const b = e.target.closest('.efc-scope-btn'); if (b) setScope(b.dataset.scope); });
+    g.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); setScope(S.scope === 'all' ? 'season' : 'all'); const on = g.querySelector('.is-on'); if (on) on.focus(); } });
+  });
+  try { if (localStorage.getItem('efc-scope') === 'season') setScope('season'); } catch (e) { /* storage unavailable */ }
 
   // ---- tabs ----
   const TABS = [...document.querySelectorAll('.efc-tab')].map((t) => t.dataset.tab);

@@ -32,7 +32,10 @@
 
   window.dash = {
     colors: ['var(--efc-pitch)', 'var(--efc-rival)', 'var(--efc-gold)'],
-    data: (id) => store[id] || { status: 'missing', data: [], meta: [] },
+    data: (id) => {
+      if (!store[id]) { store[id] = { status: 'loading', data: [], meta: [] }; if (started) load(id).then(runAll); }
+      return store[id];
+    },
     onData(fn) { listeners.push(fn); if (started) safe(fn, 'onData'); },
     draw(name, def) { if (def) { draws.set(name, def); if (started) run(name); } else run(name); },
     calc() {}, loader() {}, refresh() {},
