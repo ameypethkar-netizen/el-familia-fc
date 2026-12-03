@@ -40,6 +40,18 @@ def season_of(ts):
     return SEASON_NO - later
 
 
+# Baseline for "goals saved": the share of opponents' shots that went in when no member kept goal, across all
+# saved competitive matches that ran to full time. Worked out before any season filter so both views share it.
+_ai_shots = _ai_goals = 0
+for _m in H["matches"].values():
+    _secs = max((p[16] for p in _m["players"]), default=0)
+    if _m["opponent"] == "Vipera FC" or _m["type"] not in ("league", "playoff", "friendly") or _secs < 5000:
+        continue
+    if any(p[2] == "goalkeeper" for p in _m["players"]):
+        continue
+    _ai_shots += _m["aggOpp"][2]; _ai_goals += _m["ga"]
+AI_CONV = (_ai_goals / _ai_shots) if _ai_shots else 0.3
+
 if SCOPE == "season" and SEASON_START_TS:
     H["matches"] = {k: v for k, v in H["matches"].items() if v["timestamp"] >= SEASON_START_TS}
 D = dict(L, PH=H["PH"], AH=H["AH"])
@@ -489,6 +501,105 @@ save("player_positions", pos_rows, "Each player's appearances, minutes, goals, a
 save("club_split", split_rows, "Each member's games, goals, assists, Man of the Match awards and rating for EL Familia FC, and for every other club (career totals minus EL Familia totals).")
 
 
+# ---- player ratings: a 0-100 rating and rank for every player ----
+# Built from competitive full-time matches in the history. Outfield players are scored against each other by
+# percentile on per-match measures, weighted by their main position. Goalkeepers are scored on what keepers do:
+# saves, goals saved against the AI keeper's record, save rate and clean sheets; EA's match rating is left out.
+MIN_APPS = 3
+OUT_W = {
+    "forward":    {"rating": .30, "ga": .35, "pass": .05, "tkl": .05, "tklpct": .00, "motm": .15, "win": .10},
+    "midfielder": {"rating": .30, "ga": .20, "pass": .15, "tkl": .15, "tklpct": .05, "motm": .10, "win": .05},
+    "defender":   {"rating": .30, "ga": .05, "pass": .15, "tkl": .25, "tklpct": .10, "motm": .10, "win": .05},
+}
+GK_W = {"saves": .35, "goals_saved": .35, "save_pct": .20, "clean_sheets": .10}
+COMP_LABEL = {"rating": "match rating", "ga": "goal involvement", "pass": "passing", "tkl": "tackles won", "tklpct": "tackle success",
+              "motm": "Man of the Match awards", "win": "winning", "saves": "saves per match", "goals_saved": "goals saved",
+              "save_pct": "save rate", "clean_sheets": "clean sheets"}
+
+
+def clamp01(x):
+    return max(0.0, min(1.0, x))
+
+
+def tier(score):
+    return "Elite" if score >= 80 else "Strong" if score >= 65 else "Solid" if score >= 50 else "Developing"
+
+
+
+def rate_players(line_list, min_apps):
+    """Rate every player over a set of match lines; returns rows with score, tier, ranks, strengths and work-on."""
+    acc = {}
+    for l in line_list:
+        if not l["counts"]: continue
+        a = acc.setdefault(l["player"], {"apps": 0, "min": 0, "rt": 0.0, "g": 0, "a": 0, "pm": 0, "pa": 0, "tk": 0, "tw": 0, "mom": 0, "w": 0, "lines": {},
+                                         "gk_apps": 0, "saves": 0, "faced": 0, "conceded": 0, "cs": 0})
+        a["apps"] += 1; a["min"] += l["minutes"]; a["rt"] += l["rating"]; a["g"] += l["goals"]; a["a"] += l["assists"]
+        a["pm"] += l["passes_made"]; a["pa"] += l["passes"]; a["tk"] += l["tackles"]; a["tw"] += l["tackles_won"]; a["mom"] += l["motm"]
+        a["w"] += l["result"] == "W"; a["lines"][l["position"]] = a["lines"].get(l["position"], 0) + 1
+        if l["position"] == "goalkeeper":
+            m = next(x for x in matches if x["match_id"] == l["match_id"])
+            a["gk_apps"] += 1; a["saves"] += l["saves"]; a["faced"] += m["shots_against"]; a["conceded"] += m["goals_against"]
+            a["cs"] += m["goals_against"] == 0
+
+    rows = []
+    for name, a in acc.items():
+        line = max(a["lines"].items(), key=lambda kv: (kv[1], POS_ORDER.index(kv[0])))[0]
+        r = {"player": name, "line": line, "apps": a["apps"], "minutes": a["min"], "eligible": a["apps"] >= min_apps,
+             "avg_rating": round(a["rt"] / a["apps"], 2), "goals": a["g"], "assists": a["a"],
+             "ga_pg": per(a["g"] + a["a"], a["apps"]), "pass_pct": pct(a["pm"], a["pa"]), "tackles_won_pg": per(a["tw"], a["apps"], 2),
+             "tackle_pct": pct(a["tw"], a["tk"]), "motm": a["mom"], "motm_pct": pct(a["mom"], a["apps"]), "win_pct": pct(a["w"], a["apps"])}
+        if line == "goalkeeper":
+            n = a["gk_apps"]; expected = a["faced"] * AI_CONV
+            r.update({"gk_apps": n, "saves": a["saves"], "saves_pg": per(a["saves"], n, 1), "shots_faced": a["faced"], "conceded": a["conceded"],
+                      "save_pct": pct(a["saves"], a["saves"] + a["conceded"]), "goals_saved": round(expected - a["conceded"], 1),
+                      "goals_saved_pg": round((expected - a["conceded"]) / n, 2) if n else None, "clean_sheets": a["cs"],
+                      "eligible": n >= min_apps})
+        rows.append(r)
+
+    # outfield: percentile of each measure among eligible outfield players
+    outf = [r for r in rows if r["line"] != "goalkeeper" and r["eligible"]]
+    MEASURE = {"rating": "avg_rating", "ga": "ga_pg", "pass": "pass_pct", "tkl": "tackles_won_pg", "tklpct": "tackle_pct", "motm": "motm_pct", "win": "win_pct"}
+
+
+    def pctile(vals, v):
+        if v is None or not vals: return 0.0
+        below = sum(x < v for x in vals); same = sum(x == v for x in vals)
+        return (below + 0.5 * same) / len(vals)
+
+
+    cols = {k: [r[f] for r in outf if r[f] is not None] for k, f in MEASURE.items()}
+    for r in rows:
+        if r["line"] == "goalkeeper":
+            if not r.get("gk_apps"): r["eligible"] = False; continue
+            comp = {"saves": clamp01((r["saves_pg"] or 0) / 7), "goals_saved": clamp01(((r["goals_saved_pg"] or 0) + 1) / 3),
+                    "save_pct": clamp01(((r["save_pct"] or 0) - 40) / 50), "clean_sheets": clamp01(r["clean_sheets"] / r["gk_apps"] / 0.5)}
+            weights = GK_W
+        else:
+            comp = {k: pctile(cols[k], r[MEASURE[k]]) for k in MEASURE}
+            weights = OUT_W[r["line"]]
+        score = 100 * sum(weights[k] * comp[k] for k in weights)
+        r["score"] = round(score, 1); r["tier"] = tier(score)
+        for k in weights: r["c_" + k] = round(100 * comp[k])
+        ranked = sorted(((weights[k] * comp[k], k) for k in weights if weights[k] > 0), reverse=True)
+        strong = [k for _, k in ranked[:2]]
+        weak = min((k for k in weights if weights[k] >= .1), key=lambda k: comp[k])
+        def val(k):
+            return {"rating": f"{r['avg_rating']:.2f} avg rating", "ga": f"{r['ga_pg']:.2f} goals+assists per match", "pass": f"{r['pass_pct'] or 0:.0f}% passing",
+                    "tkl": f"{r['tackles_won_pg']:.1f} tackles won per match", "tklpct": f"{r['tackle_pct'] or 0:.0f}% tackle success",
+                    "motm": f"{r['motm']} MOTM in {r['apps']}", "win": f"{r['win_pct'] or 0:.0f}% wins",
+                    "saves": f"{r.get('saves_pg') or 0:.1f} saves per match", "goals_saved": f"{r.get('goals_saved') or 0:+.1f} goals saved vs the AI keeper",
+                    "save_pct": f"{r.get('save_pct') or 0:.0f}% save rate", "clean_sheets": f"{r.get('clean_sheets', 0)} clean sheets"}[k]
+        r["strengths"] = "; ".join(f"{COMP_LABEL[k][0].upper() + COMP_LABEL[k][1:]}: {val(k)}" for k in strong)
+        r["work_on"] = f"{COMP_LABEL[weak][0].upper() + COMP_LABEL[weak][1:]}: {val(weak)}"
+
+    elig = sorted([r for r in rows if r.get("eligible") and "score" in r], key=lambda r: -r["score"])
+    for i, r in enumerate(elig, 1): r["rank"] = i
+    for line in POS_ORDER:
+        for i, r in enumerate([x for x in elig if x["line"] == line], 1): r["rank_in_line"] = i
+    rows.sort(key=lambda r: (r.get("rank") or 999, -r["apps"]))
+    return rows
+
+
 # ---- weekly analysis and Team of the Week ----
 # Weeks run Monday to Sunday in India time (the club's time zone). Records count every competitive match;
 # player performance counts only competitive matches that ran to full time, so a forfeit doesn't skew it.
@@ -509,13 +620,6 @@ def week_of(iso):
     return f"{y}-W{w:02d}", start
 
 
-def perf_score(p):
-    """How a week went for one player: average rating, plus goal involvements, Man of the Match awards and
-    keeper work per match, with a small bonus for playing more of the week. Used only to rank players."""
-    s = p["avg_rating"] + 0.5 * (p["goals"] + p["assists"]) / p["apps"] + 0.4 * p["motm"] / p["apps"] + 0.05 * min(p["apps"], 6)
-    if p["line"] == "goalkeeper":
-        s += (p["save_pct"] or 0) / 100 + 0.5 * p["clean_sheets"] / p["apps"]
-    return round(s, 3)
 
 
 week_rows, wp_rows, totw_rows = [], [], []
@@ -554,12 +658,19 @@ for wid, wk in sorted(by_week.items()):
              "clean_sheets": a["cs"], "motm": a["motm"], "win_pct": pct(a["wins"], a["apps"]),
              "avg_rating": round(a["rating"] / a["apps"], 2),
              "lines_played": ", ".join(f"{LINE_WORD[k].lower()} {v}" for k, v in sorted(a["lines"].items(), key=lambda kv: -kv[1]))}
-        p["score"] = perf_score(p)
+        p["score"] = None
         players_w.append(p)
     # team of the week: best keeper, then up to 3 per line by score; empty slots filled by the best players left.
     # A player needs at least 2 full-time matches that week, unless the week had fewer than 3 such matches.
     min_apps = 2 if len(full) >= 3 else 1
-    pool = sorted([p for p in players_w if p["apps"] >= min_apps], key=lambda p: -p["score"])
+    # the week's ratings use the same system as the season ratings: keepers on saves and goals saved
+    wr = {r["player"]: r for r in rate_players(wk["lines"], min_apps)}
+    for p in players_w:
+        r = wr.get(p["player"], {})
+        p.update({k: r.get(k) for k in ("score", "tier", "rank", "rank_in_line", "strengths", "work_on", "eligible")})
+        p.update({k: v for k, v in r.items() if k.startswith("c_") or k in ("saves_pg", "goals_saved", "goals_saved_pg", "shots_faced", "conceded", "gk_apps")})
+        if r.get("line"): p["line"] = r["line"]
+    pool = sorted([p for p in players_w if p["apps"] >= min_apps and p["score"] is not None], key=lambda p: -p["score"])
     slots = {"goalkeeper": 1, "defender": 3, "midfielder": 3, "forward": 3}
     chosen = []
     for line, n in slots.items():
@@ -577,10 +688,11 @@ for wid, wk in sorted(by_week.items()):
     leads = {k: leader(k) for k in ("goals", "assists", "motm", "tackles_won")}
     top_rating = max((p["avg_rating"] for p in pool), default=None)
     for c in chosen:
-        why = []
-        if potw and c["player"] == potw["player"]: why.append("Player of the Week: the highest overall score")
+        why = [f"rated {c['score']:.0f}/100 ({c['tier']})"]
+        if potw and c["player"] == potw["player"]: why.insert(0, "Player of the Week: the highest rating")
         why.append(f"{c['avg_rating']:.2f} average rating over {n_of(c['apps'], 'full-time match', 'full-time matches')}" + (" (best of the week)" if c["avg_rating"] == top_rating else ""))
         if c["slot"] == "goalkeeper" or c["line"] == "goalkeeper":
+            if c.get("goals_saved") is not None: why.append(f"{c['goals_saved']:+.1f} goals saved compared with the AI keeper")
             if c["save_pct"] is not None: why.append(f"{c['save_pct']:.0f}% save rate ({n_of(c['saves'], 'save')})")
             if c["clean_sheets"]: why.append(n_of(c["clean_sheets"], "clean sheet"))
         if c["goals"] or c["assists"]:
@@ -594,7 +706,7 @@ for wid, wk in sorted(by_week.items()):
         if c["win_pct"] is not None: why.append(f"won {c['win_pct']:.0f}% of their matches")
         why[0] = why[0][0].upper() + why[0][1:]
         if c["slot"] != c["line"]: why.append(f"picked {LINE_PLACE[c['slot']]} to complete the team (mostly played {LINE_PLACE[c['line']]})")
-        totw_rows.append({k: c[k] for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score")}
+        totw_rows.append({k: c.get(k) for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score", "tier", "goals_saved", "saves")}
                          | {"player_of_week": bool(potw and c["player"] == potw["player"]), "why": "; ".join(why) + "."})
     wp_rows += players_w
     gf_, ga_ = sum(m["goals_for"] for m in comp), sum(m["goals_against"] for m in comp)
@@ -610,3 +722,9 @@ week_rows.sort(key=lambda w: w["week"])
 save("weeks", week_rows, "One row per week (Monday to Sunday, India time): matches, record, goals, forfeits, members used and the Player of the Week.")
 save("week_players", wp_rows, "Each member's stats per week over competitive full-time matches, with the score used to pick the Team of the Week.")
 save("team_of_week", totw_rows, "Team of the Week for each week: a keeper and up to three players per line, picked by score, with the reasons in words.")
+
+
+
+
+rows = rate_players(lines, MIN_APPS)
+save("player_ratings", rows, f"Each player's 0-100 rating and rank from competitive full-time matches (at least {MIN_APPS} to be ranked). Outfield: percentile of match rating, goals+assists, passing, tackling, Man of the Match awards and wins, weighted by position. Goalkeepers: saves per match, goals saved against the AI keeper's record ({AI_CONV:.0%} of shots faced go in), save rate and clean sheets.")
