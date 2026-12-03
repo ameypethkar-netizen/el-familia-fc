@@ -478,7 +478,7 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col">Rank</th><th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches</th><th scope="col" class="l" data-field="score">Rating</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="l" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
+            <th scope="col">Rank</th><th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches</th><th scope="col" class="l" data-field="score">Our rating</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="grp" data-field="ea_rating">EA rating</th><th scope="col" data-field="ea_rank">EA rank</th><th scope="col" data-field="rank_vs_ea">Our rank vs EA</th><th scope="col" class="l grp" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
           </tr></thead>
           <tbody data-draw="rt-rows"></tbody>
         </table>
@@ -487,16 +487,19 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-gk-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" data-field="score">Rating</th>
+            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" data-field="score">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th>
           </tr></thead>
           <tbody data-draw="rt-gk-rows"></tbody>
         </table>
       </div>
       <details class="efc-rt-how">
         <summary>How the rating works</summary>
-        <p class="efc-note"><b>Outfield players</b> are compared with the rest of the squad on each measure (a percentile, 0–100) and the measures are weighted by position. Forwards: match rating 30%, goals + assists per match 35%, Man of the Match rate 15%, wins 10%, passing 5%, tackles won 5%. Midfielders: match rating 30%, goals + assists 20%, passing 15%, tackles won 15%, Man of the Match 10%, tackle success 5%, wins 5%. Defenders: match rating 30%, tackles won 25%, passing 15%, tackle success 10%, Man of the Match 10%, goals + assists 5%, wins 5%.</p>
-        <p class="efc-note"><b>Goalkeepers</b> are rated on keeping, not on EA's match rating: saves per match 35% (7 a match scores full marks), goals saved 35% (shots faced × the share the AI keeper lets in, minus goals actually conceded; +2 a match scores full marks), save rate 20% (40% scores nothing, 90% full marks) and clean sheets 10% (one in two matches scores full marks).</p>
-        <p class="efc-note">Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). Tiers: Elite 80+, Strong 65+, Solid 50+, Developing under 50.</p>
+        <p class="efc-note">Our rating counts what each player actually does for their position, per match, against fixed targets: each measure scores 0 at the first value and full marks at the second. EA's own match rating is not used; it's shown beside ours so you can compare. "Our rank vs EA" shows how many places higher (▲) or lower (▼) we rank a player than EA's match rating does. EA records no interceptions for Pro Clubs, so tackles won stand in for winning the ball.</p>
+        <p class="efc-note"><b>Forwards:</b> goals 40% (0 → 0.8 a match), assists 20% (0 → 0.5), finishing 15% (share of shots scored, 0 → 35%), shots 10% (0 → 3 a match), passing accuracy 10% (50% → 85%), tackles won 5% (0 → 1.5).</p>
+        <p class="efc-note"><b>Midfielders:</b> assists 20% (0 → 0.4 a match), goals 15% (0 → 0.4), passing accuracy 20% (55% → 85%), passes completed 15% (0 → 20 a match), tackles won 20% (0 → 2.5), tackle success 10% (10% → 50%).</p>
+        <p class="efc-note"><b>Defenders:</b> tackles won 30% (0 → 2.5 a match), tackle success 15% (10% → 50%), goals conceded while playing 20% (3 → 0.5 a match), clean sheets 10% (0 → 40% of matches), passing accuracy 15% (55% → 85%), goals + assists 10% (0 → 0.25 a match).</p>
+        <p class="efc-note"><b>Goalkeepers:</b> saves 35% (0 → 7 a match), goals saved 35% (shots faced × the share the AI keeper lets in, minus goals conceded; −1 → +2 a match), save rate 20% (40% → 90%), clean sheets 10% (0 → 50% of matches).</p>
+        <p class="efc-note">Each red card costs 15 points divided by matches played. Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). A player is rated in the position they played most. Tiers: Elite 80+, Strong 65+, Solid 50+, Developing under 50.</p>
       </details>
     </div>
     <div class="efc-tw">
@@ -987,7 +990,7 @@
         <dt>Extra time</dt><dd>A match that ran 120 minutes. The score EA reports may include a penalty shootout, so it can differ from the goals credited to players.</dd>
         <dt>Practice</dt><dd>Internal matches against Vipera FC, where members practise attack against defence. They are listed and can be opened, but left out of the record, averages, form, keeper and opponent figures.</dd>
         <dt>Positions</dt><dd>"EA pos" is the position EA lists for a player. "Latest pos" is the line they played in their most recent match, marked ↻ when it differs. Position splits cover only matches saved in the history, so positions from before the history began are not included.</dd>
-        <dt>Player ratings and Team of the Week</dt><dd>Every player gets a 0–100 rating from competitive full-time matches: outfield players on match rating, goal involvement, passing, tackling, Man of the Match awards and wins, weighted by position; goalkeepers on saves per match, goals saved compared with the AI keeper, save rate and clean sheets. The Team of the Week is the best-rated keeper and the three best-rated players in each line that week. Weeks run Monday to Sunday, India time. Full details are under "How the rating works" on the Weekly tab.</dd>
+        <dt>Player ratings and Team of the Week</dt><dd>Every player gets a 0–100 rating from competitive full-time matches, based on what their position is for: forwards on goals, assists, finishing and shots; midfielders on assists, goals, passing and tackling; defenders on tackling, goals conceded and clean sheets; goalkeepers on saves, goals saved compared with the AI keeper, save rate and clean sheets. EA's match rating is shown beside it for comparison. The Team of the Week is the best-rated keeper and the three best-rated players in each line that week. Weeks run Monday to Sunday, India time. Full details are under "How the rating works" on the Weekly tab.</dd>
         <dt>Lineups</dt><dd>EA records only the broad line each member played in (in goal, defence, midfield or attack), not exact positions like LW or CDM, and nothing about AI teammates. A shape like 4-3-3 +GK means 4 members in defence, 3 in midfield, 3 in attack and a member in goal.</dd>
         <dt>AI keeper</dt><dd>A match with no member in goal, so the game's computer-controlled keeper played.</dd>
         <dt>Save %</dt><dd>Saves divided by saves plus goals conceded. Goals conceded uses the match score.</dd>
@@ -2013,9 +2016,9 @@
   };
   dash.draw('rt-rows', (el) => {
     const { s, rows } = rtRows();
-    if (!tableState(el, s, 8, 'ratings')) return;
+    if (!tableState(el, s, 11, 'ratings')) return;
     const list = rows.filter((r) => r.score != null && r.eligible !== false && (!S.rtLine || r.line === S.rtLine)).sort((a, b) => b.score - a.score);
-    if (!list.length) return oneRow(el, 8, 'No player has enough full-time matches in this period to be rated.');
+    if (!list.length) return oneRow(el, 11, 'No player has enough full-time matches in this period to be rated.');
     list.forEach((r, i) => {
       const tr = mk('tr'); tr.dataset.key = enc(r.player);
       const rk = cell(tr, String(i + 1), 'efc-rank' + (i < 3 ? ' top' : '')); if (i === 0) rk.textContent = '1 ★';
@@ -2023,15 +2026,18 @@
       cell(tr, lineOf(r.line)[1], 'l'); cell(tr, fmt(r.line === 'goalkeeper' && r.gk_apps != null ? r.gk_apps : r.apps));
       const sc = cell(tr, '', 'l'); sc.append(rtBar(r.score, r.tier)); sc.setAttribute('aria-label', `Rating ${fmt(r.score, 'd1')} out of 100`);
       cell(tr, '', 'l').append(mk('span', 'efc-tier t-' + r.tier, r.tier));
-      cell(tr, r.strengths || '', 'l efc-n'); cell(tr, r.work_on || '', 'l efc-n');
+      cell(tr, fmt(r.ea_rating, 'd2'), 'grp'); cell(tr, fmt(r.ea_rank));
+      const mv = r.rank_vs_ea; const mc = cell(tr, mv == null ? '—' : mv > 0 ? `▲ ${mv}` : mv < 0 ? `▼ ${-mv}` : '=');
+      if (mv) { mc.className = mv > 0 ? 'efc-up' : 'efc-down'; mc.setAttribute('aria-label', mv > 0 ? `We rank them ${mv} places higher than EA` : `We rank them ${-mv} places lower than EA`); }
+      cell(tr, r.strengths || '', 'l efc-n grp'); cell(tr, r.work_on || '', 'l efc-n');
       el.append(tr);
     });
   });
   dash.draw('rt-gk-rows', (el) => {
     const { s, rows } = rtRows();
-    if (!tableState(el, s, 10, 'keeper ratings')) return;
+    if (!tableState(el, s, 11, 'keeper ratings')) return;
     const gks = rows.filter((r) => r.line === 'goalkeeper' && r.gk_apps).sort((a, b) => (b.score || 0) - (a.score || 0));
-    if (!gks.length) return oneRow(el, 10, 'No member kept goal in a full-time match in this period; the AI keeper played.');
+    if (!gks.length) return oneRow(el, 11, 'No member kept goal in a full-time match in this period; the AI keeper played.');
     gks.forEach((r) => {
       const tr = mk('tr'); tr.dataset.key = enc(r.player);
       const td = mk('td', 'l'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td);
@@ -2039,6 +2045,7 @@
       cell(tr, r.goals_saved == null ? '—' : (r.goals_saved > 0 ? '+' : '') + F.d1(r.goals_saved));
       cell(tr, fmt(r.clean_sheets));
       const sc = cell(tr, ''); sc.append(rtBar(r.score, r.tier));
+      cell(tr, fmt(r.ea_rating, 'd2'));
       el.append(tr);
     });
   });
