@@ -20,7 +20,9 @@ const matches = lists.flatMap((l, i) => l.map((m) => [["league","playoff","frien
   return [m.matchId, t, m.timestamp, +us.goals, +us.goalsAgainst, +us.result, th.details?.name,
     AH.map((k) => num(m.aggregate[id]?.[k])), AH.map((k) => num(m.aggregate[opp]?.[k])),
     Object.entries(m.players[id] || {}).map(([pid, p]) => PH.map((k) => (k === "pid" ? +pid : num(p[k])))),
-    opp, Object.values(m.players[opp] || {}).map((p) => OH.map((k) => num(p[k])))];
+    opp, Object.values(m.players[opp] || {}).map((p) => OH.map((k) => num(p[k]))),
+    // EA's own flags: [we won by forfeit, they won by forfeit, our result code, their result code]
+    [+us.winnerByDnf || 0, +th.winnerByDnf || 0, +us.result || 0, +th.result || 0]];
 });
 const oppIds = [...new Set(matches.map((m) => m[10]))];
 const oppClubs = await Promise.all(oppIds.map(async (i) => { try { const c = (await j(`${B}/clubs/overallStats?${P}&clubIds=${i}`))[0] || {};
@@ -31,7 +33,7 @@ const out = { fetchedAt: new Date().toISOString(), clubId: id,
   lb: Object.fromEntries(Object.entries(search[0]).filter(([k]) => k !== "clubInfo").map(([k, v]) => [k, num(v)])),
   positionCount: members.positionCount, MH, members: members.members.map((m) => MH.map((k) => num(m[k]))),
   careerH: CH, career: career.members.map((m) => CH.map((k) => num(m[k]))), PH, AH, OH,
-  MCOLS: ["matchId","type","timestamp","goalsFor","goalsAgainst","resultCode","opponent","aggUs","aggOpp","players","oppClubId","oppPlayers"],
+  MCOLS: ["matchId","type","timestamp","goalsFor","goalsAgainst","resultCode","opponent","aggUs","aggOpp","players","oppClubId","oppPlayers","forfeit"],
   matches, oppClubs, playoffAchievements: ach };
 const text = JSON.stringify(out);
 document.body.innerHTML = '<pre id="d"></pre>'; document.getElementById("d").textContent = text;

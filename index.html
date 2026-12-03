@@ -172,6 +172,10 @@
 .efc .efc-posstrip .efc-chip{color:#06101f}
 .efc .efc-posstrip .efc-chip span{font-size:.62rem;opacity:.85}
 .efc .efc-moved{color:var(--efc-gold)!important}
+.efc .efc-out{display:inline-block;border-radius:3px;padding:.1rem .45rem;font-family:var(--font-anthropic-serif);font-weight:700;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
+.efc .efc-out.opp{background:color-mix(in srgb,var(--color-ok) 22%,transparent);color:var(--color-ok)}
+.efc .efc-out.us{background:color-mix(in srgb,var(--color-bad) 22%,transparent);color:var(--color-bad)}
+.efc .efc-out.other{background:rgba(255,255,255,.07);color:var(--color-fg-muted)}
 .efc .efc-moved-mark{font-weight:700}
 /* ---- tabs ---- */
 .efc .efc-head{padding-top:1.5rem;padding-bottom:1.1rem}
@@ -210,6 +214,7 @@
     <button type="button" class="efc-tab" role="tab" id="tab-matches" data-tab="matches" aria-controls="matches" aria-selected="false" tabindex="-1">Matches</button>
     <button type="button" class="efc-tab" role="tab" id="tab-lineups" data-tab="lineups" aria-controls="lineups" aria-selected="false" tabindex="-1">Lineups</button>
     <button type="button" class="efc-tab" role="tab" id="tab-log" data-tab="log" aria-controls="log" aria-selected="false" tabindex="-1">Match log</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-forfeits" data-tab="forfeits" aria-controls="forfeits" aria-selected="false" tabindex="-1">Forfeits</button>
     <button type="button" class="efc-tab" role="tab" id="tab-opponents" data-tab="opponents" aria-controls="opponents" aria-selected="false" tabindex="-1">Opponents</button>
     <button type="button" class="efc-tab" role="tab" id="tab-clubs" data-tab="clubs" aria-controls="clubs" aria-selected="false" tabindex="-1">EF vs other clubs</button>
     <button type="button" class="efc-tab" role="tab" id="tab-about" data-tab="about" aria-controls="about" aria-selected="false" tabindex="-1">About</button>
@@ -614,6 +619,38 @@
     </div>
   </section>
 
+  <section class="efc-sec" id="forfeits" role="tabpanel" hidden aria-labelledby="forfeits-h">
+    <header>
+      <h2 id="forfeits-h">Forfeits</h2>
+      <p class="efc-sub">Matches that ended early because a side quit or forfeited, and members who dropped out of a match. EA flags league and playoff forfeits itself; for friendlies, which carry no flag, the winner of a match that stopped early is taken as the side that stayed.</p>
+    </header>
+    <div class="efc-tiles" id="forfeit-tiles">
+      <div class="efc-card efc-tile"><span class="efc-k">Opponent forfeits</span><span class="efc-v" data-draw="fs-val" data-source="forfeit_summary" data-field="opp_forfeits" data-row="0">—</span><span class="efc-n">Matches the other side quit</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Our forfeits</span><span class="efc-v" data-draw="fs-val" data-source="forfeit_summary" data-field="our_forfeits" data-row="0">—</span><span class="efc-n">Matches we quit or couldn't finish</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Points from forfeits</span><span class="efc-v"><span data-draw="fs-val" data-source="forfeit_summary" data-field="forfeit_points_won" data-row="0">—</span><small> won</small></span><span class="efc-n"><span data-draw="fs-val" data-source="forfeit_summary" data-field="forfeit_points_lost" data-row="0">—</span> lost to our own forfeits · league and playoff only</span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Member drop-outs</span><span class="efc-v" data-draw="fs-val" data-source="forfeit_summary" data-field="dropouts" data-row="0">—</span><span class="efc-n">Matches affected: <span data-draw="fs-val" data-source="forfeit_summary" data-field="matches_with_dropouts" data-row="0">—</span></span></div>
+      <div class="efc-card efc-tile"><span class="efc-k">Practice ended early</span><span class="efc-v" data-draw="fs-val" data-source="forfeit_summary" data-field="practice_early" data-row="0">—</span><span class="efc-n">Internal matches against Vipera FC</span></div>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="forfeit-table" data-source="forfeits" data-row-key="match_id">
+        <caption>Every match that ended early, newest first. Select a row for the full match.</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="type">Type</th><th scope="col" data-field="score">Score</th><th scope="col" class="l" data-field="outcome">What happened</th><th scope="col" data-field="minutes">Minutes played</th><th scope="col" data-field="players_used">Our members</th><th scope="col" data-field="opp_players_used">Their members</th><th scope="col" class="l" data-field="forfeit_how">How we know</th>
+        </tr></thead>
+        <tbody data-draw="forfeit-rows"></tbody>
+      </table>
+    </div>
+    <div class="efc-tw">
+      <table class="efc-t" id="dropout-table" data-source="dropouts" data-row-key="key">
+        <caption>Members who dropped out of a match that otherwise ran its course, newest first</caption>
+        <thead><tr>
+          <th scope="col" data-field="date">Date</th><th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" data-field="score">Score</th><th scope="col" class="l" data-field="position">Lined up as</th><th scope="col" data-field="minutes">Minutes played</th><th scope="col" data-field="match_minutes">Match length</th><th scope="col" data-field="rating">Rating</th>
+        </tr></thead>
+        <tbody data-draw="dropout-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="efc-sec" id="opponents" role="tabpanel" hidden aria-labelledby="opp-h">
     <header>
       <h2 id="opp-h">Opponents</h2>
@@ -684,7 +721,8 @@
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
         <dt>Best division</dt><dd>The highest division reached in any season, from EA's season history.</dd>
-        <dt>Ended early</dt><dd>A match that stopped well before full time, usually because a side quit or disconnected. It counts in the form and match list but is left out of averages and "recent" stats.</dd>
+        <dt>Ended early and forfeits</dt><dd>A match that stopped well before full time because a side quit, disconnected or forfeited. EA flags league and playoff forfeits; for friendlies the side that won is taken as the one that stayed. These matches count in the record and form but are left out of averages and "recent" stats. They are all listed on the Forfeits tab.</dd>
+        <dt>Drop-outs</dt><dd>A member who played under three quarters of a match that otherwise ran its course, usually a disconnect.</dd>
         <dt>Extra time</dt><dd>A match that ran 120 minutes. The score EA reports may include a penalty shootout, so it can differ from the goals credited to players.</dd>
         <dt>Practice</dt><dd>Internal matches against Vipera FC, where members practise attack against defence. They are listed and can be opened, but left out of the record, averages, form, keeper and opponent figures.</dd>
         <dt>Positions</dt><dd>"EA pos" is the position EA lists for a player. "Latest pos" is the line they played in their most recent match, marked ↻ when it differs. Position splits cover only matches saved in the history, so positions from before the history began are not included.</dd>
@@ -1330,6 +1368,44 @@
     el.textContent = a.s === 'ok' ? `Showing ${Math.min(S.logLimit, n)} of ${n} player lines` : '—';
     const more = document.getElementById('log-more'), all = document.getElementById('log-all'), less = document.getElementById('log-less');
     if (more) more.hidden = S.logLimit >= n; if (all) all.hidden = S.logLimit >= n; if (less) less.hidden = S.logLimit <= 25;
+  });
+
+  // ---- forfeits ----
+  dash.draw('fs-val', (el) => {
+    const { s, rows } = get('forfeit_summary'); settle(el, s);
+    el.textContent = s === 'ok' && rows[0] ? fmt(rows[0][el.dataset.field]) : '—';
+  });
+  dash.draw('forfeit-rows', (el) => {
+    const { s, rows } = get('forfeits');
+    if (!tableState(el, s, 9, 'forfeits')) return;
+    if (!rows.length) return oneRow(el, 9, 'No match in the history has ended early.');
+    rows.slice().sort(byDate).reverse().forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.match_id);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      const td = mk('td'); const b = mk('button', 'efc-link', day(d.date)); b.type = 'button'; b.setAttribute('aria-label', `Match details for ${d.score} against ${d.opponent}`); b.addEventListener('click', () => openMatch(d.match_id)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l'); typeCell(tr, d);
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      const oc = cell(tr, '', 'l'); oc.append(mk('span', 'efc-out ' + (d.outcome === 'Opponent forfeited' ? 'opp' : d.outcome === 'We forfeited' ? 'us' : 'other'), d.outcome));
+      [['minutes'], ['players_used'], ['opp_players_used']].forEach(([k]) => cell(tr, fmt(d[k])));
+      cell(tr, d.forfeit_how || '', 'l efc-n');
+      el.append(tr);
+    });
+  });
+  dash.draw('dropout-rows', (el) => {
+    const { s, rows } = get('dropouts');
+    if (!tableState(el, s, 8, 'drop-outs')) return;
+    if (!rows.length) return oneRow(el, 8, 'No member has dropped out of a match in the history.');
+    rows.slice().sort(byDate).reverse().forEach((d) => {
+      const tr = mk('tr', 'is-click'); tr.dataset.key = enc(d.key);
+      tr.addEventListener('click', (e) => { if (!e.target.closest('button')) openMatch(d.match_id); });
+      cell(tr, day(d.date));
+      const td = mk('td', 'l'); const b = mk('button', 'efc-link', d.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${d.player}'s player page`); b.addEventListener('click', () => focusPlayer(d.player)); td.append(b); tr.append(td);
+      cell(tr, d.opponent, 'l');
+      cell(tr, '').append(resPill(d.result), document.createTextNode(' ' + d.score));
+      cell(tr, d.position, 'l pos');
+      [['minutes'], ['match_minutes'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      el.append(tr);
+    });
   });
 
   // ---- opponents ----

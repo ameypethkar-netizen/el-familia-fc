@@ -19,6 +19,8 @@ CODE = open(os.path.abspath(__file__)).read()
 # Opponent side of each match, opponent club profiles and playoff history, in the shape used below.
 X = {"OH": H["OH"], "oppClubs": L["oppClubs"], "playoffAchievements": L["playoffAchievements"],
      "opp": {mid: {"clubId": m["oppClubId"], "players": m["oppPlayers"]} for mid, m in H["matches"].items()}}
+# EA's forfeit flags, saved for matches pulled since they were collected (friendlies never carry them).
+FORFEIT = {mid: m.get("forfeit") for mid, m in H["matches"].items()}
 OPP_CLUB = {str(c["clubId"]): c for c in X["oppClubs"]}
 MEMBER_NAMES = {r[0] for r in D["members"]}
 PRACTICE_OPPONENT = "Vipera FC"
@@ -74,8 +76,9 @@ for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
     secs = max((p["secondsPlayed"] for p in ps), default=0)
     dt = datetime.fromtimestamp(ts, tz=timezone.utc)
     result = "W" if gf > ga else "L" if gf < ga else "D"
+    ff = FORFEIT.get(str(mid))
     note = ""
-    if rcode == 10 or secs < 5000:
+    if rcode == 10 or secs < 5000 or (ff and (ff["usWonByForfeit"] or ff["oppWonByForfeit"])):
         note = "Ended early"
     elif secs >= 7000:
         note = "Went to extra time; score may include a shootout"
@@ -87,6 +90,19 @@ for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
     oc = OPP_CLUB.get(str(ox["clubId"]), {})
     internal = any(p["playername"] in MEMBER_NAMES for p in ops)
     early = note == "Ended early"
+    # Who forfeited: EA's own flag where the match has one, otherwise read from the result of a match that ended early.
+    forfeit_by, forfeit_how = None, None
+    if ff and ff["usWonByForfeit"]:
+        forfeit_by, forfeit_how = "Opponent", "EA forfeit flag"
+    elif ff and ff["oppWonByForfeit"]:
+        forfeit_by, forfeit_how = "EL Familia FC", "EA forfeit flag"
+    elif early:
+        forfeit_by = {"W": "Opponent", "L": "EL Familia FC"}.get(result, "Unclear")
+        forfeit_how = "Ended early; no EA flag, read from the result"
+    if forfeit_by == "Opponent":
+        note = "Opponent forfeited (quit early)"
+    elif forfeit_by == "EL Familia FC":
+        note = "We forfeited (quit early)"
     # Matches against Vipera FC are the club's internal practice games (attack vs defence), as are any
     # where our own members played on the other side. They get their own type and stay out of
     # competitive averages and records.
@@ -124,6 +140,7 @@ for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
         "match_id": str(mid), "date": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": mtype_label, "ea_type": mtype.capitalize(),
         "opponent": opp, "goals_for": gf, "goals_against": ga, "result": result,
         "score": f"{gf}–{ga}", "note": note, "complete": not early, "practice": practice, "counts": counts,
+        "forfeit_by": forfeit_by, "forfeit_how": forfeit_how,
         "players_used": n, "minutes": round(secs / 60),
         "shots_for": au["shots"], "shots_against": ao["shots"],
         "passes_for": au["passattempts"], "passes_against": ao["passattempts"],
@@ -161,6 +178,9 @@ for mid, mtype, ts, gf, ga, rcode, opp, agg_us, agg_op, players in D["matches"]:
             "tackle_pct": pct(p["tacklesmade"], p["tackleattempts"]),
             "rating": p["rating"], "motm": p["mom"], "red_cards": p["redcards"], "saves": p["saves"],
             "minutes": round(p["secondsPlayed"] / 60),
+            # dropped out of a match that otherwise ran its course
+            "left_early": (not early) and secs > 0 and p["secondsPlayed"] < 0.75 * secs,
+            "match_minutes": round(secs / 60),
         })
 matches.sort(key=lambda m: m["date"])
 lines.sort(key=lambda l: (l["date"], l["player"]))
@@ -216,6 +236,28 @@ for name in sorted({r["keeper"] for r in gk_rows if r["human_keeper"]}):
 save("keeper_recent", kr, "Each member who kept goal: totals over the recent full-time matches they played in goal.")
 
 save("keeper_split", split,"Recent full-time matches with a member in goal against those with the AI keeper.")
+
+# ---- forfeits and drop-outs ----
+forf = []
+for m in matches:
+    if not (m["forfeit_by"] or not m["complete"]): continue
+    who = "Practice ended early" if m["practice"] else {"Opponent": "Opponent forfeited", "EL Familia FC": "We forfeited"}.get(m["forfeit_by"], "Ended early, unclear who")
+    forf.append({k: m[k] for k in ("match_id", "date", "type", "opponent", "score", "result", "minutes", "players_used", "opp_players_used", "practice", "forfeit_how")}
+                | {"outcome": who})
+forf.sort(key=lambda r: r["date"], reverse=True)
+save("forfeits", forf, "Every match in the history that ended early: forfeits by the opponent or by us (EA's forfeit flag where it has one), and practice matches that stopped early.")
+drops = [l for l in lines if l["left_early"]]
+drops = [{k: l[k] for k in ("key", "match_id", "date", "type", "opponent", "score", "result", "player", "position", "minutes", "match_minutes", "rating")} for l in drops]
+drops.sort(key=lambda r: r["date"], reverse=True)
+save("dropouts", drops, "Members who dropped out of a match that otherwise ran its course (played under three quarters of the match).")
+comp_ff = [r for r in forf if not r["practice"]]
+fsum = [{"opp_forfeits": sum(r["outcome"] == "Opponent forfeited" for r in comp_ff), "our_forfeits": sum(r["outcome"] == "We forfeited" for r in comp_ff),
+         "unclear": sum(r["outcome"].startswith("Ended early") for r in comp_ff), "practice_early": sum(r["practice"] for r in forf),
+         "dropouts": len(drops), "matches_with_dropouts": len({d["match_id"] for d in drops}),
+         # friendlies earn no points, so only league and playoff forfeit wins count here
+         "forfeit_points_won": 3 * sum(r["outcome"] == "Opponent forfeited" and r["result"] == "W" and r["type"] in ("League", "Playoff") for r in comp_ff),
+         "forfeit_points_lost": 3 * sum(r["outcome"] == "We forfeited" and r["type"] in ("League", "Playoff") for r in comp_ff)}]
+save("forfeit_summary", fsum, "Counts of forfeits by the opponent and by us, practice matches that ended early, and member drop-outs, across the history.")
 
 save("matches", matches,"The club's most recent matches EA keeps: league, playoff and friendly, one row per match.")
 save("match_players", lines, "One row per player per recent match: that player's stat line.")
