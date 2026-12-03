@@ -35,4 +35,7 @@ const out = { fetchedAt: new Date().toISOString(), clubId: id,
   matches, oppClubs, playoffAchievements: ach };
 const text = JSON.stringify(out);
 document.body.innerHTML = '<pre id="d"></pre>'; document.getElementById("d").textContent = text;
-JSON.stringify({ bytes: text.length, matches: matches.length });
+// Fingerprint, checked by check_extract.py after the text is saved, so a bad copy is caught.
+let fp = 0, n = 0;
+matches.forEach((m) => [...m[9], ...m[11]].forEach((p) => { n++; p.forEach((v) => { if (typeof v === "number") fp += v; }); }));
+JSON.stringify({ bytes: text.length, matches: matches.length, lines: n, fingerprint: Math.round(fp * 10) / 10 });
