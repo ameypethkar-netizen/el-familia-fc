@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EL Familia FC · Club Stats</title>
 <meta name="description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC: team, players, goalkeeping, every match and every player line.">
-<meta name="theme-color" content="#080c15">
+<meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="assets/base.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="assets/dash-lite.js"></script>
@@ -15,7 +15,7 @@
 <body>
 <div id="dash-root">
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap");
 /* Layout: a single scrolling matchday report. Header + form, then Team, Players, Goalkeeping, Player focus, Matches (with match detail), Opponents, EL Familia vs other clubs. */
 .efc{display:flex;flex-direction:column;gap:2.75rem;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .efc-head{display:grid;gap:var(--cds-gap-sm)}
@@ -224,9 +224,137 @@
 @media print{.efc .efc-tabs{display:none}.efc .efc-sec[hidden]{display:grid!important}}
 
 @media (max-width:520px){.efc-cmp-row,.efc-hrow{grid-template-columns:1fr;gap:.3rem}.efc dl{grid-template-columns:1fr}.efc dd{margin-bottom:.5rem}}
+
+/* ===== Light club-site theme: light grey page, black top bar, wide heavy headings, green accents (fan-made; no publisher logos or artwork). ===== */
+.efc.efc-ea{
+  --efc-pitch:#00a651; --efc-rival:#9aa3b2; --efc-gold:#c9a227; --efc-green:#1ee36d; --efc-ink:#111111;
+  --efc-gk:#c9a227; --efc-def:#2f5bd3; --efc-mid:#00a651; --efc-fwd:#e2492f;
+  --efc-grass:#dff2e4; --efc-pitch-line:#a9d8b6;
+  --color-fg:#111111; --color-fg-muted:#5f6368; --color-bg:#f2f2f2; --color-panel:#ffffff; --color-border-line:#d9d9d9;
+  --color-ok:#13a35a; --color-bad:#d3262b; --color-warn:#c98a00;
+  --cds-chart-grid:#e6e6e6; --cds-chart-axis:#bdbdbd; --cds-chart-reference:#6b6b6b; --cds-chart-muted:#c7ccd4;
+  --cds-text-secondary:#5f6368; --cds-surface-popover:#ffffff; --cds-border:#d9d9d9; --cds-shadow-popover:0 8px 24px rgba(0,0,0,.14);
+  --font-anthropic-sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-anthropic-serif:"Archivo","Arial Black","Helvetica Neue",ui-sans-serif,sans-serif;
+  --efc-num:"Source Serif 4",Georgia,"Times New Roman",serif;
+  color-scheme:light; background:var(--color-bg); color:var(--color-fg); gap:1.75rem;
+}
+/* top bar */
+.efc.efc-ea .efc-topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;display:flex;align-items:center;gap:1rem;background:#000;
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding:.45rem max(16px,env(safe-area-inset-right,0px)) .45rem max(16px,env(safe-area-inset-left,0px))}
+.efc.efc-ea .efc-brand{flex:none;display:inline-flex;align-items:center;gap:.5rem;color:#fff;font-family:var(--font-anthropic-serif);font-stretch:125%;font-weight:900;font-size:.85rem;letter-spacing:.02em;white-space:nowrap}
+.efc.efc-ea .efc-brand-mark{display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:#fff;color:#000;font-size:.72rem;letter-spacing:0}
+.efc.efc-ea .efc-tabs{position:static;margin:0;padding:0;border:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;flex:1;min-width:0}
+.efc.efc-ea .efc-tab{font-family:var(--font-anthropic-sans);text-transform:none;letter-spacing:0;font-weight:500;font-size:.88rem;color:#e8e8e8;border-radius:999px;padding:.45rem .85rem}
+.efc.efc-ea .efc-tab:hover{color:#fff;background:rgba(255,255,255,.1)}
+.efc.efc-ea .efc-tab.is-on{background:var(--efc-green);border-color:var(--efc-green);color:#000;font-weight:700}
+.efc.efc-ea .efc-tab:focus-visible{outline:2px solid var(--efc-green)}
+/* hero band */
+.efc.efc-ea .efc-head{margin-top:0;text-align:center;justify-items:center;padding:3rem max(16px,env(safe-area-inset-right,0px)) 2rem max(16px,env(safe-area-inset-left,0px));
+  border-bottom:0;color:var(--efc-ink);
+  background:
+    radial-gradient(circle at 0 0, transparent 0 0) ,
+    linear-gradient(110deg, transparent 0 52%, rgba(255,255,255,.75) 52% 60%, transparent 60% 70%, rgba(255,255,255,.6) 70% 74%, transparent 74%),
+    #ecebe6;}
+.efc.efc-ea .efc-head::before{content:"";position:absolute;left:0;top:0;width:min(170px,28vw);height:100%;pointer-events:none;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='M5 6h8l-4 6z' fill='%231ee36d'/%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(115deg,#000 0 40%,transparent 75%);mask-image:linear-gradient(115deg,#000 0 40%,transparent 75%)}
+.efc.efc-ea .efc-head{position:relative;overflow:hidden}
+.efc.efc-ea .efc-eyebrow{color:#3c3c3c;letter-spacing:.14em;font-weight:600}
+.efc.efc-ea .efc-title{font-family:var(--font-anthropic-serif);font-stretch:125%;font-weight:900;font-size:clamp(2.2rem,6.5vw,4.2rem);letter-spacing:-.01em;line-height:1;color:var(--efc-ink)}
+.efc.efc-ea .efc-takeaway{color:#333;max-width:60ch;font-size:1rem}
+.efc.efc-ea .efc-takeaway b{color:var(--efc-ink);font-family:var(--efc-num);font-weight:600}
+.efc.efc-ea .efc-scope-bar{justify-content:center}
+.efc.efc-ea .efc-scope{background:#fff;border-color:#cfcfcf;border-radius:999px}
+.efc.efc-ea .efc-scope-btn{font-family:var(--font-anthropic-sans);text-transform:none;letter-spacing:0;font-weight:600;font-size:.85rem;color:#333;padding:.5rem 1.1rem}
+.efc.efc-ea .efc-scope-btn+.efc-scope-btn{border-left-color:#cfcfcf}
+.efc.efc-ea .efc-scope-btn.is-on{background:#000;color:#fff}
+.efc.efc-ea .efc-scope-btn:focus-visible{outline-color:#000}
+.efc.efc-ea .efc-fanmade{color:#6b6b6b}
+/* section headings: heavy wide title with a hairline running to the right */
+.efc.efc-ea .efc-sec h2{font-family:var(--font-anthropic-serif);font-stretch:125%;font-weight:900;text-transform:none;letter-spacing:-.01em;font-size:clamp(1.7rem,3.8vw,2.6rem);color:var(--efc-ink)}
+.efc.efc-ea .efc-sec h2::before{display:none}
+.efc.efc-ea .efc-sec h2::after{content:"";flex:1;height:1px;background:#cfcfcf;margin-left:.6rem;align-self:center}
+.efc.efc-ea .efc-sec h3{font-family:var(--font-anthropic-serif);font-stretch:112%;font-weight:800;text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--efc-ink)}
+.efc.efc-ea .efc-sub,.efc.efc-ea .efc-note{color:#5f6368}
+/* cards and stat tiles */
+.efc.efc-ea .efc-card{background:#fff;border:1px solid #e2e2e2;border-radius:4px;box-shadow:none}
+.efc.efc-ea .efc-k{color:#5f6368;letter-spacing:.06em;font-weight:600}
+.efc.efc-ea .efc-v{font-family:var(--efc-num);font-weight:600;font-size:clamp(1.6rem,2.4vw,2rem);color:var(--efc-ink);white-space:nowrap}
+.efc.efc-ea .efc-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}
+.efc.efc-ea .efc-v small{font-family:var(--font-anthropic-sans);text-transform:none;letter-spacing:0;font-weight:600;color:#5f6368}
+.efc.efc-ea #leaders .efc-v,.efc.efc-ea #team-tiles .efc-v{color:var(--efc-ink)}
+.efc.efc-ea .efc-name{font-family:var(--font-anthropic-serif);font-stretch:112%;font-weight:800}
+/* tables: label left, values right, thin dividers */
+.efc.efc-ea .efc-tw{background:#fff;border-color:#e2e2e2;border-radius:4px}
+.efc.efc-ea .efc-t th{background:#fff;color:#5f6368;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:600;border-bottom:1px solid #cfcfcf}
+.efc.efc-ea .efc-t th:first-child{background:#fff}
+.efc.efc-ea .efc-t td{font-family:var(--efc-num);font-size:.92rem;border-bottom-color:#e6e6e6}
+.efc.efc-ea .efc-t td:first-child,.efc.efc-ea .efc-t td.l,.efc.efc-ea .efc-t td .efc-link{font-family:var(--font-anthropic-sans)}
+.efc.efc-ea .efc-t td:first-child{background:#fff}
+.efc.efc-ea .efc-card .efc-t th:first-child,.efc.efc-ea .efc-card .efc-t td:first-child{background:#fff}
+.efc.efc-ea .efc-t tbody tr:nth-child(even) td{background:transparent}
+.efc.efc-ea .efc-t tbody tr:hover td,.efc.efc-ea .efc-t tbody tr.is-sel td{background:#f1fbf5}
+.efc.efc-ea .efc-t tbody tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--efc-pitch)}
+.efc.efc-ea .efc-t caption{color:#5f6368}
+.efc.efc-ea .efc-link{color:var(--efc-ink);text-decoration-color:#bdbdbd}
+.efc.efc-ea .efc-link:hover{color:var(--efc-pitch);text-decoration-color:currentColor}
+/* results: square badges */
+.efc.efc-ea .efc-res{border-radius:3px;font-family:var(--font-anthropic-sans);font-weight:700;color:#fff}
+.efc.efc-ea .efc-chip{border-radius:4px;color:#fff;font-family:var(--font-anthropic-sans)}
+.efc.efc-ea .efc-chip.is-practice,.efc.efc-ea .efc-posstrip .efc-chip{color:#111}
+.efc.efc-ea .efc-chip.is-early{outline-color:#8a8a8a}
+.efc.efc-ea .efc-tag{border-color:var(--efc-gold);color:#8a6d00;font-family:var(--font-anthropic-sans);text-transform:none;letter-spacing:0;font-weight:600}
+/* controls */
+.efc.efc-ea .efc-btn{font-family:var(--font-anthropic-sans);text-transform:none;letter-spacing:0;font-weight:700;background:var(--efc-green);border-color:var(--efc-green);color:#000;border-radius:999px}
+.efc.efc-ea .efc-btn:hover{background:#18c95f;color:#000;border-color:#18c95f}
+.efc.efc-ea .dash-select{background-color:#fff;color:#111;border-color:#bdbdbd;border-radius:999px}
+.efc.efc-ea .efc-controls label{color:#5f6368}
+/* charts and pitch */
+.efc.efc-ea .efc-tip{background:#fff;color:#111;border-color:#d9d9d9}
+.efc.efc-ea .efc-chart .efc-lbl,.efc.efc-ea .efc-pitch .efc-pl{fill:#111}
+.efc.efc-ea .efc-pitch .efc-pl{font-family:var(--font-anthropic-sans);font-weight:600;font-size:11px}
+.efc.efc-ea .efc-pitch .efc-pr{font-family:var(--font-anthropic-sans);font-weight:700}
+.efc.efc-ea .efc-pitch .efc-pr{fill:#fff}
+.efc.efc-ea .efc-moved{color:#8a6d00!important}
+.efc.efc-ea .efc-out.opp{color:#0d7a43}
+.efc.efc-ea .efc-out.us{color:#b11f24}
+.efc.efc-ea .efc-out.other{background:#efefef;color:#5f6368}
+.efc.efc-ea #match-detail{background:#fff;border-color:#e2e2e2}
+.efc.efc-ea .efc-why-item{background:#fafafa;border-color:#e6e6e6}
+.efc.efc-ea .efc-why-item.is-potw{background:#fbf6e3;border-color:var(--efc-gold)}
+.efc.efc-ea .efc-why-line{color:#fff}
+.efc.efc-ea .efc-why-text{color:#444}
+.efc.efc-ea details.efc-about{border-top-color:#cfcfcf}
+.efc.efc-ea .efc-dnp{color:#b5b5b5}
+.efc.efc-ea .efc-grid td.efc-g:hover{outline-color:var(--efc-pitch)}
+.efc.efc-ea .efc-head{margin-top:-1.75rem}
+@media (max-width:640px){.efc.efc-ea .efc-brand{display:none}
+  .efc.efc-ea .efc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .efc.efc-ea .efc-tile{padding:.8rem}
+  .efc.efc-ea .efc-v{font-size:1.45rem;white-space:normal}
+  .efc.efc-ea .efc-head{padding-top:2rem}}
 </style>
 
-<div class="efc">
+<div class="efc efc-ea">
+  <div class="efc-topbar">
+    <span class="efc-brand" aria-hidden="true"><span class="efc-brand-mark">EF</span>EL FAMILIA FC</span>
+    <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
+    <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-players" data-tab="players" aria-controls="players" aria-selected="false" tabindex="-1">Players</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-goalkeeping" data-tab="goalkeeping" aria-controls="goalkeeping" aria-selected="false" tabindex="-1">Goalkeeping</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-player" data-tab="player" aria-controls="player" aria-selected="false" tabindex="-1">Player focus</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-matches" data-tab="matches" aria-controls="matches" aria-selected="false" tabindex="-1">Matches</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-lineups" data-tab="lineups" aria-controls="lineups" aria-selected="false" tabindex="-1">Lineups</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-log" data-tab="log" aria-controls="log" aria-selected="false" tabindex="-1">Match log</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-forfeits" data-tab="forfeits" aria-controls="forfeits" aria-selected="false" tabindex="-1">Forfeits</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-opponents" data-tab="opponents" aria-controls="opponents" aria-selected="false" tabindex="-1">Opponents</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-clubs" data-tab="clubs" aria-controls="clubs" aria-selected="false" tabindex="-1">EF vs other clubs</button>
+    <button type="button" class="efc-tab" role="tab" id="tab-about" data-tab="about" aria-controls="about" aria-selected="false" tabindex="-1">About</button>
+  </div>
+  </div>
   <header class="efc-head" id="overview">
     <p class="efc-eyebrow">FC 27 Pro Clubs · PS5 / PC crossplay · Home ground <span data-draw="club-field" data-source="club" data-field="stadium" data-row="0" data-fmt="s">—</span></p>
     <h1 class="efc-title">EL Familia FC</h1>
@@ -241,20 +369,6 @@
     <p class="efc-fanmade">Fan-made club dashboard. Not affiliated with or endorsed by Electronic Arts.</p>
   </header>
 
-  <div class="efc-tabs" role="tablist" aria-label="Dashboard sections">
-    <button type="button" class="efc-tab is-on" role="tab" id="tab-team" data-tab="team" aria-controls="team" aria-selected="true" tabindex="0">Overview</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-weekly" data-tab="weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-players" data-tab="players" aria-controls="players" aria-selected="false" tabindex="-1">Players</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-goalkeeping" data-tab="goalkeeping" aria-controls="goalkeeping" aria-selected="false" tabindex="-1">Goalkeeping</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-player" data-tab="player" aria-controls="player" aria-selected="false" tabindex="-1">Player focus</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-matches" data-tab="matches" aria-controls="matches" aria-selected="false" tabindex="-1">Matches</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-lineups" data-tab="lineups" aria-controls="lineups" aria-selected="false" tabindex="-1">Lineups</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-log" data-tab="log" aria-controls="log" aria-selected="false" tabindex="-1">Match log</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-forfeits" data-tab="forfeits" aria-controls="forfeits" aria-selected="false" tabindex="-1">Forfeits</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-opponents" data-tab="opponents" aria-controls="opponents" aria-selected="false" tabindex="-1">Opponents</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-clubs" data-tab="clubs" aria-controls="clubs" aria-selected="false" tabindex="-1">EF vs other clubs</button>
-    <button type="button" class="efc-tab" role="tab" id="tab-about" data-tab="about" aria-controls="about" aria-selected="false" tabindex="-1">About</button>
-  </div>
 
   <section class="efc-sec" id="team" role="tabpanel" aria-labelledby="team-h">
     <header>
@@ -1616,8 +1730,8 @@
     const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(340, Math.max(230, W * 0.5))), pad = 10;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', `Our lineup against ${d.opponent}: ${d.lineup}. ` + POS_COLS.map((pos) => ps.filter((p) => p.position === pos).map((p) => `${p.player} (${pos}, ${F.d1(p.rating)})`).join(', ')).filter(Boolean).join('; '));
-    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.2);
-    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'rgba(41,224,200,.04)');
+    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--efc-pitch-line)').style('stroke-width', 1.5);
+    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'var(--efc-grass)');
     g.append('line').attr('x1', W / 2).attr('x2', W / 2).attr('y1', pad).attr('y2', H - pad);
     g.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', Math.min(46, H * 0.16));
     const bw = (W - 2 * pad) * 0.15, bh = (H - 2 * pad) * 0.56;
@@ -1751,8 +1865,8 @@
     const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(360, Math.max(250, W * 0.55))), pad = 10;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', 'Team of the Week: ' + POS_COLS.map((pos) => team.filter((p) => p.slot === pos).map((p) => `${p.player} (${pos}, ${F.d2(p.avg_rating)})`).join(', ')).filter(Boolean).join('; '));
-    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.2);
-    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'rgba(41,224,200,.04)');
+    const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--efc-pitch-line)').style('stroke-width', 1.5);
+    g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'var(--efc-grass)');
     g.append('line').attr('x1', W / 2).attr('x2', W / 2).attr('y1', pad).attr('y2', H - pad);
     g.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', Math.min(46, H * 0.16));
     const bw = (W - 2 * pad) * 0.15, bh = (H - 2 * pad) * 0.56;

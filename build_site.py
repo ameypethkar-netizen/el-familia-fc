@@ -30,9 +30,9 @@ html = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EL Familia FC · Club Stats</title>
 <meta name="description" content="Fan-made stats dashboard for the FC 27 Pro Club EL Familia FC: team, players, goalkeeping, every match and every player line.">
-<meta name="theme-color" content="#080c15">
+<meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="assets/base.css">
 <script src="{D3}"></script>
 <script src="assets/dash-lite.js"></script>
