@@ -511,15 +511,23 @@ MIN_APPS = 3
 # marks at the second (for goals conceded, lower is better). EA's own match rating is not used; it's shown
 # beside ours for comparison. EA records no interceptions for Pro Clubs, so tackles won stand in for winning the ball.
 SPEC = {
-    "forward": [("goals", .40, "goals_pg", 0, 0.8), ("assists", .20, "assists_pg", 0, 0.5), ("conversion", .15, "conv_pct", 0, 35),
-                ("shots", .10, "shots_pg", 0, 3), ("pass", .10, "pass_pct", 50, 85), ("tkl", .05, "tackles_won_pg", 0, 1.5)],
-    "midfielder": [("assists", .20, "assists_pg", 0, 0.4), ("goals", .15, "goals_pg", 0, 0.4), ("pass", .20, "pass_pct", 55, 85),
-                   ("passes", .15, "passes_pg", 0, 20), ("tkl", .20, "tackles_won_pg", 0, 2.5), ("tklpct", .10, "tackle_pct", 10, 50)],
-    "defender": [("tkl", .30, "tackles_won_pg", 0, 2.5), ("tklpct", .15, "tackle_pct", 10, 50), ("conceded", .20, "conceded_pg", 3, 0.5),
-                 ("clean", .10, "cs_pct", 0, 40), ("pass", .15, "pass_pct", 55, 85), ("ga", .10, "ga_pg", 0, 0.25)],
+    "forward": [("goals", .40, "goals_pg", 0, 0.8), ("assists", .20, "assists_pg", 0, 0.5), ("conversion", .15, "conv_adj", 0, 35),
+                ("shots", .10, "shots_pg", 0, 3), ("pass", .10, "pass_adj", 50, 85), ("tkl", .05, "tackles_won_pg", 0, 1.5)],
+    "midfielder": [("assists", .20, "assists_pg", 0, 0.4), ("goals", .15, "goals_pg", 0, 0.4), ("pass", .15, "pass_adj", 55, 85),
+                   ("passes", .20, "passes_pg", 0, 20), ("tkl", .20, "tackles_won_pg", 0, 2.5), ("tklpct", .10, "tackle_adj", 15, 50)],
+    # defenders are rated mainly on their own work; team results (goals conceded, clean sheets) count for little
+    "defender": [("tkl", .35, "tackles_won_pg", 0, 2.5), ("tklpct", .15, "tackle_adj", 15, 50), ("passes", .20, "passes_pg", 0, 18),
+                 ("pass", .10, "pass_adj", 55, 85), ("ga", .10, "ga_pg", 0, 0.25), ("conceded", .07, "conceded_pg", 3, 0.5),
+                 ("clean", .03, "cs_pct", 0, 40)],
     "goalkeeper": [("saves", .35, "saves_pg", 0, 7), ("goals_saved", .35, "goals_saved_pg", -1, 2), ("save_pct", .20, "save_pct", 40, 90),
                    ("clean", .10, "cs_pct", 0, 50)],
 }
+# Percentages only count fully with enough volume: each is blended with a typical value as if the player had
+# this many extra attempts at that typical rate, so 8 of 14 tackles isn't treated like 80 of 140.
+PRIOR = {"tackle": (12, 0.30), "pass": (60, 0.70), "shot": (6, 0.20)}
+# A rating from a few matches is pulled toward a below-average baseline until there are more games:
+# final = (matches x rating + SHRINK_K x BASELINE) / (matches + SHRINK_K), on the 0-100 score.
+SHRINK_K, BASELINE = 3, 40
 RED_PENALTY = 15   # points off per red card per match
 COMP_LABEL = {"goals": "goals", "assists": "assists", "conversion": "finishing", "shots": "shots", "pass": "passing accuracy",
               "passes": "passes completed", "tkl": "tackles won", "tklpct": "tackle success", "conceded": "goals conceded",
@@ -531,7 +539,7 @@ def clamp01(x):
 
 
 def tier(score):
-    return "Elite" if score >= 80 else "Strong" if score >= 65 else "Solid" if score >= 50 else "Developing"
+    return "Elite" if score >= 80 else "Strong" if score >= 65 else "Solid" if score >= 50 else "Below average"
 
 
 def rate_players(line_list, min_apps):
@@ -562,6 +570,9 @@ def rate_players(line_list, min_apps):
              "ga_pg": per(a["g"] + a["a"], n), "shots_pg": per(a["sh"], n, 1), "conv_pct": pct(a["g"], a["sh"]) if a["sh"] else 0.0,
              "pass_pct": pct(a["pm"], a["pa"]), "passes_pg": per(a["pm"], n, 1), "tackles_won_pg": per(a["tw"], n, 2),
              "tackle_pct": pct(a["tw"], a["tk"]), "conceded_pg": per(a["ga_team"], n, 2), "cs_pct": pct(a["cs"], n),
+             "tackle_adj": round(100 * (a["tw"] + PRIOR["tackle"][0] * PRIOR["tackle"][1]) / (a["tk"] + PRIOR["tackle"][0]), 1),
+             "pass_adj": round(100 * (a["pm"] + PRIOR["pass"][0] * PRIOR["pass"][1]) / (a["pa"] + PRIOR["pass"][0]), 1),
+             "conv_adj": round(100 * (a["g"] + PRIOR["shot"][0] * PRIOR["shot"][1]) / (a["sh"] + PRIOR["shot"][0]), 1),
              "clean_sheets": a["cs"], "red_cards": a["red"], "motm": a["mom"], "win_pct": pct(a["w"], n),
              # EA's own figure, shown next to ours
              "avg_rating": round(a["rt"] / n, 2), "ea_rating": round(a["rt"] / n, 2)}
@@ -574,19 +585,23 @@ def rate_players(line_list, min_apps):
             if not g: r["eligible"] = False; rows.append(r); continue
         spec = SPEC[line]
         comp = {k: clamp01(((r[f] if r[f] is not None else lo) - lo) / (hi - lo)) for k, w, f, lo, hi in spec}
-        score = 100 * sum(w * comp[k] for k, w, f, lo, hi in spec) - RED_PENALTY * a["red"] / n
-        score = max(0.0, score)
+        raw = max(0.0, 100 * sum(w * comp[k] for k, w, f, lo, hi in spec) - RED_PENALTY * a["red"] / n)
+        apps_for_rating = r.get("gk_apps") or n
+        score = (apps_for_rating * raw + SHRINK_K * BASELINE) / (apps_for_rating + SHRINK_K)
+        r["raw_score"] = round(raw, 1)
         r["score"] = round(score, 1); r["tier"] = tier(score)
         # our rating on a range like EA's match rating: 3.0 for nothing, 6.5 for an average performance, 10 for full marks
         r["rating"] = round(3 + 0.07 * score, 1)
+        # tier from the rating shown, so a displayed 6.5 is never "below average"
+        r["tier"] = "Elite" if r["rating"] >= 8.6 else "Strong" if r["rating"] >= 7.6 else "Solid" if r["rating"] >= 6.5 else "Below average"
         r["vs_ea"] = round(r["rating"] - r["ea_rating"], 1)     # ours minus EA's average match rating
         for k, w, f, lo, hi in spec: r["c_" + k] = round(100 * comp[k])
 
         def val(k):
             return {"goals": f"{r['goals']} in {n} ({r['goals_pg']:.2f} a match)", "assists": f"{r['assists']} in {n} ({r['assists_pg']:.2f} a match)",
-                    "conversion": f"{r['conv_pct']:.0f}% of shots scored", "shots": f"{r['shots_pg']:.1f} a match",
-                    "pass": f"{r['pass_pct'] or 0:.0f}%", "passes": f"{r['passes_pg'] or 0:.0f} a match",
-                    "tkl": f"{r['tackles_won_pg']:.1f} a match", "tklpct": f"{r['tackle_pct'] or 0:.0f}%",
+                    "conversion": f"{r['goals']} from {r['shots']} shots", "shots": f"{r['shots_pg']:.1f} a match",
+                    "pass": f"{r['pass_pct'] or 0:.0f}% of {a['pa']}", "passes": f"{r['passes_pg'] or 0:.0f} a match",
+                    "tkl": f"{r['tackles_won_pg']:.1f} a match", "tklpct": f"{a['tw']} of {a['tk']} won",
                     "conceded": f"{r['conceded_pg']:.1f} a match", "clean": f"{r['clean_sheets']} in {r.get('gk_apps') or n}",
                     "ga": f"{r['goals']} goals, {r['assists']} assists", "saves": f"{r.get('saves_pg') or 0:.1f} a match",
                     "goals_saved": f"{r.get('goals_saved') or 0:+.1f} against the AI keeper", "save_pct": f"{r.get('save_pct') or 0:.0f}%"}[k]

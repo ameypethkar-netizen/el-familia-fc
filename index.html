@@ -198,7 +198,7 @@
 .efc .efc-rt-num small{font-family:var(--font-anthropic-sans);font-weight:500;font-size:.72rem;color:var(--color-fg-muted);margin-left:1px}
 .efc .efc-tier{display:inline-block;border-radius:3px;padding:.1rem .45rem;font-size:.74rem;font-weight:700;font-family:var(--font-anthropic-sans)}
 .efc .efc-tier.t-Elite{background:#fbf1cf;color:#7a5c00}.efc .efc-tier.t-Strong{background:#e0f5e8;color:#0d7a43}
-.efc .efc-tier.t-Solid{background:#e8eefc;color:#2a4fb8}.efc .efc-tier.t-Developing{background:#efefef;color:#5f6368}
+.efc .efc-tier.t-Solid{background:#e8eefc;color:#2a4fb8}.efc .efc-tier.t-Below{background:#fdecea;color:#a3221f}
 .efc .efc-rank{font-family:var(--efc-num);font-weight:600}
 .efc .efc-rank.top{color:#7a5c00}
 .efc .efc-rt-how summary{font-size:.85rem}
@@ -478,10 +478,11 @@
         <summary>How the rating works</summary>
         <p class="efc-note">Our rating counts what each player actually does for their position, per match, against fixed targets: each measure scores 0 at the first value and full marks at the second. It's shown on the same kind of scale as EA's match rating: 3.0 for no output, 6.5 for an average performance and 10 for full marks on everything. EA's own rating is not an input; it's shown beside ours, with the difference (green when we rate the player higher than EA, red when lower). EA records no interceptions for Pro Clubs, so tackles won stand in for winning the ball.</p>
         <p class="efc-note"><b>Forwards:</b> goals 40% (0 → 0.8 a match), assists 20% (0 → 0.5), finishing 15% (share of shots scored, 0 → 35%), shots 10% (0 → 3 a match), passing accuracy 10% (50% → 85%), tackles won 5% (0 → 1.5).</p>
-        <p class="efc-note"><b>Midfielders:</b> assists 20% (0 → 0.4 a match), goals 15% (0 → 0.4), passing accuracy 20% (55% → 85%), passes completed 15% (0 → 20 a match), tackles won 20% (0 → 2.5), tackle success 10% (10% → 50%).</p>
-        <p class="efc-note"><b>Defenders:</b> tackles won 30% (0 → 2.5 a match), tackle success 15% (10% → 50%), goals conceded while playing 20% (3 → 0.5 a match), clean sheets 10% (0 → 40% of matches), passing accuracy 15% (55% → 85%), goals + assists 10% (0 → 0.25 a match).</p>
+        <p class="efc-note"><b>Midfielders:</b> assists 20% (0 → 0.4 a match), goals 15% (0 → 0.4), passes completed 20% (0 → 20 a match), tackles won 20% (0 → 2.5), passing accuracy 15% (55% → 85%), tackle success 10% (15% → 50%).</p>
+        <p class="efc-note"><b>Defenders:</b> tackles won 35% (0 → 2.5 a match), passes completed 20% (0 → 18 a match), tackle success 15% (15% → 50%), passing accuracy 10% (55% → 85%), goals + assists 10% (0 → 0.25 a match), goals conceded while playing 7% (3 → 0.5 a match), clean sheets 3% (0 → 40% of matches).</p>
         <p class="efc-note"><b>Goalkeepers:</b> saves 35% (0 → 7 a match), goals saved 35% (shots faced × the share the AI keeper lets in, minus goals conceded; −1 → +2 a match), save rate 20% (40% → 90%), clean sheets 10% (0 → 50% of matches).</p>
-        <p class="efc-note">Each red card costs 15 points divided by matches played. Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). A player is rated in the position they played most. Tiers: Elite 8.6+, Strong 7.6+, Solid 6.5+, Developing under 6.5.</p>
+        <p class="efc-note"><b>Fairness rules:</b> percentages (tackle success, passing accuracy, finishing) only count fully with enough attempts; a few attempts are treated as close to typical, so winning 8 of 14 tackles doesn't score like 80 of 140. A rating from only a few matches is pulled toward a below-average baseline until the player has more games (as if they had 3 extra matches at 5.8). Defenders are rated mainly on their own work; team results like goals conceded and clean sheets count for 10% between them.</p>
+        <p class="efc-note">Each red card costs 15 points divided by matches played. Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). A player is rated in the position they played most. Tiers: Elite 8.6+, Strong 7.6+, Solid 6.5+ (6.5 is an average performance), Below average under 6.5.</p>
       </details>
     </div>
     <div class="efc-tw">
@@ -1984,7 +1985,7 @@
     const wp = get('week_players'), w = get('weeks'); const wk = curWeek(w.rows);
     return { s: worst(wp.s, w.s), rows: wp.rows.filter((r) => r.week === wk) };
   };
-  const tierColor = (t) => ({ Elite: 'var(--efc-gold)', Strong: 'var(--color-ok)', Solid: 'var(--efc-def)', Developing: '#9aa0a6' }[t] || '#9aa0a6');
+  const tierColor = (t) => ({ Elite: 'var(--efc-gold)', Strong: 'var(--color-ok)', Solid: 'var(--efc-def)', 'Below average': '#d3262b' }[t] || '#9aa0a6');
   dash.draw('rt-caption', (el) => {
     const w = get('weeks'); const c = get('club').rows[0];
     const wkRow = w.rows.find((r) => r.week === curWeek(w.rows));
@@ -2014,7 +2015,7 @@
       cell(tr, lineOf(r.line)[1], 'l'); cell(tr, fmt(r.line === 'goalkeeper' && r.gk_apps != null ? r.gk_apps : r.apps));
       const sc = cell(tr, '', 'l'); sc.append(rtBar(r.rating, r.tier)); sc.setAttribute('aria-label', `Our rating ${fmt(r.rating, 'd1')}`);
       cell(tr, r.ea_rating == null ? '—' : `${F.d1(r.ea_rating)}/10`); diffCell(tr, r.vs_ea);
-      cell(tr, '', 'l').append(mk('span', 'efc-tier t-' + r.tier, r.tier));
+      cell(tr, '', 'l').append(mk('span', 'efc-tier t-' + String(r.tier).split(' ')[0], r.tier));
       cell(tr, r.strengths || '', 'l efc-n grp'); cell(tr, r.work_on || '', 'l efc-n');
       el.append(tr);
     });
