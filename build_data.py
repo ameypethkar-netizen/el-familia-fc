@@ -577,7 +577,9 @@ def rate_players(line_list, min_apps):
         score = 100 * sum(w * comp[k] for k, w, f, lo, hi in spec) - RED_PENALTY * a["red"] / n
         score = max(0.0, score)
         r["score"] = round(score, 1); r["tier"] = tier(score)
-        r["vs_ea"] = round(score - 10 * r["ea_rating"], 1)      # our 0-100 against EA's 0-10 match rating x10
+        # our rating on a range like EA's match rating: 3.0 for nothing, 6.5 for an average performance, 10 for full marks
+        r["rating"] = round(3 + 0.07 * score, 1)
+        r["vs_ea"] = round(r["rating"] - r["ea_rating"], 1)     # ours minus EA's average match rating
         for k, w, f, lo, hi in spec: r["c_" + k] = round(100 * comp[k])
 
         def val(k):
@@ -674,7 +676,7 @@ for wid, wk in sorted(by_week.items()):
     wr = {r["player"]: r for r in rate_players(wk["lines"], min_apps)}
     for p in players_w:
         r = wr.get(p["player"], {})
-        p.update({k: r.get(k) for k in ("score", "tier", "rank", "rank_in_line", "strengths", "work_on", "eligible", "ea_rating", "ea_rank", "rank_vs_ea")})
+        p.update({k: r.get(k) for k in ("score", "rating", "vs_ea", "tier", "rank", "rank_in_line", "strengths", "work_on", "eligible", "ea_rating")})
         p.update({k: v for k, v in r.items() if k.startswith("c_") or k in ("saves_pg", "goals_saved", "goals_saved_pg", "shots_faced", "conceded", "gk_apps")})
         if r.get("line"): p["line"] = r["line"]
     pool = sorted([p for p in players_w if p["apps"] >= min_apps and p["score"] is not None], key=lambda p: -p["score"])
@@ -695,9 +697,9 @@ for wid, wk in sorted(by_week.items()):
     leads = {k: leader(k) for k in ("goals", "assists", "motm", "tackles_won")}
     top_rating = max((p["avg_rating"] for p in pool), default=None)
     for c in chosen:
-        why = [f"rated {c['score']:.0f}/100 ({c['tier']})"]
-        if potw and c["player"] == potw["player"]: why.insert(0, "Player of the Week: the highest rating")
-        why.append(f"{n_of(c['apps'], 'full-time match', 'full-time matches')}, EA match rating {c['avg_rating']:.2f}" + (" (EA's best of the week)" if c["avg_rating"] == top_rating else ""))
+        why = [f"our rating {c['rating']:.1f} ({c['tier']}), EA rating {c['avg_rating']:.1f}"]
+        if potw and c["player"] == potw["player"]: why.insert(0, "Player of the Week: the highest rating of the week")
+        why.append(n_of(c['apps'], 'full-time match', 'full-time matches'))
         if c["slot"] == "goalkeeper" or c["line"] == "goalkeeper":
             if c.get("goals_saved") is not None: why.append(f"{c['goals_saved']:+.1f} goals saved compared with the AI keeper")
             if c["save_pct"] is not None: why.append(f"{c['save_pct']:.0f}% save rate ({n_of(c['saves'], 'save')})")
@@ -713,7 +715,7 @@ for wid, wk in sorted(by_week.items()):
         if c["win_pct"] is not None: why.append(f"won {c['win_pct']:.0f}% of their matches")
         why[0] = why[0][0].upper() + why[0][1:]
         if c["slot"] != c["line"]: why.append(f"picked {LINE_PLACE[c['slot']]} to complete the team (mostly played {LINE_PLACE[c['line']]})")
-        totw_rows.append({k: c.get(k) for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score", "tier", "goals_saved", "saves")}
+        totw_rows.append({k: c.get(k) for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score", "rating", "tier", "goals_saved", "saves")}
                          | {"player_of_week": bool(potw and c["player"] == potw["player"]), "why": "; ".join(why) + "."})
     wp_rows += players_w
     gf_, ga_ = sum(m["goals_for"] for m in comp), sum(m["goals_against"] for m in comp)

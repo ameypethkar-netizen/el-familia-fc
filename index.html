@@ -433,9 +433,9 @@
     <div class="efc-two">
       <div class="efc-card efc-stack" id="totw-card">
         <h3>Team of the Week</h3>
-        <p class="efc-legend"><span>Our goal on the left. Each dot shows the player's average rating for the week.</span><span><span style="color:var(--efc-gold)">★</span> Player of the Week</span></p>
+        <p class="efc-legend"><span>Our goal on the left. Each dot shows the player's rating for the week, on our system.</span><span><span style="color:var(--efc-gold)">★</span> Player of the Week</span></p>
         <div class="efc-chart efc-pitch" data-draw="wk-pitch" data-source="team_of_week"></div>
-        <p class="efc-note">How players are picked: the best-rated keeper, then the three best-rated players in each line, using the week's player ratings below. Keepers are rated on saves and goals saved.</p>
+        <p class="efc-note">How players are picked: the highest-rated keeper, then the three highest-rated players in each line, using the week's player ratings below. Keepers are rated on saves and goals saved.</p>
       </div>
       <div class="efc-card efc-stack" id="totw-why-card">
         <h3>Why they made the team</h3>
@@ -459,7 +459,7 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col">Rank</th><th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches</th><th scope="col" class="l" data-field="score">Our rating</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="grp" data-field="ea_rating">EA rating</th><th scope="col" data-field="ea_rank">EA rank</th><th scope="col" data-field="rank_vs_ea">Our rank vs EA</th><th scope="col" class="l grp" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
+            <th scope="col" class="l" data-field="player">Player</th><th scope="col" class="l" data-field="line">Position</th><th scope="col" data-field="apps">Matches</th><th scope="col" class="l" data-field="rating">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th><th scope="col" data-field="vs_ea">Difference</th><th scope="col" class="l" data-field="tier">Tier</th><th scope="col" class="l grp" data-field="strengths">Best at</th><th scope="col" class="l" data-field="work_on">Weakest area</th>
           </tr></thead>
           <tbody data-draw="rt-rows"></tbody>
         </table>
@@ -468,26 +468,26 @@
       <div class="efc-tw">
         <table class="efc-t" id="rt-gk-table" data-source="player_ratings" data-row-key="player">
           <thead><tr>
-            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" data-field="score">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th>
+            <th scope="col" class="l" data-field="player">Keeper</th><th scope="col" data-field="gk_apps">Matches in goal</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="saves_pg">Saves / match</th><th scope="col" data-field="shots_faced">Shots faced</th><th scope="col" data-field="conceded">Conceded</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="goals_saved">Goals saved</th><th scope="col" data-field="clean_sheets">Clean sheets</th><th scope="col" class="l" data-field="rating">Our rating</th><th scope="col" data-field="ea_rating">EA rating</th><th scope="col" data-field="vs_ea">Difference</th>
           </tr></thead>
           <tbody data-draw="rt-gk-rows"></tbody>
         </table>
       </div>
       <details class="efc-rt-how">
         <summary>How the rating works</summary>
-        <p class="efc-note">Our rating counts what each player actually does for their position, per match, against fixed targets: each measure scores 0 at the first value and full marks at the second. EA's own match rating is not used; it's shown beside ours so you can compare. "Our rank vs EA" shows how many places higher (▲) or lower (▼) we rank a player than EA's match rating does. EA records no interceptions for Pro Clubs, so tackles won stand in for winning the ball.</p>
+        <p class="efc-note">Our rating counts what each player actually does for their position, per match, against fixed targets: each measure scores 0 at the first value and full marks at the second. It's shown on the same kind of scale as EA's match rating: 3.0 for no output, 6.5 for an average performance and 10 for full marks on everything. EA's own rating is not an input; it's shown beside ours, with the difference (green when we rate the player higher than EA, red when lower). EA records no interceptions for Pro Clubs, so tackles won stand in for winning the ball.</p>
         <p class="efc-note"><b>Forwards:</b> goals 40% (0 → 0.8 a match), assists 20% (0 → 0.5), finishing 15% (share of shots scored, 0 → 35%), shots 10% (0 → 3 a match), passing accuracy 10% (50% → 85%), tackles won 5% (0 → 1.5).</p>
         <p class="efc-note"><b>Midfielders:</b> assists 20% (0 → 0.4 a match), goals 15% (0 → 0.4), passing accuracy 20% (55% → 85%), passes completed 15% (0 → 20 a match), tackles won 20% (0 → 2.5), tackle success 10% (10% → 50%).</p>
         <p class="efc-note"><b>Defenders:</b> tackles won 30% (0 → 2.5 a match), tackle success 15% (10% → 50%), goals conceded while playing 20% (3 → 0.5 a match), clean sheets 10% (0 → 40% of matches), passing accuracy 15% (55% → 85%), goals + assists 10% (0 → 0.25 a match).</p>
         <p class="efc-note"><b>Goalkeepers:</b> saves 35% (0 → 7 a match), goals saved 35% (shots faced × the share the AI keeper lets in, minus goals conceded; −1 → +2 a match), save rate 20% (40% → 90%), clean sheets 10% (0 → 50% of matches).</p>
-        <p class="efc-note">Each red card costs 15 points divided by matches played. Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). A player is rated in the position they played most. Tiers: Elite 80+, Strong 65+, Solid 50+, Developing under 50.</p>
+        <p class="efc-note">Each red card costs 15 points divided by matches played. Only competitive matches that ran to full time count. To be ranked a player needs 3 matches over the whole period, or 2 in a week (1 in a week with fewer than 3 matches). A player is rated in the position they played most. Tiers: Elite 8.6+, Strong 7.6+, Solid 6.5+, Developing under 6.5.</p>
       </details>
     </div>
     <div class="efc-tw">
       <table class="efc-t" id="wk-table" data-source="week_players" data-row-key="key">
         <caption>Every member's stats for the selected week, best score first. ✓ marks the Team of the Week.</caption>
         <thead><tr>
-          <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="line">Main line</th><th scope="col" data-field="apps">Apps</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="motm">MOTM</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="avg_rating">Avg rating</th><th scope="col" data-field="score">Rating</th><th scope="col">Team</th>
+          <th scope="col" data-field="player">Player</th><th scope="col" class="l" data-field="line">Main line</th><th scope="col" data-field="apps">Apps</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won">Tackles won</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="save_pct">Save %</th><th scope="col" data-field="motm">MOTM</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="avg_rating">EA rating</th><th scope="col" data-field="rating">Our rating</th><th scope="col">Team</th>
         </tr></thead>
         <tbody data-draw="wk-rows"></tbody>
       </table>
@@ -1907,7 +1907,7 @@
     if (!team.length) return msg(el, 'Not enough full-time matches this week to pick a team.', 'efc-note');
     const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(360, Math.max(250, W * 0.55))), pad = 10;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-      .attr('aria-label', 'Team of the Week: ' + POS_COLS.map((pos) => team.filter((p) => p.slot === pos).map((p) => `${p.player} (${pos}, ${F.d2(p.avg_rating)})`).join(', ')).filter(Boolean).join('; '));
+      .attr('aria-label', 'Team of the Week: ' + POS_COLS.map((pos) => team.filter((p) => p.slot === pos).map((p) => `${p.player} (${pos}, rated ${F.d1(p.rating)})`).join(', ')).filter(Boolean).join('; '));
     const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--efc-pitch-line)').style('stroke-width', 1.5);
     g.append('rect').attr('x', pad).attr('y', pad).attr('width', W - 2 * pad).attr('height', H - 2 * pad).attr('rx', 4).style('fill', 'var(--efc-grass)');
     g.append('line').attr('x1', W / 2).attr('x2', W / 2).attr('y1', pad).attr('y2', H - pad);
@@ -1925,13 +1925,13 @@
     });
     const node = svg.append('g').selectAll('g').data(dots).join('g').attr('transform', (n) => `translate(${n.x},${n.y})`);
     node.append('circle').attr('r', r).style('fill', (n) => (n.ai ? 'var(--cds-chart-muted)' : n.p.player_of_week ? 'var(--efc-gold)' : lineOf(n.p.slot)[2])).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
-    node.append('text').attr('class', 'efc-pr').attr('text-anchor', 'middle').attr('dy', 4).text((n) => (n.ai ? 'AI' : F.d1(n.p.avg_rating)));
+    node.append('text').attr('class', 'efc-pr').attr('text-anchor', 'middle').attr('dy', 4).text((n) => (n.ai ? 'AI' : F.d1(n.p.rating)));
     node.append('text').attr('class', 'efc-pl').attr('text-anchor', 'middle').attr('dy', r + 13)
       .text((n) => (n.ai ? 'No member in goal' : (n.p.player_of_week ? '★ ' : '') + (n.p.player.length > 14 ? n.p.player.slice(0, 13) + '…' : n.p.player)));
     const real = node.filter((n) => !n.ai).attr('tabindex', 0).attr('role', 'button')
       .attr('aria-label', (n) => `${n.p.player}${n.p.player_of_week ? ', Player of the Week' : ''}: ${n.p.why} Open player page.`);
     real.on('click', (ev, n) => focusPlayer(n.p.player)).on('keydown', (ev, n) => { if (ev.key === 'Enter') focusPlayer(n.p.player); });
-    bindTip(real, tipper(el), (n) => [n.p.player + (n.p.player_of_week ? ' ★ Player of the Week' : ''), `${lineOf(n.p.slot)[1]} · ${n.p.apps} matches · rating ${F.d2(n.p.avg_rating)}`, `${n.p.goals} G · ${n.p.assists} A · ${n.p.motm} MOTM`], el);
+    bindTip(real, tipper(el), (n) => [n.p.player + (n.p.player_of_week ? ' ★ Player of the Week' : ''), `${lineOf(n.p.slot)[1]} · ${n.p.apps} matches · our rating ${F.d1(n.p.rating)} · EA ${F.d1(n.p.avg_rating)}`, `${n.p.goals} G · ${n.p.assists} A · ${n.p.motm} MOTM`], el);
   });
   dash.draw('wk-why', (el) => {
     const t = get('team_of_week'), w = get('weeks'); const s = worst(t.s, w.s);
@@ -1952,13 +1952,13 @@
     const wp = get('week_players'), w = get('weeks'), t = get('team_of_week');
     if (!tableState(el, worst(wp.s, w.s, t.s), 16, 'weekly player stats')) return;
     const wk = curWeek(w.rows); const inTeam = new Set(t.rows.filter((r) => r.week === wk).map((r) => r.player));
-    const rows = wp.rows.filter((r) => r.week === wk).sort((a, b) => b.score - a.score);
+    const rows = wp.rows.filter((r) => r.week === wk).sort((a, b) => (b.rating || 0) - (a.rating || 0));
     if (!rows.length) return oneRow(el, 16, 'No full-time competitive matches this week.');
     rows.forEach((d) => {
       const tr = mk('tr', inTeam.has(d.player) ? 'is-sel' : ''); tr.dataset.key = enc(d.key);
       const td = mk('td'); const b = mk('button', 'efc-link', d.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${d.player}'s player page`); b.addEventListener('click', () => focusPlayer(d.player)); td.append(b); tr.append(td);
       cell(tr, lineOf(d.line)[1], 'l');
-      [['apps'], ['minutes'], ['goals'], ['assists'], ['shots'], ['pass_pct', 'd1'], ['tackles_won'], ['saves'], ['save_pct', 'd1'], ['motm'], ['win_pct', 'd1'], ['avg_rating', 'd2'], ['score', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
+      [['apps'], ['minutes'], ['goals'], ['assists'], ['shots'], ['pass_pct', 'd1'], ['tackles_won'], ['saves'], ['save_pct', 'd1'], ['motm'], ['win_pct', 'd1'], ['avg_rating', 'd1'], ['rating', 'd1']].forEach(([k, f]) => cell(tr, fmt(d[k], f)));
       cell(tr, inTeam.has(d.player) ? '✓' : '').setAttribute('aria-label', inTeam.has(d.player) ? 'In the Team of the Week' : 'Not in the team');
       el.append(tr);
     });
@@ -1988,45 +1988,48 @@
     const w = get('weeks'); const c = get('club').rows[0];
     const wkRow = w.rows.find((r) => r.week === curWeek(w.rows));
     el.textContent = S.rtPeriod === 'period'
-      ? `Ratings over the whole period: ${S.scope === 'season' ? `this season${c && c.season_start ? ' (since ' + d3.utcFormat('%-d %b')(new Date(c.season_start)) + ')' : ''}` : 'all saved matches'}. Ranked best first.`
-      : `Ratings for the week of ${wkRow ? wkRow.label : '—'}. Ranked best first.`;
+      ? `Ratings over the whole period: ${S.scope === 'season' ? `this season${c && c.season_start ? ' (since ' + d3.utcFormat('%-d %b')(new Date(c.season_start)) + ')' : ''}` : 'all saved matches'}. Highest rated first.`
+      : `Ratings for the week of ${wkRow ? wkRow.label : '—'}. Highest rated first.`;
   });
-  const rtBar = (score, tierName) => {
-    const wrap = mk('span', 'efc-rt-bar'); const track = mk('i'); const fill = mk('b'); fill.style.width = `${Math.max(0, Math.min(100, score || 0))}%`; fill.style.background = tierColor(tierName);
-    track.append(fill); wrap.append(track, mk('span', '', fmt(score, 'd1'))); return wrap;
+  const rtBar = (rating, tierName) => {
+    const wrap = mk('span', 'efc-rt-bar'); const track = mk('i'); const fill = mk('b'); fill.style.width = `${Math.max(0, Math.min(100, ((rating || 3) - 3) / 7 * 100))}%`; fill.style.background = tierColor(tierName);
+    track.append(fill); wrap.append(track, mk('span', '', fmt(rating, 'd1'))); return wrap;
+  };
+  const diffCell = (tr, v) => {
+    const td = cell(tr, v == null ? '—' : v > 0 ? `+${F.d1(v)}` : F.d1(v));
+    if (v != null && Math.abs(v) >= 0.3) td.className = v > 0 ? 'efc-up' : 'efc-down';
+    if (v != null) td.setAttribute('aria-label', v > 0 ? `Our rating is ${F.d1(v)} higher than EA's` : v < 0 ? `Our rating is ${F.d1(-v)} lower than EA's` : 'Same as EA');
+    return td;
   };
   dash.draw('rt-rows', (el) => {
     const { s, rows } = rtRows();
-    if (!tableState(el, s, 11, 'ratings')) return;
-    const list = rows.filter((r) => r.score != null && r.eligible !== false && (!S.rtLine || r.line === S.rtLine)).sort((a, b) => b.score - a.score);
-    if (!list.length) return oneRow(el, 11, 'No player has enough full-time matches in this period to be rated.');
-    list.forEach((r, i) => {
+    if (!tableState(el, s, 9, 'ratings')) return;
+    const list = rows.filter((r) => r.rating != null && r.eligible !== false && (!S.rtLine || r.line === S.rtLine)).sort((a, b) => b.rating - a.rating);
+    if (!list.length) return oneRow(el, 9, 'No player has enough full-time matches in this period to be rated.');
+    list.forEach((r) => {
       const tr = mk('tr'); tr.dataset.key = enc(r.player);
-      const rk = cell(tr, String(i + 1), 'efc-rank' + (i < 3 ? ' top' : '')); if (i === 0) rk.textContent = '1 ★';
       const td = mk('td', 'l'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td);
       cell(tr, lineOf(r.line)[1], 'l'); cell(tr, fmt(r.line === 'goalkeeper' && r.gk_apps != null ? r.gk_apps : r.apps));
-      const sc = cell(tr, '', 'l'); sc.append(rtBar(r.score, r.tier)); sc.setAttribute('aria-label', `Rating ${fmt(r.score, 'd1')} out of 100`);
+      const sc = cell(tr, '', 'l'); sc.append(rtBar(r.rating, r.tier)); sc.setAttribute('aria-label', `Our rating ${fmt(r.rating, 'd1')}`);
+      cell(tr, fmt(r.ea_rating, 'd1')); diffCell(tr, r.vs_ea);
       cell(tr, '', 'l').append(mk('span', 'efc-tier t-' + r.tier, r.tier));
-      cell(tr, fmt(r.ea_rating, 'd2'), 'grp'); cell(tr, fmt(r.ea_rank));
-      const mv = r.rank_vs_ea; const mc = cell(tr, mv == null ? '—' : mv > 0 ? `▲ ${mv}` : mv < 0 ? `▼ ${-mv}` : '=');
-      if (mv) { mc.className = mv > 0 ? 'efc-up' : 'efc-down'; mc.setAttribute('aria-label', mv > 0 ? `We rank them ${mv} places higher than EA` : `We rank them ${-mv} places lower than EA`); }
       cell(tr, r.strengths || '', 'l efc-n grp'); cell(tr, r.work_on || '', 'l efc-n');
       el.append(tr);
     });
   });
   dash.draw('rt-gk-rows', (el) => {
     const { s, rows } = rtRows();
-    if (!tableState(el, s, 11, 'keeper ratings')) return;
-    const gks = rows.filter((r) => r.line === 'goalkeeper' && r.gk_apps).sort((a, b) => (b.score || 0) - (a.score || 0));
-    if (!gks.length) return oneRow(el, 11, 'No member kept goal in a full-time match in this period; the AI keeper played.');
+    if (!tableState(el, s, 12, 'keeper ratings')) return;
+    const gks = rows.filter((r) => r.line === 'goalkeeper' && r.gk_apps).sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    if (!gks.length) return oneRow(el, 12, 'No member kept goal in a full-time match in this period; the AI keeper played.');
     gks.forEach((r) => {
       const tr = mk('tr'); tr.dataset.key = enc(r.player);
       const td = mk('td', 'l'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td);
       [['gk_apps'], ['saves'], ['saves_pg', 'd1'], ['shots_faced'], ['conceded'], ['save_pct', 'd1']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
       cell(tr, r.goals_saved == null ? '—' : (r.goals_saved > 0 ? '+' : '') + F.d1(r.goals_saved));
       cell(tr, fmt(r.clean_sheets));
-      const sc = cell(tr, ''); sc.append(rtBar(r.score, r.tier));
-      cell(tr, fmt(r.ea_rating, 'd2'));
+      const sc = cell(tr, '', 'l'); sc.append(rtBar(r.rating, r.tier));
+      cell(tr, fmt(r.ea_rating, 'd1')); diffCell(tr, r.vs_ea);
       el.append(tr);
     });
   });
