@@ -269,6 +269,9 @@ for l in lines:
     r = rec.setdefault(l["player"], {"apps": 0, "g": 0, "a": 0, "rt": 0.0, "pm": 0, "pa": 0, "sh": 0, "tk": 0, "tw": 0, "mom": 0})
     r["apps"] += 1; r["g"] += l["goals"]; r["a"] += l["assists"]; r["rt"] += l["rating"]
     r["pm"] += l["passes_made"]; r["pa"] += l["passes"]; r["sh"] += l["shots"]; r["tk"] += l["tackles"]; r["tw"] += l["tackles_won"]; r["mom"] += l["motm"]
+latest_pos = {}
+for l in sorted(lines, key=lambda l: l["date"]):
+    latest_pos[l["player"]] = (l["position"], l["date"])
 players = []
 for row in D["members"]:
     m = dict(zip(MH, row))
@@ -284,6 +287,8 @@ for row in D["members"]:
         "tackle_pct": m["tackleSuccessRate"], "avg_rating": m["ratingAve"], "motm": m["manOfTheMatch"],
         "motm_pct": pct(m["manOfTheMatch"], gp), "clean_sheets": m["cleanSheetsDef"] + m["cleanSheetsGK"], "red_cards": m["redCards"],
         "gk_clean_sheets": m["cleanSheetsGK"], "gk_clean_sheet_pct": pct(m["cleanSheetsGK"], gp) if m["favoritePosition"] == "goalkeeper" else None,
+        "latest_position": latest_pos.get(m["name"], (None, None))[0],
+        "latest_position_date": latest_pos.get(m["name"], (None, None))[1],
         "recent_apps": r["apps"] if r else 0,
         "recent_goals": r["g"] if r else 0, "recent_assists": r["a"] if r else 0,
         "recent_rating": round(r["rt"] / r["apps"], 2) if r else None,
@@ -341,14 +346,20 @@ pp = {}
 for l in lines:
     if l["match_id"] not in counted_ids: continue
     r = pp.setdefault((l["player"], l["position"]), {"key": f"{l['player']}|{l['position']}", "player": l["player"], "position": l["position"],
-                                                     "apps": 0, "goals": 0, "assists": 0, "rating_sum": 0.0, "motm": 0, "won": 0})
+                                                     "apps": 0, "minutes": 0, "goals": 0, "assists": 0, "shots": 0, "passes": 0, "passes_made": 0,
+                                                     "tackles": 0, "tackles_won": 0, "saves": 0, "rating_sum": 0.0, "motm": 0, "won": 0,
+                                                     "first_played": l["date"], "last_played": l["date"]})
     r["apps"] += 1; r["goals"] += l["goals"]; r["assists"] += l["assists"]; r["rating_sum"] += l["rating"]; r["motm"] += l["motm"]
-    r["won"] += l["result"] == "W"
+    r["won"] += l["result"] == "W"; r["minutes"] += l["minutes"]; r["shots"] += l["shots"]; r["passes"] += l["passes"]
+    r["passes_made"] += l["passes_made"]; r["tackles"] += l["tackles"]; r["tackles_won"] += l["tackles_won"]; r["saves"] += l["saves"]
+    r["first_played"] = min(r["first_played"], l["date"]); r["last_played"] = max(r["last_played"], l["date"])
 pos_rows = []
 for r in pp.values():
     r["avg_rating"] = round(r.pop("rating_sum") / r["apps"], 2); r["win_pct"] = pct(r["won"], r["apps"])
+    r["ga_pg"] = per(r["goals"] + r["assists"], r["apps"]); r["pass_pct"] = pct(r["passes_made"], r["passes"])
+    r["tackle_pct"] = pct(r["tackles_won"], r["tackles"]); r["tackles_won_pg"] = per(r["tackles_won"], r["apps"], 1)
     pos_rows.append(r)
 pos_rows.sort(key=lambda r: (r["player"].lower(), POS_ORDER.index(r["position"]) if r["position"] in POS_ORDER else 9))
-save("player_positions", pos_rows, "Each player's appearances, goals, assists, Man of the Match awards and average rating in each position, over competitive full-time matches.")
+save("player_positions", pos_rows, "Each player's appearances, minutes, goals, assists, shots, passing, tackling, saves, Man of the Match awards, win rate and average rating in each position, with the first and last match played there, over competitive full-time matches.")
 
 save("club_split", split_rows, "Each member's games, goals, assists, Man of the Match awards and rating for EL Familia FC, and for every other club (career totals minus EL Familia totals).")

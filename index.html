@@ -168,6 +168,11 @@
 .efc .efc-pitch{min-height:260px}
 .efc .efc-pitch .efc-pl{fill:var(--color-fg);font-family:var(--font-anthropic-serif);font-weight:700;font-size:12px}
 .efc .efc-pitch .efc-pr{fill:#04201c;font-family:var(--font-anthropic-serif);font-weight:800;font-size:12px}
+.efc{--efc-gk:#ffc83d;--efc-def:#6f8dff;--efc-mid:#29e0c8;--efc-fwd:#ff7a59}
+.efc .efc-posstrip .efc-chip{color:#06101f}
+.efc .efc-posstrip .efc-chip span{font-size:.62rem;opacity:.85}
+.efc .efc-moved{color:var(--efc-gold)!important}
+.efc .efc-moved-mark{font-weight:700}
 /* ---- tabs ---- */
 .efc .efc-head{padding-top:1.5rem;padding-bottom:1.1rem}
 .efc .efc-title{font-size:clamp(2rem,5.5vw,3.4rem)}
@@ -280,7 +285,8 @@
         <caption>EL Familia FC stats per player</caption>
         <thead><tr>
           <th scope="col" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
-          <th scope="col" class="l" data-field="position" aria-sort="none"><button type="button" class="efc-sort" data-sort="position" data-asc="1">Pos</button></th>
+          <th scope="col" class="l" data-field="position" aria-sort="none"><button type="button" class="efc-sort" data-sort="position" data-asc="1"><abbr title="Position EA lists for the player">EA pos</abbr></button></th>
+          <th scope="col" class="l" data-field="latest_position" aria-sort="none"><button type="button" class="efc-sort" data-sort="latest_position" data-asc="1"><abbr title="Line they played in their most recent match">Latest pos</abbr></button></th>
           <th scope="col" data-field="overall" aria-sort="none"><button type="button" class="efc-sort" data-sort="overall"><abbr title="Pro overall rating">OVR</abbr></button></th>
           <th scope="col" data-field="games" aria-sort="none"><button type="button" class="efc-sort" data-sort="games">Games</button></th>
           <th scope="col" data-field="win_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="win_pct">Win %</button></th>
@@ -381,6 +387,21 @@
       <div class="efc-card efc-tile"><span class="efc-k">Tackling</span><span class="efc-v"><span data-draw="pf-val" data-source="players" data-field="tackle_pct">—</span><small>%</small></span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="tackles_pg" data-fmt="d2">—</span> won per game</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">Man of the Match</span><span class="efc-v" data-draw="pf-val" data-source="players" data-field="motm">—</span><span class="efc-n"><span data-draw="pf-val" data-source="players" data-field="motm_pct" data-fmt="d1">—</span>% of games · <span data-draw="pf-val" data-source="players" data-field="clean_sheets">—</span> clean sheets</span></div>
       <div class="efc-card efc-tile"><span class="efc-k">For other clubs</span><span class="efc-v"><span data-draw="pf-val" data-source="club_split" data-field="other_games">—</span><small> games</small></span><span class="efc-n"><span data-draw="pf-val" data-source="club_split" data-field="other_goals">—</span> G · <span data-draw="pf-val" data-source="club_split" data-field="other_assists">—</span> A · rating about <span data-draw="pf-val" data-source="club_split" data-field="other_rating" data-fmt="d1">—</span></span></div>
+    </div>
+    <div class="efc-card efc-stack" id="pf-pos-card">
+      <h3>By position</h3>
+      <p class="efc-note" data-draw="pf-pos-note" data-source="match_players">—</p>
+      <p class="efc-legend"><span><span class="efc-sw" style="background:var(--efc-gk)"></span>In goal</span><span><span class="efc-sw" style="background:var(--efc-def)"></span>Defence</span><span><span class="efc-sw" style="background:var(--efc-mid)"></span>Midfield</span><span><span class="efc-sw" style="background:var(--efc-fwd)"></span>Attack</span><span>Every match in the history, oldest on the left. Select one to open it.</span></p>
+      <ul class="efc-form efc-posstrip dash-skeleton" data-draw="pf-posstrip" data-source="match_players" aria-label="Position played in each match, oldest first"></ul>
+      <div class="efc-tw">
+        <table class="efc-t" id="pf-pos-table" data-source="player_positions" data-row-key="key">
+          <caption>Stats in each line, over competitive full-time matches</caption>
+          <thead><tr>
+            <th scope="col" data-field="position">Line</th><th scope="col" data-field="apps">Apps</th><th scope="col" data-field="minutes">Min</th><th scope="col" data-field="goals">Goals</th><th scope="col" data-field="assists">Assists</th><th scope="col" data-field="ga_pg">G+A / match</th><th scope="col" data-field="shots">Shots</th><th scope="col" data-field="pass_pct">Pass %</th><th scope="col" data-field="tackles_won_pg">Tackles won / match</th><th scope="col" data-field="tackle_pct">Tackle %</th><th scope="col" data-field="saves">Saves</th><th scope="col" data-field="motm">MOTM</th><th scope="col" data-field="win_pct">Win %</th><th scope="col" data-field="avg_rating">Avg rating</th><th scope="col" data-field="first_played">First</th><th scope="col" data-field="last_played">Latest</th>
+          </tr></thead>
+          <tbody data-draw="pf-pos"></tbody>
+        </table>
+      </div>
     </div>
     <div class="efc-card efc-stack" id="pf-trend-card">
       <h3>Match rating, recent matches</h3>
@@ -647,6 +668,7 @@
         <dt>Ended early</dt><dd>A match that stopped well before full time, usually because a side quit or disconnected. It counts in the form and match list but is left out of averages and "recent" stats.</dd>
         <dt>Extra time</dt><dd>A match that ran 120 minutes. The score EA reports may include a penalty shootout, so it can differ from the goals credited to players.</dd>
         <dt>Practice</dt><dd>Internal matches against Vipera FC, where members practise attack against defence. They are listed and can be opened, but left out of the record, averages, form, keeper and opponent figures.</dd>
+        <dt>Positions</dt><dd>"EA pos" is the position EA lists for a player. "Latest pos" is the line they played in their most recent match, marked ↻ when it differs. Position splits cover only matches saved in the history, so positions from before the history began are not included.</dd>
         <dt>Lineups</dt><dd>EA records only the broad line each member played in (in goal, defence, midfield or attack), not exact positions like LW or CDM, and nothing about AI teammates. A shape like 4-3-3 +GK means 4 members in defence, 3 in midfield, 3 in attack and a member in goal.</dd>
         <dt>AI keeper</dt><dd>A match with no member in goal, so the game's computer-controlled keeper played.</dd>
         <dt>Save %</dt><dd>Saves divided by saves plus goals conceded. Goals conceded uses the match score.</dd>
@@ -749,7 +771,7 @@
   };
   const focusPlayer = (name) => {
     S.player = name;
-    ['pf-select', 'pf-val', 'pf-delta', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n));
+    ['pf-select', 'pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n));
     scrollTo('player');
   };
 
@@ -886,7 +908,7 @@
 
   // ---- players table + scatter ----
   const filtered = (rows) => rows.filter((r) => (!S.pos || r.position === S.pos) && r.games >= S.min);
-  const PCOLS = [['player'], ['position'], ['overall'], ['games'], ['win_pct'], ['goals'], ['assists'], ['ga_pg', 'd2'], ['shot_conv_pct'], ['passes_pg', 'd1'], ['pass_pct'], ['tackles_pg', 'd2'], ['tackle_pct'], ['clean_sheets'], ['avg_rating', 'd1'], ['motm'], ['recent_apps'], ['recent_rating', 'd2'], ['form_delta', 'd2']];
+  const PCOLS = [['player'], ['position'], ['latest_position'], ['overall'], ['games'], ['win_pct'], ['goals'], ['assists'], ['ga_pg', 'd2'], ['shot_conv_pct'], ['passes_pg', 'd1'], ['pass_pct'], ['tackles_pg', 'd2'], ['tackle_pct'], ['clean_sheets'], ['avg_rating', 'd1'], ['motm'], ['recent_apps'], ['recent_rating', 'd2'], ['form_delta', 'd2']];
   const deltaText = (v) => (v == null ? '—' : (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '') + F.d2(v));
   dash.draw('p-rows', (el) => {
     const { s, rows } = get('players');
@@ -898,6 +920,7 @@
       PCOLS.forEach(([k, f]) => {
         if (k === 'player') { const td = mk('td'); const b = mk('button', 'efc-link', r.player); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.player}'s player page`); b.addEventListener('click', () => focusPlayer(r.player)); td.append(b); tr.append(td); return; }
         if (k === 'position') return cell(tr, r.position, 'l pos');
+        if (k === 'latest_position') { const td = cell(tr, r.latest_position || '—', 'l pos'); if (r.latest_position && r.latest_position !== r.position) { td.classList.add('efc-moved'); td.prepend(mk('span', 'efc-moved-mark', '↻ ')); td.setAttribute('aria-label', `${r.latest_position}, moved from ${r.position}`); } return; }
         if (k === 'form_delta') { const td = cell(tr, deltaText(r.form_delta)); if (r.form_delta != null && Math.abs(r.form_delta) >= 0.15) td.className = r.form_delta > 0 ? 'efc-up' : 'efc-down'; return; }
         cell(tr, fmt(r[k], f));
       });
@@ -1008,7 +1031,7 @@
     const list = rows.slice().sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base' }));
     sel.replaceChildren(...(s === 'ok' ? list.map((r) => new Option(`${r.player} (${r.position}, ${r.games} games)`, r.player)) : [new Option('Loading…', '')]));
     const cur = curPlayer(rows); if (cur) sel.value = cur;
-    sel.onchange = () => { S.player = sel.value; ['pf-val', 'pf-delta', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n)); };
+    sel.onchange = () => { S.player = sel.value; ['pf-val', 'pf-delta', 'pf-pos-note', 'pf-posstrip', 'pf-pos', 'pf-trend', 'pf-rows'].forEach((n) => dash.draw(n)); };
   });
   dash.draw('pf-val', (el) => {
     const p = get('players'); const src = el.dataset.source; const d = src === 'players' ? p : get(src);
@@ -1430,6 +1453,60 @@
       .attr('aria-label', (n) => `${n.p.player}, ${n.p.position}: rating ${F.d1(n.p.rating)}, ${n.p.goals} goals, ${n.p.assists} assists. Open player page.`);
     real.on('click', (ev, n) => focusPlayer(n.p.player)).on('keydown', (ev, n) => { if (ev.key === 'Enter') focusPlayer(n.p.player); });
     bindTip(real, tipper(el), (n) => [n.p.player, `${n.p.position} · ${n.p.minutes} min · rating ${F.d1(n.p.rating)}`, `${n.p.goals} G · ${n.p.assists} A · ${n.p.shots} shots · ${n.p.pass_pct == null ? '—' : F.d1(n.p.pass_pct) + '%'} passing`, `${n.p.tackles_won} tackles won${n.p.saves ? ` · ${n.p.saves} saves` : ''}`], el);
+  });
+
+  // ---- player positions ----
+  const LINE = { goalkeeper: ['GK', 'In goal', 'var(--efc-gk)'], defender: ['DEF', 'Defence', 'var(--efc-def)'], midfielder: ['MID', 'Midfield', 'var(--efc-mid)'], forward: ['FWD', 'Attack', 'var(--efc-fwd)'] };
+  const lineOf = (p) => LINE[p] || [p || '?', p || 'Unknown', 'var(--cds-chart-muted)'];
+  const pfLines = () => { const a = get('match_players'), p = get('players'); const name = curPlayer(p.rows); return { s: worst(a.s, p.s), name, rows: a.rows.filter((r) => r.player === name).sort(byDate) }; };
+  dash.draw('pf-pos-note', (el) => {
+    const { s, name, rows } = pfLines();
+    if (s !== 'ok') { el.textContent = '—'; return; }
+    if (!rows.length) { el.textContent = `${name} hasn't played in the matches saved so far.`; return; }
+    const runs = [];
+    rows.forEach((r) => { const last = runs[runs.length - 1]; if (last && last.pos === r.position) { last.n++; last.to = r.date; } else runs.push({ pos: r.position, n: 1, from: r.date, to: r.date }); });
+    const cur = runs[runs.length - 1];
+    let t = `Latest: ${lineOf(cur.pos)[1].toLowerCase()} in the last ${cur.n} match${cur.n === 1 ? '' : 'es'} (since ${day(cur.from)}).`;
+    if (runs.length > 1) { const prev = runs[runs.length - 2]; t += ` Before that: ${lineOf(prev.pos)[1].toLowerCase()} for ${prev.n} match${prev.n === 1 ? '' : 'es'} (${day(prev.from)}–${day(prev.to)}).`; }
+    const dist = d3.rollups(rows, (v) => v.length, (r) => r.position).map(([p, n]) => `${lineOf(p)[1].toLowerCase()} ${n}`).join(', ');
+    el.textContent = `${t} All saved matches: ${dist}.`;
+  });
+  dash.draw('pf-posstrip', (el) => {
+    const { s, rows } = pfLines(); settle(el, s);
+    if (fail(s)) return msg(el, "Couldn't load positions.");
+    el.replaceChildren(); if (s !== 'ok') return;
+    if (!rows.length) return;
+    const tip = tipper(el);
+    rows.forEach((r) => {
+      const [abbr, word, col] = lineOf(r.position);
+      const li = mk('li', 'efc-chip' + (r.complete ? '' : ' is-early'));
+      li.style.background = col; li.tabIndex = 0; li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `${day(r.date)} against ${r.opponent}: played ${word.toLowerCase()}, rating ${F.d1(r.rating)}. Open match details.`);
+      li.append(mk('b', '', abbr), mk('span', '', F.d1(r.rating)));
+      const show = () => { const a = el.getBoundingClientRect(), b = li.getBoundingClientRect(); tip.show([`${word} vs ${r.opponent}`, `${r.type} · ${day(r.date)} · ${resWord(r.result)} ${r.score}`, `Rating ${F.d1(r.rating)} · ${r.goals} G · ${r.assists} A`], b.left + b.width / 2 - a.left, b.top - a.top); };
+      li.addEventListener('pointerenter', show); li.addEventListener('focus', show);
+      li.addEventListener('pointerleave', () => tip.hide()); li.addEventListener('blur', () => tip.hide());
+      li.addEventListener('click', () => openMatch(r.match_id));
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(r.match_id); } });
+      el.append(li);
+    });
+  });
+  dash.draw('pf-pos', (el) => {
+    const pp = get('player_positions'), p = get('players');
+    if (!tableState(el, worst(pp.s, p.s), 16, 'position stats')) return;
+    const name = curPlayer(p.rows);
+    const order = ['goalkeeper', 'defender', 'midfielder', 'forward'];
+    const rows = pp.rows.filter((r) => r.player === name).sort((a, b) => order.indexOf(a.position) - order.indexOf(b.position));
+    if (!rows.length) return oneRow(el, 16, `${name} has no competitive full-time matches in the history yet.`);
+    const best = rows.length > 1 ? rows.slice().sort((a, b) => b.avg_rating - a.avg_rating)[0] : null;
+    rows.forEach((r) => {
+      const tr = mk('tr' , r === best ? 'is-sel' : ''); tr.dataset.key = enc(r.key);
+      const td = mk('td'); const sw = mk('span', 'efc-sw'); sw.style.background = lineOf(r.position)[2]; td.append(sw, document.createTextNode(lineOf(r.position)[1])); tr.append(td);
+      [['apps'], ['minutes'], ['goals'], ['assists'], ['ga_pg', 'd2'], ['shots'], ['pass_pct', 'd1'], ['tackles_won_pg', 'd1'], ['tackle_pct', 'd1'], ['saves'], ['motm'], ['win_pct', 'd1'], ['avg_rating', 'd2']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      cell(tr, day(r.first_played)); cell(tr, day(r.last_played));
+      if (r === best) tr.setAttribute('aria-label', `Best average rating: ${lineOf(r.position)[1]}`);
+      el.append(tr);
+    });
   });
 
   // ---- tabs ----
