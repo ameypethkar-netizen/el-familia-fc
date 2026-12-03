@@ -58,7 +58,8 @@
   document.addEventListener('DOMContentLoaded', async () => {
     started = true;
     runAll();
-    await Promise.all(DATASETS.map(load));
+    // load every dataset asked for so far, including any requested before the page finished starting
+    await Promise.all(Object.keys(store).map(load));
     runAll();
     let w = window.innerWidth, t;
     window.addEventListener('resize', () => {

@@ -96,7 +96,7 @@ def per(a, b, nd=2):
     return round(a / b, nd) if b else None
 
 
-ALL_TIME_ONLY = {"career", "club_split", "seasons"}   # EA totals with no season breakdown
+ALL_TIME_ONLY = {"career", "club_split", "seasons", "safa_fixtures"}   # no season breakdown (SAFA fixtures are already one season)
 
 
 def save(name, rows, what):
@@ -752,3 +752,40 @@ save("team_of_week", totw_rows, "Team of the Week for each week: a keeper and up
 
 rows = rate_players(lines, MIN_APPS)
 save("player_ratings", rows, f"Each player's 0-100 rating and rank from competitive full-time matches (at least {MIN_APPS} to be ranked), using fixed targets per position: forwards on goals, assists, finishing, shots, passing and tackles; midfielders on assists, goals, passing, passes completed and tackling; defenders on tackling, goals conceded, clean sheets, passing and goal involvement; goalkeepers on saves, goals saved against the AI keeper's record ({AI_CONV:.0%} of shots faced go in), save rate and clean sheets. Red cards cost points. EA's average match rating and rank are included for comparison.")
+
+
+
+# ---- SAFA fixtures: El Familia FC's matches in the SAFA Pro League, read from playsafa.com/fixtures ----
+SAFA_PATH = os.path.join(HERE, "safa.json")
+if os.path.exists(SAFA_PATH) and SCOPE == "all":
+    sf = json.load(open(SAFA_PATH))
+    fetched = datetime.fromisoformat(sf["fetchedAt"])
+    MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+    IST_TZ = timezone(timedelta(hours=5, minutes=30))
+    fx = []
+    for raw in sf["rows"]:
+        if raw.startswith("UNPARSED"): continue
+        day, hm, md, status, home, score, away = raw.split("|")
+        mon, dd = day.split()
+        month = MONTHS[mon]
+        # the page shows no year: a month more than five before the pull's month belongs to the next year
+        year = fetched.year + (1 if month < fetched.month - 5 else 0)
+        hh, mm = map(int, hm.split(":"))
+        ko = datetime(year, month, int(dd), hh, mm, tzinfo=IST_TZ)
+        home_game = home.strip().lower() == "el familia fc"
+        gh, ga_ = score.split(":")
+        played = status.upper() == "FT" and gh.isdigit() and ga_.isdigit()
+        gf_ = gaa = None
+        if played:
+            h_, a_ = int(gh), int(ga_)
+            gf_, gaa = (h_, a_) if home_game else (a_, h_)
+        fx.append({"key": f"{year}-{month:02d}-{int(dd):02d} {hm} {home} v {away}", "matchday": int(md), "kickoff": ko.isoformat(),
+                   "date": ko.strftime("%Y-%m-%d"), "day": ko.strftime("%a"), "time": hm, "home": home, "away": away,
+                   "venue": "Home" if home_game else "Away", "opponent": away if home_game else home,
+                   "status": "Played" if played else ("Live" if status.upper() == "LIVE" else "Upcoming"),
+                   "goals_for": gf_ if played else None, "goals_against": gaa if played else None,
+                   "result": (("W" if gf_ > gaa else "L" if gf_ < gaa else "D") if played else None),
+                   "score": f"{gh}–{ga_}" if played else None,
+                   "competition": sf.get("competition"), "fetched": sf["fetchedAt"]})
+    fx.sort(key=lambda r: r["kickoff"])
+    save("safa_fixtures", fx, f"El Familia FC's fixtures in the {sf.get('competition', 'SAFA league')}, from {sf['source']} (read {sf['fetchedAt']}). Times as shown on the site, India time.")

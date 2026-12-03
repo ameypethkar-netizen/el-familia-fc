@@ -1,6 +1,6 @@
 #!/bin/sh
 # Merge a fresh EA extract into the history, rebuild the site, and publish it to GitHub Pages.
-# Usage: sh update.sh extracts/<date>.json
+# Usage: sh update.sh extracts/<date>.json   (refresh safa.json first; see REFRESH.md)
 # Prints "NO CHANGES" when there is nothing new to publish.
 set -e
 cd "$(dirname "$0")"
@@ -11,7 +11,7 @@ python3 merge_extract.py "$EXTRACT"
 python3 build_data.py > /dev/null
 SCOPE=season python3 build_data.py > /dev/null
 python3 build_site.py
-git add docs history.json latest.json
+git add docs history.json latest.json safa.json
 if git diff --cached --quiet; then
   echo "NO CHANGES"
   exit 0

@@ -9,6 +9,10 @@ EA blocks scripted requests, so the pull has to run inside a Chrome tab on www.e
 
 ## Steps
 
+0. **SAFA fixtures.** In Chrome, open https://playsafa.com/fixtures and run the contents of `safa_snippet.js`.
+   Save the page text (the JSON starting with `{"source"`) as `safa.json`, then
+   `python3 check_safa.py safa.json <rows> <checksum>` with the numbers it returned.
+
 1. **Pull.** In Chrome, open https://www.ea.com/games/ea-sports-fc/clubs/overview and run the contents
    of `refresh_snippet.js` in the page. It writes the full extract into the page as text and returns
    `{bytes, matches, lines, fingerprint}`.
