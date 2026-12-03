@@ -760,7 +760,7 @@ save("player_ratings", rows, f"Each player's 0-100 rating and rank from competit
 SAFA_PATH = os.path.join(HERE, "safa.json")
 if os.path.exists(SAFA_PATH) and SCOPE == "all":
     sf = json.load(open(SAFA_PATH))
-    fetched = datetime.fromisoformat(sf["fetchedAt"])
+    fetched = datetime.fromisoformat(sf["fetchedAt"].replace("Z", "+00:00"))
     MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
     IST_TZ = timezone(timedelta(hours=5, minutes=30))
     fx = []
