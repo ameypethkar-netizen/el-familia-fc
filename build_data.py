@@ -892,15 +892,25 @@ if os.path.isdir(OPP_DIR) and SCOPE == "all":
         if not re.fullmatch(r"\d+\.json", fn): continue
         od = json.load(open(os.path.join(OPP_DIR, fn))); team, tid = od["team"], od["teamId"]
         ov, stl = od["overview"], od["stats"]
-        after = lambda L, lab, k=1: (L[L.index(lab) + k] if lab in L and L.index(lab) + k < len(L) else None)
+        # SAFA labels come in caps on some club pages and mixed case on others, so match them case-insensitively
+        def after(L, lab, k=1):
+            i = next((j for j, x in enumerate(L) if x.upper() == lab.upper()), None)
+            return L[i + k] if i is not None and i + k < len(L) else None
+        def manager_of(L):
+            m = after(L, "MANAGER")
+            if m: return m
+            return next((x[8:].strip() for x in L if x.upper().startswith("MANAGER ")), None)
         # latest formation from the overview: "FORMATION: 3-1-4-2 | MANAGER: X", then name / "# POS" pairs
-        fi = next((i for i, x in enumerate(ov) if x.startswith("FORMATION:")), None)
+        fi = next((i for i, x in enumerate(ov) if x.upper().startswith("FORMATION:")), None)
         latest_form = ov[fi].split("|")[0].split(":")[1].strip() if fi is not None else None
         latest_vs = ov[fi - 1][3:] if fi is not None and ov[fi - 1].startswith("vs ") else None
         slots = []
         if fi is not None:
             k = fi + 1
-            while k + 1 < len(ov) and ov[k + 1].startswith("# "): slots.append((ov[k], ov[k + 1][2:])); k += 2
+            while k + 1 < len(ov):
+                if ov[k + 1].startswith("# "): slots.append((ov[k], ov[k + 1][2:])); k += 2
+                elif re.fullmatch(r"[A-Z0-9]{1,2}", ov[k]) and k + 2 < len(ov) and ov[k + 2].startswith("# "): k += 1   # stray club badge
+                else: break
         tbl_pos = next((x.split(":")[1].strip() for x in ov if x.startswith("Position:")), None)
         # matches: our view of each game from the opponent's side
         per = collections.defaultdict(lambda: collections.defaultdict(float)); ppos = collections.defaultdict(collections.Counter); parch = {}
@@ -957,8 +967,9 @@ if os.path.isdir(OPP_DIR) and SCOPE == "all":
         for ln, items in groups.items():
             wide = [(pl, pos) for pl, pos in items if pos[0] in "LR" and pos not in ("LCB", "RCB", "LCM", "RCM", "LDM", "RDM", "LAM", "RAM", "LS", "RS")]
             mid = [it for it in items if it not in wide]
-            for pl, pos in wide: ol_rows.append({"team_id": tid, "player": pl, "position": pos, "x": round(X[ln] + (.08 if ln in ("M", "AM") else 0), 3), "y": SIDE[pos[0]], "avg_rating": avg_r.get(pl)})
-            lo, hi = (.3, .7) if wide or ln in ("F", "DM", "AM") else (.2, .8)
+            # full-backs sit a little higher than the centre-backs; wide midfielders higher still
+            for pl, pos in wide: ol_rows.append({"team_id": tid, "player": pl, "position": pos, "x": round(X[ln] + (.08 if ln in ("M", "AM") else .04 if ln == "D" else 0), 3), "y": SIDE[pos[0]], "avg_rating": avg_r.get(pl)})
+            lo, hi = (.37, .63) if wide and ln == "D" and len(mid) == 2 else (.3, .7) if wide or ln in ("F", "DM", "AM") else (.2, .8)
             for i, (pl, pos) in enumerate(mid):
                 y = .5 if len(mid) == 1 else lo + (hi - lo) * i / (len(mid) - 1)
                 ol_rows.append({"team_id": tid, "player": pl, "position": pos, "x": X[ln], "y": round(y, 3), "avg_rating": avg_r.get(pl)})
@@ -969,7 +980,7 @@ if os.path.isdir(OPP_DIR) and SCOPE == "all":
         nxt = next((x for x in json.load(open(os.path.join(OUT, "safa_fixtures.json")))["rows"] if x.get("opponent") == team and x.get("status") != "Played"), None) \
             if os.path.exists(os.path.join(OUT, "safa_fixtures.json")) else None
         ot_rows.append({"team_id": tid, "team": team, "url": f"https://playsafa.com/teams/{tid}", "fetched": od["fetchedAt"],
-                        "manager": after(ov, "MANAGER"), "club_ranking": after(ov, "ALL TIME CLUB RANKING"), "table_position": tbl_pos,
+                        "manager": manager_of(ov), "club_ranking": after(ov, "ALL TIME CLUB RANKING"), "table_position": tbl_pos,
                         "latest_formation": latest_form, "latest_vs": latest_vs,
                         "formations_used": ", ".join(f"{k} ×{v}" for k, v in forms.most_common()),
                         "played": len(ms), "wins": res["W"], "draws": res["D"], "losses": res["L"], "goals_for": gf, "goals_against": ga,
@@ -984,6 +995,9 @@ if os.path.isdir(OPP_DIR) and SCOPE == "all":
                         "how_they_play": nt.get("how_they_play", []), "strengths": nt.get("strengths", []), "weaknesses": nt.get("weaknesses", []),
                         "expect": nt.get("expect", []), "game_plan": nt.get("game_plan", []), "player_jobs": nt.get("player_jobs", []),
                         "key_players": nt.get("key_players", [])})
+    # next opponent first (soonest kickoff against us), then the rest by when they were scouted, newest first
+    ot_rows.sort(key=lambda r: r["fetched"] or "", reverse=True)
+    ot_rows.sort(key=lambda r: (r["next_vs_us"] is None, (r["next_vs_us"] or {}).get("kickoff") or ""))
     save("safa_opp_teams", ot_rows, "Scouting summary for each SAFA opponent we've analysed: club details, latest formation, this season's record and team averages from playsafa.com, plus the written scouting report.")
     save("safa_opp_matches", om_rows, "Every played SAFA match of each analysed opponent, from their side: score, formation used, shots, pass accuracy, tackles won, saves, their scorers and who scored against them.")
     save("safa_opp_players", op_rows, "Each analysed opponent's players this SAFA season, from the match pages: positions, archetype, average rating and MPS, goals, assists, shots, passing, tackling, keeper saves, plus career totals from the squad page.")
