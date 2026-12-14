@@ -16,6 +16,9 @@ EA blocks scripted requests, so the pull has to run inside a Chrome tab on www.e
    squads and club stats from signed-out visitors. On any playsafa.com page, run the contents of `safa_stats_snippet.js` (10-30 s).
    Save the page text (the JSON starting with `{"source"`) as `safa_stats.json`, then
    `python3 check_safa_stats.py safa_stats.json <checksum>`. Re-run if it reports incomplete matches.
+   The pull now also keeps each player's full match lines (shots, passes, tackles, saves, conceded, minutes) on every
+   match, for the shots and save-rate columns on SAFA → Our players. `safa_stats_detail.json` holds those lines for the
+   14 Dec 2026 pull, made before the snippet kept them.
 
 0c. **Opponent scouting (before a SAFA match).** On any playsafa.com page, set `TEAM_ID`/`TEAM` at the top of
    `safa_opponent_snippet.js` (ids are in the /teams/<id> links) and run it. Save the page text as

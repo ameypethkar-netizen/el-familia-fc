@@ -808,6 +808,21 @@ if os.path.exists(SAFA_PATH) and SCOPE == "all":
 STATS_PATH = os.path.join(HERE, "safa_stats.json")
 if os.path.exists(STATS_PATH) and SCOPE == "all":
     st = json.load(open(STATS_PATH))
+    # full player lines (shots, passes, tackles, saves, conceded, minutes) from the match pages' detail rows:
+    # newer pulls keep them on each match; safa_stats_detail.json holds them for an older pull
+    DET_PATH = os.path.join(HERE, "safa_stats_detail.json")
+    det_by = {m["id"]: m["detail"] for m in st["matches"] if m.get("detail")}
+    if os.path.exists(DET_PATH):
+        for mid, d in json.load(open(DET_PATH))["detail"].items(): det_by.setdefault(mid, d)
+    DF = "name pos rating mps g a sh pa pc tk tw red sv con min arch".split()
+    det_tot = collections.defaultdict(lambda: collections.Counter())
+    for mid, d in det_by.items():
+        for x in d:
+            r = dict(zip(DF, x.split("~")))
+            if not any(r[k] not in ("", "0") for k in ("sh", "pa", "tk", "sv", "con", "min")): continue   # page had no detail for this player
+            t = det_tot[r["name"]]; t["games"] += 1
+            for k in ("sh", "sv", "con", "pa", "pc", "tk", "tw", "min"): t[k] += int(float(r[k] or 0))
+            if r["pos"] == "GK": t["gk"] += 1
     norm = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
     ea_names = {norm(r[0]): r[0] for r in D["members"]}
 
@@ -863,6 +878,16 @@ if os.path.exists(STATS_PATH) and SCOPE == "all":
         if "~RANK~" in arch or "VIEW ALL" in arch: arch = ""
         pairs = lambda t: [(t.split("~")[i], t.split("~")[i + 1]) for i in range(0, len(t.split("~")) - 1, 2)] if t else []
         tackles, tpct = num(so.get("Tackles")) or 0, num(so.get("Tackle %")) or 0
+        dt = det_tot[pl["n"]] if pl["n"] in det_tot else collections.Counter()
+        if not games and lines_:
+            # SAFA's profile page came back empty for this player: count from their lines on our match pages instead
+            games = len(lines_)
+            so = {"Minutes Played": dt["min"], "Avg Rating": round(sum(r["rating"] for r in lines_) / games, 1),
+                  "Goals": sum(r["goals"] for r in lines_), "Assists": sum(r["assists"] for r in lines_),
+                  "Passes": dt["pa"], "Pass Completion": round(100 * dt["pc"] / dt["pa"], 1) if dt["pa"] else None,
+                  "Saves": dt["sv"], "Red Cards": 0}
+            top = {"MOTMS": sum(r["motm"] for r in lines_)}
+            tackles, tpct = dt["tk"], round(100 * dt["tw"] / dt["tk"], 1) if dt["tk"] else 0
         sp_rows.append({"player": pl["n"], "ea_name": ea_names.get(norm(pl["n"])), "positions": pl["p"],
                         "position_usage": ", ".join(f"{a} {b}" for a, b in pairs(pl["pos"])), "main_position": (pairs(pl["pos"]) or [("", "")])[0][0],
                         "archetype": ", ".join(f"{a} {b}" for a, b in pairs(arch)), "rank": pl["r"] or None,
@@ -875,9 +900,14 @@ if os.path.exists(STATS_PATH) and SCOPE == "all":
                         "tackles_won": round(tackles * tpct / 100), "passes": int(num(so.get("Passes")) or 0),
                         "pass_pct": num(so.get("Pass Completion")), "saves": int(num(so.get("Saves")) or 0),
                         "clean_sheets": int(num(so.get("Clean Sheets")) or 0), "red_cards": int(num(so.get("Red Cards")) or 0),
+                        "shots": det_tot[pl["n"]]["sh"] if pl["n"] in det_tot else None,
+                        "shots_pg": round(det_tot[pl["n"]]["sh"] / det_tot[pl["n"]]["games"], 1) if det_tot[pl["n"]]["games"] else None,
+                        "conceded": det_tot[pl["n"]]["con"] if det_tot[pl["n"]]["gk"] else None,
+                        "save_pct": round(100 * det_tot[pl["n"]]["sv"] / (det_tot[pl["n"]]["sv"] + det_tot[pl["n"]]["con"]), 1)
+                            if det_tot[pl["n"]]["gk"] and det_tot[pl["n"]]["sv"] + det_tot[pl["n"]]["con"] else None,
                         "matches_in_data": len(lines_), "fetched": st["fetchedAt"]})
     sp_rows.sort(key=lambda r: (-(r["games"] > 0), -(r["avg_rating"] or 0)))
-    save("safa_players", sp_rows, f"Each El Familia FC squad player's SAFA Pro League totals from their playsafa.com profile (read {st['fetchedAt']}), plus average SAFA match performance score (MPS) and best rating from the match pages.")
+    save("safa_players", sp_rows, f"Each El Familia FC squad player's SAFA Pro League totals from their playsafa.com profile (read {st['fetchedAt']}), plus average SAFA match performance score (MPS), best rating, shots, and goals conceded and save rate for keepers from the match pages.")
     save("safa_player_matches", spm_rows, "Every El Familia FC player's line in each played SAFA match: position, SAFA rating, MPS, goals and assists, from playsafa.com match pages.")
     save("safa_matches", sm_rows, "Team stats for each played SAFA match, ours and the opponent's: shots, pass accuracy, tackles won, saves, red cards, Man of the Match and our best-rated player.")
 

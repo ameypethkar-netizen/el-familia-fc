@@ -549,7 +549,7 @@
     </header>
     <div class="efc-subtabs" role="tablist" aria-label="SAFA sections">
       <button type="button" class="efc-subtab is-on" role="tab" id="safa-sub-fixtures" aria-controls="safa-fixtures" aria-selected="true" data-sub="safa-fixtures">Fixtures</button>
-      <button type="button" class="efc-subtab" role="tab" id="safa-sub-stats" aria-controls="safa-stats" aria-selected="false" data-sub="safa-stats">Stats</button>
+      <button type="button" class="efc-subtab" role="tab" id="safa-sub-stats" aria-controls="safa-stats" aria-selected="false" data-sub="safa-stats">Our players</button>
       <button type="button" class="efc-subtab" role="tab" id="safa-sub-opp" aria-controls="safa-opp" aria-selected="false" data-sub="safa-opp">Opponent analysis</button>
     </div>
     <div class="efc-subpanel" id="safa-fixtures" role="tabpanel" aria-labelledby="safa-sub-fixtures">
@@ -582,7 +582,7 @@
       <h3>Player stats</h3>
       <div class="efc-tw">
         <table class="efc-t" id="sst-table" data-sortable="safa" data-source="safa_players" data-row-key="player">
-          <caption>Every squad player's SAFA totals. Select a column heading to sort.</caption>
+          <caption>Every squad player's SAFA totals for the season. Shots, goals conceded and save % come from the match pages (SAFA didn't record them for one match). Select a column heading to sort.</caption>
           <thead><tr>
             <th scope="col" data-field="player" aria-sort="none"><button type="button" class="efc-sort" data-sort="player" data-asc="1">Player</button></th>
             <th scope="col" class="l" data-field="ea_name" aria-sort="none"><button type="button" class="efc-sort" data-sort="ea_name" data-asc="1">EA gamertag</button></th>
@@ -595,12 +595,16 @@
             <th scope="col" data-field="best_rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="best_rating">Best rating</button></th>
             <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
             <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+            <th scope="col" data-field="shots" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots">Shots</button></th>
+            <th scope="col" data-field="shots_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots_pg">Shots / match</button></th>
             <th scope="col" data-field="motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="motm">MOTM</button></th>
             <th scope="col" data-field="tackles_won" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles_won">Tackles won</button></th>
             <th scope="col" data-field="tackle_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackle_pct">Tackle %</button></th>
             <th scope="col" data-field="passes" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes">Passes</button></th>
             <th scope="col" data-field="pass_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="pass_pct">Pass %</button></th>
             <th scope="col" data-field="saves" aria-sort="none"><button type="button" class="efc-sort" data-sort="saves">Saves</button></th>
+            <th scope="col" data-field="conceded" aria-sort="none"><button type="button" class="efc-sort" data-sort="conceded">Conceded</button></th>
+            <th scope="col" data-field="save_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="save_pct">Save %</button></th>
             <th scope="col" data-field="red_cards" aria-sort="none"><button type="button" class="efc-sort" data-sort="red_cards">Red</button></th>
           </tr></thead>
           <tbody data-draw="sst-rows"></tbody>
@@ -731,6 +735,8 @@
           <th scope="col" data-field="win_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="win_pct">Win %</button></th>
           <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
           <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+            <th scope="col" data-field="shots" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots">Shots</button></th>
+            <th scope="col" data-field="shots_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots_pg">Shots / match</button></th>
           <th scope="col" data-field="ga_pg" aria-sort="descending"><button type="button" class="efc-sort" data-sort="ga_pg">G+A / game</button></th>
           <th scope="col" data-field="shot_conv_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="shot_conv_pct">Shot conv. %</button></th>
           <th scope="col" data-field="passes_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes_pg">Passes / game</button></th>
@@ -1031,6 +1037,8 @@
           <th scope="col" data-field="minutes" aria-sort="none"><button type="button" class="efc-sort" data-sort="minutes">Min</button></th>
           <th scope="col" data-field="goals" aria-sort="none"><button type="button" class="efc-sort" data-sort="goals">Goals</button></th>
           <th scope="col" data-field="assists" aria-sort="none"><button type="button" class="efc-sort" data-sort="assists">Assists</button></th>
+            <th scope="col" data-field="shots" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots">Shots</button></th>
+            <th scope="col" data-field="shots_pg" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots_pg">Shots / match</button></th>
           <th scope="col" data-field="shots" aria-sort="none"><button type="button" class="efc-sort" data-sort="shots">Shots</button></th>
           <th scope="col" data-field="passes" aria-sort="none"><button type="button" class="efc-sort" data-sort="passes">Passes</button></th>
           <th scope="col" data-field="pass_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="pass_pct">Pass %</button></th>
@@ -1038,6 +1046,8 @@
           <th scope="col" data-field="tackles_won" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackles_won">Won</button></th>
           <th scope="col" data-field="tackle_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="tackle_pct">Tackle %</button></th>
           <th scope="col" data-field="saves" aria-sort="none"><button type="button" class="efc-sort" data-sort="saves">Saves</button></th>
+            <th scope="col" data-field="conceded" aria-sort="none"><button type="button" class="efc-sort" data-sort="conceded">Conceded</button></th>
+            <th scope="col" data-field="save_pct" aria-sort="none"><button type="button" class="efc-sort" data-sort="save_pct">Save %</button></th>
           <th scope="col" data-field="red_cards" aria-sort="none"><button type="button" class="efc-sort" data-sort="red_cards">Red</button></th>
           <th scope="col" data-field="rating" aria-sort="none"><button type="button" class="efc-sort" data-sort="rating">Rating</button></th>
           <th scope="col" data-field="motm" aria-sort="none"><button type="button" class="efc-sort" data-sort="motm">MOTM</button></th>
@@ -1153,7 +1163,7 @@
       <summary id="about-h">About the data and how each number is worked out</summary>
       <dl>
         <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. It was pulled in one go, so these numbers stay as they were when it was taken. Ask Claude to refresh it.</dd>
-        <dt>SAFA</dt><dd>Two sub-tabs. Stats: every squad player's SAFA totals from their playsafa.com profile, plus each match's player lines (position, SAFA rating, MPS, goals, assists) and team stats from the SAFA match pages. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read from playsafa.com/fixtures each time the site is updated. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
+        <dt>SAFA</dt><dd>Three sub-tabs. Our players: every squad player's SAFA totals for the season from their playsafa.com profile (apps, minutes, rating, MPS, goals, assists, shots, Man of the Match, tackles, passes, saves, goals conceded and save rate), plus each match's player lines and team stats from the SAFA match pages. Opponent analysis: scouting reports on upcoming SAFA opponents. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read from playsafa.com/fixtures each time the site is updated. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
         <dt>All time and this season</dt><dd>EA publishes no season stats for Pro Clubs, so "This season" is built from the saved matches. A Clubs league season ends with playoffs, so a new season starts on the day of the first league match after a playoff run. EA's career totals have no season split, so the "EL Familia vs other clubs" tab is all time only.</dd>
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
@@ -2456,8 +2466,8 @@
       if (r.ea_name) { const b = mk('button', 'efc-link', r.ea_name); b.type = 'button'; b.setAttribute('aria-label', `Open ${r.ea_name}'s player page`); b.addEventListener('click', () => focusPlayer(r.ea_name)); ea.append(b); } else ea.textContent = '—';
       tr.append(ea);
       cell(tr, r.position_usage || '—', 'l efc-n'); cell(tr, r.archetype || '—', 'l efc-n');
-      if (!r.games) { const td = mk('td', 'efc-empty', 'No SAFA matches yet'); td.colSpan = 14; tr.append(td); el.append(tr); return; }
-      [['games'], ['minutes'], ['avg_rating', 'd1'], ['avg_mps', 'd1'], ['best_rating', 'd1'], ['goals'], ['assists'], ['motm'], ['tackles_won'], ['tackle_pct', 'd1'], ['passes'], ['pass_pct', 'd1'], ['saves'], ['red_cards']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
+      if (!r.games) { const td = mk('td', 'efc-empty', 'No SAFA matches yet'); td.colSpan = 18; tr.append(td); el.append(tr); return; }
+      [['games'], ['minutes'], ['avg_rating', 'd1'], ['avg_mps', 'd1'], ['best_rating', 'd1'], ['goals'], ['assists'], ['shots'], ['shots_pg', 'd1'], ['motm'], ['tackles_won'], ['tackle_pct', 'd1'], ['passes'], ['pass_pct', 'd1'], ['saves'], ['conceded'], ['save_pct', 'd1'], ['red_cards']].forEach(([k, f]) => cell(tr, fmt(r[k], f)));
       el.append(tr);
     });
   });

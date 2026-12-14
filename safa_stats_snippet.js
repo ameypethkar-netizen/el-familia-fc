@@ -5,9 +5,10 @@
 // using the checksum this returns. build_data.py reads safa_stats.json.
 const CLUB_ID = 195, CLUB = "El Familia FC";
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let lastHtml = "";   // the raw page behind the last render(), for the hidden per-player detail rows
 const render = async (path) => {
   await pause(250);   // be gentle with SAFA's server; quick bursts of requests can come back incomplete
-  const html = await (await fetch(path, { credentials: "include" })).text();
+  const html = await (await fetch(path, { credentials: "include" })).text(); lastHtml = html;
   const box = document.createElement("div"); box.style.cssText = "position:absolute;left:-99999px;top:0;width:1200px";
   box.innerHTML = html.replace(/<script[\s\S]*?<\/script>/gi, ""); document.body.append(box);
   const t = (box.querySelector("main") || box).innerText.replace(/\n+/g, "\n"); box.remove();
@@ -61,11 +62,26 @@ for (const id of mids) {
     cur.pending.push(L[k]);
   }
   const ours = secs.find((x) => x.team.toLowerCase().includes("el familia"));
-  matches.push({ id, hdr, home: L[iT + 2], away: L[iT + 6], score: L[iT + 3] + "-" + L[iT + 5], motm, st, ours: ours ? ours.rows : [] });
+  // full player lines from the hidden detail rows: each player has a summary <tr> then <tr id="home-N"|"away-N">
+  const doc = new DOMParser().parseFromString(lastHtml, "text/html");
+  const side = L[iT + 2] && L[iT + 2].toLowerCase().includes("el familia") ? "home" : "away";
+  const detail = [...doc.querySelectorAll(`tr[id^="${side}-"]`)].map((det) => {
+    const row = det.previousElementSibling; if (!row) return null;
+    const td = [...row.children].map((c) => c.textContent.replace(/\s+/g, " ").trim());
+    const arch = (row.querySelector("img[title]") || { title: "" }).title;
+    const v = {}; det.querySelectorAll("div").forEach((dv) => { const sp = [...dv.children].filter((c) => c.tagName === "SPAN").map((c) => c.textContent.trim());
+      if (sp.length >= 2) v[sp[1].toLowerCase()] = [sp[0], sp[2] || ""]; });
+    const g = (k, i = 0) => ((v[k] || [])[i] || "").replace(/[^\d.]/g, "");
+    return [td[0], td[1], td[3], td[4], td[5], td[6], g("shots"), g("passes"), g("passes", 1), g("tackles"), g("tackles", 1),
+      g("red cards"), g("saves"), g("conceded"), g("minutes"), arch].join("~");
+  }).filter(Boolean);
+  matches.push({ id, hdr, home: L[iT + 2], away: L[iT + 6], score: L[iT + 3] + "-" + L[iT + 5], motm, st, ours: ours ? ours.rows : [], detail });
 }
-const all = { source: "https://playsafa.com", club: CLUB, clubId: CLUB_ID, fetchedAt: new Date().toISOString(), squad, players, matches };
+const all = { source: "https://playsafa.com", club: CLUB, clubId: CLUB_ID, fetchedAt: new Date().toISOString(),
+  detailFormat: "name~pos~rating~mps~goals~assists~shots~passes~passesCompleted~tackles~tacklesWon~reds~saves~conceded~minutes~archetype", squad, players, matches };
 const text = JSON.stringify(all);
 document.body.innerHTML = '<pre id="d"></pre>'; document.getElementById("d").textContent = text;
 let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
 JSON.stringify({ bytes: text.length, checksum: h, players: players.length, matches: matches.length, linesPerMatch: matches.map((x) => x.ours.length).join(","),
-  incomplete: matches.filter((x) => x.ours.length < 7).map((x) => x.id) });
+  incomplete: matches.filter((x) => x.ours.length < 7).map((x) => x.id), detailLines: matches.map((x) => x.detail.length).join(","),
+  noDetail: matches.flatMap((x) => x.detail).filter((r) => r.split("~")[14] === "").length });
