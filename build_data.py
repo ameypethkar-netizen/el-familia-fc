@@ -685,7 +685,8 @@ for wid, wk in sorted(by_week.items()):
              "lines_played": ", ".join(f"{LINE_WORD[k].lower()} {v}" for k, v in sorted(a["lines"].items(), key=lambda kv: -kv[1]))}
         p["score"] = None
         players_w.append(p)
-    # team of the week: best keeper, then up to 3 per line by score; empty slots filled by the best players left.
+    # team of the week, a 4-3-3: best keeper, then the best 4 defenders, 3 midfielders and 3 forwards by score;
+    # empty slots filled by the best players left.
     # A player needs at least 2 full-time matches that week, unless the week had fewer than 3 such matches.
     min_apps = 2 if len(full) >= 3 else 1
     # the week's ratings use the same system as the season ratings: keepers on saves and goals saved
@@ -696,15 +697,19 @@ for wid, wk in sorted(by_week.items()):
         p.update({k: v for k, v in r.items() if k.startswith("c_") or k in ("saves_pg", "goals_saved", "goals_saved_pg", "shots_faced", "conceded", "gk_apps")})
         if r.get("line"): p["line"] = r["line"]
     pool = sorted([p for p in players_w if p["apps"] >= min_apps and p["score"] is not None], key=lambda p: -p["score"])
-    slots = {"goalkeeper": 1, "defender": 3, "midfielder": 3, "forward": 3}
+    slots = {"goalkeeper": 1, "defender": 4, "midfielder": 3, "forward": 3}
     chosen = []
     for line, n in slots.items():
         chosen += [p | {"slot": line} for p in [q for q in pool if q["line"] == line][:n]]
     left = [p for p in pool if p["player"] not in {c["player"] for c in chosen}]
+    # if too few players reached the match minimum, the best of the rest fill the team so it stays an eleven
+    left += sorted([p for p in players_w if p["apps"] < min_apps and p["score"] is not None and p["line"] != "goalkeeper"], key=lambda p: -p["score"])
     for line, n in slots.items():
         if line == "goalkeeper": continue
         while sum(c["slot"] == line for c in chosen) < n and left:
-            chosen.append(left.pop(0) | {"slot": line})
+            # prefer a player who plays that line, then the best player left
+            i = next((k for k, q in enumerate(left) if q["line"] == line), 0)
+            chosen.append(left.pop(i) | {"slot": line})
     potw = max(chosen, key=lambda p: p["score"]) if chosen else None
     # ranks within the week, for the "why" text
     def leader(stat, rows=players_w):
@@ -730,6 +735,8 @@ for wid, wk in sorted(by_week.items()):
         if c["pass_pct"] and c["pass_pct"] >= 80 and c["line"] != "goalkeeper": why.append(f"{c['pass_pct']:.0f}% passing")
         if c["win_pct"] is not None: why.append(f"won {c['win_pct']:.0f}% of their matches")
         why[0] = why[0][0].upper() + why[0][1:]
+        if c["apps"] < min_apps and c["slot"] == c["line"]: why.append(f"only {n_of(c['apps'], 'full-time match', 'full-time matches')} this week, picked to complete the team")
+        elif c["apps"] < min_apps: why.append(f"only {n_of(c['apps'], 'full-time match', 'full-time matches')} this week")
         if c["slot"] != c["line"]: why.append(f"picked {LINE_PLACE[c['slot']]} to complete the team (mostly played {LINE_PLACE[c['line']]})")
         totw_rows.append({k: c.get(k) for k in ("key", "week", "player", "line", "slot", "apps", "goals", "assists", "motm", "avg_rating", "save_pct", "clean_sheets", "tackles_won", "pass_pct", "score", "rating", "tier", "goals_saved", "saves")}
                          | {"player_of_week": bool(potw and c["player"] == potw["player"]), "why": "; ".join(why) + "."})
@@ -746,7 +753,7 @@ for wid, wk in sorted(by_week.items()):
 week_rows.sort(key=lambda w: w["week"])
 save("weeks", week_rows, "One row per week (Monday to Sunday, India time): matches, record, goals, forfeits, members used and the Player of the Week.")
 save("week_players", wp_rows, "Each member's stats per week over competitive full-time matches, with the score used to pick the Team of the Week.")
-save("team_of_week", totw_rows, "Team of the Week for each week: a keeper and up to three players per line, picked by score, with the reasons in words.")
+save("team_of_week", totw_rows, "Team of the Week for each week, a 4-3-3: a keeper, four defenders, three midfielders and three forwards, picked by score, with the reasons in words.")
 
 
 

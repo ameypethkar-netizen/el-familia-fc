@@ -492,7 +492,7 @@
         <h3>Team of the Week</h3>
         <p class="efc-legend"><span>Our goal on the left. Each dot shows the player's rating for the week, on our system.</span><span><span style="color:var(--efc-gold)">★</span> Player of the Week</span></p>
         <div class="efc-chart efc-pitch" data-draw="wk-pitch" data-source="team_of_week"></div>
-        <p class="efc-note">How players are picked: the highest-rated keeper, then the three highest-rated players in each line, using the week's player ratings below. Keepers are rated on saves and goals saved.</p>
+        <p class="efc-note">How players are picked, in a 4-3-3: the highest-rated keeper, then the four highest-rated defenders and the three highest-rated midfielders and forwards, using the week's player ratings below. Keepers are rated on saves and goals saved.</p>
       </div>
       <div class="efc-card efc-stack" id="totw-why-card">
         <h3>Why they made the team</h3>
@@ -2116,7 +2116,8 @@
     const wk = curWeek(w.rows); const team = t.rows.filter((r) => r.week === wk);
     el.replaceChildren();
     if (!team.length) return msg(el, 'Not enough full-time matches this week to pick a team.', 'efc-note');
-    const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(360, Math.max(250, W * 0.55))), pad = 10;
+    const most = Math.max(...POS_COLS.map((pos) => team.filter((p) => p.slot === pos).length));
+    const W = Math.max(300, el.clientWidth || 600), H = Math.round(Math.min(400, Math.max(most >= 4 ? 320 : 250, W * 0.55))), pad = 10;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', 'Team of the Week: ' + POS_COLS.map((pos) => team.filter((p) => p.slot === pos).map((p) => `${p.player} (${pos}, rated ${F.d1(p.rating)})`).join(', ')).filter(Boolean).join('; '));
     const g = svg.append('g').style('fill', 'none').style('stroke', 'var(--efc-pitch-line)').style('stroke-width', 1.5);
