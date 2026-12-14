@@ -545,7 +545,7 @@
   <section class="efc-sec" id="safa" role="tabpanel" hidden aria-labelledby="safa-h">
     <header>
       <h2 id="safa-h">SAFA</h2>
-      <p class="efc-sub">El Familia FC in the <span data-draw="safa-comp" data-source="safa_fixtures">SAFA Pro League</span>, from <a href="https://playsafa.com/teams/195" target="_blank" rel="noopener">playsafa.com</a>. Refreshed every night.</p>
+      <p class="efc-sub">El Familia FC in the <span data-draw="safa-comp" data-source="safa_fixtures">SAFA Pro League</span>, from <a href="https://playsafa.com/teams/195" target="_blank" rel="noopener">playsafa.com</a>. Refreshed when the site is updated.</p>
     </header>
     <div class="efc-subtabs" role="tablist" aria-label="SAFA sections">
       <button type="button" class="efc-subtab is-on" role="tab" id="safa-sub-fixtures" aria-controls="safa-fixtures" aria-selected="true" data-sub="safa-fixtures">Fixtures</button>
@@ -1153,7 +1153,7 @@
       <summary id="about-h">About the data and how each number is worked out</summary>
       <dl>
         <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. It was pulled in one go, so these numbers stay as they were when it was taken. Ask Claude to refresh it.</dd>
-        <dt>SAFA</dt><dd>Two sub-tabs. Stats: every squad player's SAFA totals from their playsafa.com profile, plus each match's player lines (position, SAFA rating, MPS, goals, assists) and team stats from the SAFA match pages. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read every night from playsafa.com/fixtures. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
+        <dt>SAFA</dt><dd>Two sub-tabs. Stats: every squad player's SAFA totals from their playsafa.com profile, plus each match's player lines (position, SAFA rating, MPS, goals, assists) and team stats from the SAFA match pages. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read from playsafa.com/fixtures each time the site is updated. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
         <dt>All time and this season</dt><dd>EA publishes no season stats for Pro Clubs, so "This season" is built from the saved matches. A Clubs league season ends with playoffs, so a new season starts on the day of the first league match after a playoff run. EA's career totals have no season split, so the "EL Familia vs other clubs" tab is all time only.</dd>
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
@@ -2240,7 +2240,7 @@
   const koDate = (iso) => new Date(iso);
   const fmtIst = (iso, opts) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Asia/Kolkata' }, opts)).format(koDate(iso));
   const until = (iso) => {
-    const ms = koDate(iso) - Date.now(); if (ms <= 0) return 'kicking off now or finished; refreshed nightly';
+    const ms = koDate(iso) - Date.now(); if (ms <= 0) return 'kicking off now or finished; result shows after the next update';
     const h = Math.floor(ms / 3.6e6), d = Math.floor(h / 24);
     return d >= 2 ? `in ${d} days` : d === 1 ? `in 1 day ${h - 24} h` : h >= 1 ? `in ${h} h ${Math.floor((ms % 3.6e6) / 6e4)} min` : `in ${Math.max(1, Math.floor(ms / 6e4))} min`;
   };

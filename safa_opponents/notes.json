@@ -96,7 +96,7 @@
   "204": {
     "written": "2026-12-10",
     "for_match": "Matchday 7 · Wolfgang FC (home) vs El Familia FC · Thu 10 Dec, 11:00 PM India time",
-    "summary": "Wolfgang FC are a new club (founded this season) sitting 10th with 4 wins, 3 draws and 2 losses, 25 scored and 12 conceded. The goal tally flatters them: 13 of the 25 came in two games against the bottom sides (7-1 vs TN Southside, 6-0 vs The Great Rats). Against stronger teams they lost 0-1 to Adamantium and 1-3 to Heavy Metal, and drew 3-3 with Genesis and 1-1 with Vikings. They play a 3-1-4-2 every week with a hard-working central three, a striker in form (llkazill, 9 goals) and a manager up front who creates (Reaperxx0909, 8 assists). Their weak points are the goalkeeper, their right flank and front two who rarely win the ball back. They play Goaldiggers straight after us.",
+    "summary": "Result: we lost 0-7 away on 10 Dec (13 shots to our 2). The report below was written before the match. Wolfgang FC are a new club (founded this season) sitting 10th with 4 wins, 3 draws and 2 losses, 25 scored and 12 conceded. The goal tally flatters them: 13 of the 25 came in two games against the bottom sides (7-1 vs TN Southside, 6-0 vs The Great Rats). Against stronger teams they lost 0-1 to Adamantium and 1-3 to Heavy Metal, and drew 3-3 with Genesis and 1-1 with Vikings. They play a 3-1-4-2 every week with a hard-working central three, a striker in form (llkazill, 9 goals) and a manager up front who creates (Reaperxx0909, 8 assists). Their weak points are the goalkeeper, their right flank and front two who rarely win the ball back. They play Goaldiggers straight after us.",
     "how_they_play": [
       "Shape: 3-1-4-2 in 8 of 9 games. Three centre-backs, Esanth07 or Maddypj as the holding midfielder, two central midfielders, a left and right midfielder and two strikers.",
       "Midfield is the engine: Esanth07 (240 passes, 8.0 average), Maddypj (86% passing, 55 tackle attempts) and Makathempel (50 tackle attempts) win the ball and keep it moving.",
@@ -183,7 +183,7 @@
   "173": {
     "written": "2026-12-10",
     "for_match": "Matchday 7 · El Familia FC (home) vs Adamantium · Thu 10 Dec, 11:45 PM India time",
-    "summary": "Adamantium are one of the best sides in the league: unbeaten in 9 (8 wins, 1 draw), 25 scored and only 3 conceded, 4th in the table with games in hand. They've won their last five 19-1. They play the same narrow 4-1-2-1-2 (diamond) every game, built on holding midfielder soorya_7 (8.3 average, 92% passing) and manager vicjoke behind two strikers. They allow fewer than 3 shots a game. They also play Vikings just before us, so they may rotate or tire. Realistic aims for us: keep it tight, frustrate them, and use the flanks, which a diamond leaves open.",
+    "summary": "Result: we lost 0-1 at home on 10 Dec. We kept it tight, but had no shots to their 7. The report below was written before the match. Adamantium are one of the best sides in the league: unbeaten in 9 (8 wins, 1 draw), 25 scored and only 3 conceded, 4th in the table with games in hand. They've won their last five 19-1. They play the same narrow 4-1-2-1-2 (diamond) every game, built on holding midfielder soorya_7 (8.3 average, 92% passing) and manager vicjoke behind two strikers. They allow fewer than 3 shots a game. They also play Vikings just before us, so they may rotate or tire. Realistic aims for us: keep it tight, frustrate them, and use the flanks, which a diamond leaves open.",
     "how_they_play": [
       "Shape: 4-1-2-1-2 (a narrow diamond) in all 9 games. Back four, soorya_7 holding, two central midfielders, vicjoke at the tip and two strikers.",
       "Patient and accurate: they pass at 81% (87-88% in their last two games) and wear teams down. soorya_7 completes 92% of his passes.",
@@ -264,6 +264,92 @@
       {
         "player": "Ujjwalbairwa_",
         "why": "Goal-scoring midfielder: 6 goals this season and 22 in his SAFA career."
+      }
+    ]
+  },
+  "213": {
+    "written": "2026-12-14",
+    "for_match": "Matchday 8 · Tikka Boti FC (home) vs El Familia FC · Mon 14 Dec, 11:30 PM India time",
+    "summary": "Tikka Boti FC are 14th with 3 wins, 4 draws and 4 losses (13 scored, 9 conceded). The key fact: they have never had 11 players in a SAFA game. They've played every match with 8, 9 or 10, so there's always free space somewhere on the pitch. They defend deep and stay tight (only 9 conceded), but they struggle to create: no goal in 5 of their 11 games, and 8 of their 13 goals came in two wins over Bernaboys (5-0) and MNVS XI (3-0). They pass at only 67%. They lost 0-2 to Vikings yesterday without a shot. This is the most winnable game we've had in SAFA.",
+    "how_they_play": [
+      "Short-handed every week: 8 to 10 players in all 11 games. Their shape changes with whoever turns up, usually two or three at the back, two holding midfielders, manager Zaroon_7 at CAM and one or two strikers.",
+      "Their club page now lists a full 4-3-3 with three new players (Vertex8910_, saltabdullah, ZainAli232) who haven't played a SAFA game yet. If they all turn up, expect a back four and three forwards.",
+      "Defend first: they allow 4.7 shots a game and have kept 5 clean sheets. Their centre-backs hanancr7 and Kewlmalik, and lukamodric4200 in front of them, are their best players.",
+      "Scrappy on the ball: 67% passing against 78% for their opponents. Zaroon_7 (125 passes, 3 assists) and TrollyJelly on the right (83% passing) are the only reliable passers.",
+      "Strikers chase but don't win it: Joy505050 made 75 tackle attempts and won 11. He takes the most shots (15) but has 2 goals."
+    ],
+    "strengths": [
+      "Hard to score against: 9 conceded in 11 games and 5 clean sheets, even with missing players.",
+      "Central defenders: hanancr7 (7.3 average), lukamodric4200 (7.7) and Kewlmalik (6.8, 1 goal) block the middle.",
+      "Ehk-9 and lukamodric4200 win the ball in midfield (22 tackles won between them).",
+      "Gulzarzafar90 scores when he plays: 3 goals from 5 shots in 2 games, including a hat-trick against Bernaboys.",
+      "Their keeper had a 10-save game against Genesis; he can have big nights."
+    ],
+    "weaknesses": [
+      "Missing players: they've never had 11. With 8 or 9 on the pitch there are always gaps, most often out wide and between midfield and defence.",
+      "They don't score much: no goal in 5 of 11 games, 0 shots against Vikings yesterday and against Madras Rovers.",
+      "Poor passing: 67% team passing. Pressing them high wins the ball back near their goal.",
+      "Keeper: Ibrahimofid512 averages 6.1 and saves 75% of shots on target. He was rated below 5.5 in four games.",
+      "Back-to-back games: they play Goaldiggers and Aaakatsuki tomorrow, and lost yesterday."
+    ],
+    "expect": [
+      "Likely lineup: Ibrahimofid512; hanancr7, Kewlmalik (and maybe Vertex8910_ and patient_zeroX); lukamodric4200, Ehk-9; Zaroon_7; TrollyJelly, Joy505050. Check how many turn up at kick-off.",
+      "A deep, compact block in the middle. They'll try to keep it 0-0 and hit us on the break through Joy505050 or TrollyJelly.",
+      "If they have 9 or fewer, the flanks will be open. If they have the full 4-3-3 with the new players, expect more pressure from their front three."
+    ],
+    "game_plan": [
+      "Count their players at kick-off and attack where the gap is, usually out wide.",
+      "Be patient and keep the ball: they pass at 67%, so they'll give it back. Move it side to side until the gap opens, then go.",
+      "Shoot more: we've had under 2 shots a game in SAFA. Against a team this short, the midfielders and strikers should shoot every time they get a clear look, and follow in for rebounds.",
+      "Press high: their back line and midfield struggle on the ball. Two players closing down the man in possession will win it near their box.",
+      "Don't get caught on the break: keep one centre-back and the holding midfielder back at all times."
+    ],
+    "player_jobs": [
+      {
+        "who": "Goalkeeper (P9Plays45)",
+        "job": "Expect few shots. Stay alert for long balls to Joy505050 and come off your line quickly to sweep up."
+      },
+      {
+        "who": "Centre-backs (Dr4cu1aa, Gurkaransaini, Hopeful-process3, MaazGG7)",
+        "job": "Push up to halfway when we have the ball and squeeze the space. One stays goal-side of Joy505050. Go forward for corners, their keeper is shaky."
+      },
+      {
+        "who": "Full-backs (Gnomesh_Hammer, ProBro, DevilRises08)",
+        "job": "This is where the space will be. Get high and wide every time we have the ball and cross low into the box."
+      },
+      {
+        "who": "Holding midfield (Akelapan, Gamihorror)",
+        "job": "Win the second balls and recycle quickly. Stay back when the full-backs go forward."
+      },
+      {
+        "who": "Central / attacking midfield (MaazGG7, AFKafterISHA, vankleiss07, Pawzzz25)",
+        "job": "Close down Zaroon_7 and lukamodric4200 when they receive. Arrive late in the box and shoot from the edge."
+      },
+      {
+        "who": "Strikers (Ishuishwar12345, sxf1512)",
+        "job": "Make runs into the channels where they're short of players. Shoot early, their keeper averages 6.1."
+      }
+    ],
+    "key_players": [
+      {
+        "player": "lukamodric4200",
+        "why": "Their best player (7.7 average): sits in front of the defence and wins the ball."
+      },
+      {
+        "player": "Zaroon_7",
+        "why": "Manager and playmaker: 3 assists and a goal, most of their passes go through him."
+      },
+      {
+        "player": "hanancr7",
+        "why": "Their best defender (7.3 average), plays wherever there's a gap."
+      },
+      {
+        "player": "Joy505050",
+        "why": "Main striker: most shots (15), 2 goals and 2 assists, chases everything."
+      },
+      {
+        "player": "Gulzarzafar90",
+        "why": "Scored a hat-trick in one of his two games. If he plays, mark him closely."
       }
     ]
   }
