@@ -857,13 +857,23 @@ if os.path.exists(STATS_PATH) and SCOPE == "all":
                         "motm": motm_name, "motm_team": motm_team, "motm_ours": norm(motm_team) == norm(st["club"]),
                         "our_best": best[0] if best else None, "our_best_rating": float(best[2]) if best else None,
                         "players_used": len(m["ours"])})
+        dmap = {}
+        for x in det_by.get(m["id"], []):
+            r = dict(zip(DF, x.split("~")))
+            if any(r[k] not in ("", "0") for k in ("sh", "pa", "tk", "sv", "con", "min")): dmap[r["name"]] = r
         for line in m["ours"]:
             name, pos, rating, mps, g, a = line.split("~")
+            d = dmap.get(name)
+            dn = lambda k: int(float(d[k])) if d and d[k] not in ("", None) else None
             spm_rows.append({"key": f"{m['id']}-{name}", "match_id": m["id"], "matchday": md, "date": f.get("date"), "kickoff": f.get("kickoff"),
                              "opponent": opp, "venue": "Home" if home_game else "Away", "score": f"{gf}–{ga}",
                              "result": "W" if gf > ga else "L" if gf < ga else "D", "player": name, "ea_name": ea_names.get(norm(name)),
                              "position": pos, "rating": float(rating), "mps": num(mps), "goals": int(g), "assists": int(a),
-                             "motm": norm(name) == norm(motm_name)})
+                             "motm": norm(name) == norm(motm_name), "archetype": d["arch"] if d else None,
+                             "minutes": dn("min"), "shots": dn("sh"), "passes": dn("pa"), "passes_completed": dn("pc"),
+                             "pass_pct": round(100 * dn("pc") / dn("pa"), 1) if d and dn("pa") else None,
+                             "tackles": dn("tk"), "tackles_won": dn("tw"),
+                             "saves": dn("sv") if pos == "GK" else None, "conceded": dn("con") if pos == "GK" else None})
     sm_rows.sort(key=lambda r: (r["kickoff"] or "", r["match_id"]))
     spm_rows.sort(key=lambda r: (r["kickoff"] or "", r["player"].lower()))
 
@@ -908,7 +918,7 @@ if os.path.exists(STATS_PATH) and SCOPE == "all":
                         "matches_in_data": len(lines_), "fetched": st["fetchedAt"]})
     sp_rows.sort(key=lambda r: (-(r["games"] > 0), -(r["avg_rating"] or 0)))
     save("safa_players", sp_rows, f"Each El Familia FC squad player's SAFA Pro League totals from their playsafa.com profile (read {st['fetchedAt']}), plus average SAFA match performance score (MPS), best rating, shots, and goals conceded and save rate for keepers from the match pages.")
-    save("safa_player_matches", spm_rows, "Every El Familia FC player's line in each played SAFA match: position, SAFA rating, MPS, goals and assists, from playsafa.com match pages.")
+    save("safa_player_matches", spm_rows, "Every El Familia FC player's line in each played SAFA match: position, SAFA rating, MPS, goals, assists, and (where SAFA recorded them) minutes, shots, passes, tackles, and saves and goals conceded for keepers, from playsafa.com match pages.")
     save("safa_matches", sm_rows, "Team stats for each played SAFA match, ours and the opponent's: shots, pass accuracy, tackles won, saves, red cards, Man of the Match and our best-rated player.")
 
 

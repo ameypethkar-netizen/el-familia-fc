@@ -569,6 +569,7 @@
     <div class="efc-subtabs" role="tablist" aria-label="SAFA sections">
       <button type="button" class="efc-subtab is-on" role="tab" id="safa-sub-fixtures" aria-controls="safa-fixtures" aria-selected="true" data-sub="safa-fixtures">Fixtures</button>
       <button type="button" class="efc-subtab" role="tab" id="safa-sub-stats" aria-controls="safa-stats" aria-selected="false" data-sub="safa-stats">Our players</button>
+      <button type="button" class="efc-subtab" role="tab" id="safa-sub-pa" aria-controls="safa-pa" aria-selected="false" data-sub="safa-pa">Player analysis</button>
       <button type="button" class="efc-subtab" role="tab" id="safa-sub-opp" aria-controls="safa-opp" aria-selected="false" data-sub="safa-opp">Opponent analysis</button>
     </div>
     <div class="efc-subpanel" id="safa-fixtures" role="tabpanel" aria-labelledby="safa-sub-fixtures">
@@ -653,6 +654,26 @@
             <th scope="col" data-field="date">Date</th><th scope="col" data-field="matchday">MD</th><th scope="col" class="l" data-field="opponent">Opponent</th><th scope="col" class="l" data-field="venue">Home / Away</th><th scope="col" data-field="score">Score</th><th scope="col">Shots</th><th scope="col">Pass %</th><th scope="col">Tackles won</th><th scope="col">Saves</th><th scope="col" class="l" data-field="our_best">Our best (rating)</th><th scope="col" class="l" data-field="motm">Man of the Match</th>
           </tr></thead>
           <tbody data-draw="ssm-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="efc-subpanel" id="safa-pa" role="tabpanel" aria-labelledby="safa-sub-pa" hidden>
+      <p class="efc-note">One El Familia player's SAFA season: games, goals, passing, tackling and more from their playsafa.com profile, and every SAFA match they've played for us from the match pages. <span data-draw="sst-cap" data-source="safa_players">—</span></p>
+      <div class="efc-controls">
+        <label for="spa-select">Player
+          <select id="spa-select" class="dash-select" data-draw="spa-select" data-source="safa_players"></select>
+        </label>
+      </div>
+      <div class="efc-card efc-opp-head" data-draw="spa-head" data-source="safa_players">—</div>
+      <div class="efc-tiles" data-draw="spa-tiles" data-source="safa_players"></div>
+      <h3>Match by match</h3>
+      <div class="efc-tw">
+        <table class="efc-t" id="spa-table" data-source="safa_player_matches" data-row-key="key">
+          <caption>Every SAFA match this player has played for El Familia FC, newest first. A dash means SAFA didn't record that number for the match.</caption>
+          <thead><tr>
+            <th scope="col">Date</th><th scope="col">MD</th><th scope="col" class="l">Opponent</th><th scope="col" class="l">Home / Away</th><th scope="col">Score</th><th scope="col" class="l">Position</th><th scope="col">SAFA rating</th><th scope="col">MPS</th><th scope="col">Min</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Shots</th><th scope="col">Passes</th><th scope="col">Pass %</th><th scope="col">Tackles won</th><th scope="col">Saves</th><th scope="col">Conceded</th>
+          </tr></thead>
+          <tbody data-draw="spa-rows"></tbody>
         </table>
       </div>
     </div>
@@ -1182,7 +1203,7 @@
       <summary id="about-h">About the data and how each number is worked out</summary>
       <dl>
         <dt>Where it comes from</dt><dd>EA's Pro Clubs stats service for the PS5/PC crossplay platform. The club admin refreshes it after games; the date at the bottom of the page says when it was last done.</dd>
-        <dt>SAFA</dt><dd>Three sub-tabs. Our players: every squad player's SAFA totals for the season from their playsafa.com profile (apps, minutes, rating, MPS, goals, assists, shots, Man of the Match, tackles, passes, saves, goals conceded and save rate), plus each match's player lines and team stats from the SAFA match pages. Opponent analysis: scouting reports on upcoming SAFA opponents. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read from playsafa.com/fixtures each time the site is updated. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
+        <dt>SAFA</dt><dd>Four sub-tabs. Player analysis: pick one of our players to see their SAFA season (games, minutes, rating, goals, assists, pass %, tackles, saves) and every SAFA match they've played for us. Our players: every squad player's SAFA totals for the season from their playsafa.com profile (apps, minutes, rating, MPS, goals, assists, shots, Man of the Match, tackles, passes, saves, goals conceded and save rate), plus each match's player lines and team stats from the SAFA match pages. Opponent analysis: scouting reports on upcoming SAFA opponents. SAFA rating is SAFA's match rating out of 10; MPS is SAFA's match performance score out of 100. Players are listed by SAFA name, with their EA gamertag where it is clearly the same player. Fixtures: El Familia FC's fixtures in the SAFA Pro League, read from playsafa.com/fixtures each time the site is updated. Dates and kick-off times are India time, as SAFA shows them. SAFA results are listed as SAFA records them; SAFA league names for opponents can differ from their EA club names.</dd>
         <dt>All time and this season</dt><dd>EA publishes no season stats for Pro Clubs, so "This season" is built from the saved matches. A Clubs league season ends with playoffs, so a new season starts on the day of the first league match after a playoff run. EA's career totals have no season split, so the "EL Familia vs other clubs" tab is all time only.</dd>
         <dt>Match history</dt><dd>EA lists only the latest few matches of each type (about 10 league, 10 playoff and 10 friendly). Each refresh saves any new ones into the club's own history, so matches stay here after EA drops them. Matches played between refreshes that EA has already dropped can't be recovered, so refresh at least every 10 matches of a type. "Recent" and "competitive" figures cover every match in the history except practice.</dd>
         <dt>League record</dt><dd>The win/draw/loss record EA shows for the club on its leaderboard. EA also keeps an all-time total across every mode, which is larger.</dd>
@@ -2337,7 +2358,7 @@
   document.querySelectorAll('#safa-venue').forEach((sel) => sel.addEventListener('change', () => { S.safaVenue = sel.value; dash.draw('safa-rows'); }));
 
   // ---- SAFA sub-tabs and stats ----
-  const SAFA_SUBS = ['safa-fixtures', 'safa-stats', 'safa-opp'];
+  const SAFA_SUBS = ['safa-fixtures', 'safa-stats', 'safa-pa', 'safa-opp'];
   const showSafaSub = (id) => {
     if (!SAFA_SUBS.includes(id)) id = 'safa-fixtures'; S.safaSub = id;
     SAFA_SUBS.forEach((p) => { const e = document.getElementById(p); if (e) e.hidden = p !== id; });
@@ -2347,6 +2368,58 @@
   document.querySelectorAll('.efc-subtabs').forEach((bar) => {
     bar.addEventListener('click', (e) => { const b = e.target.closest('.efc-subtab'); if (b) showSafaSub(b.dataset.sub); });
     bar.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); { const i = SAFA_SUBS.indexOf(S.safaSub); showSafaSub(SAFA_SUBS[(i + (e.key === 'ArrowRight' ? 1 : SAFA_SUBS.length - 1)) % SAFA_SUBS.length]); } const on = bar.querySelector('.is-on'); if (on) on.focus(); } });
+  });
+
+  // ---- SAFA player analysis ----
+  const spaPlayer = () => { const { rows } = get('safa_players'); const played = rows.filter((r) => r.games > 0);
+    return rows.find((r) => r.player === S.spaPlayer) || played.slice().sort((a, b) => b.games - a.games || (b.avg_rating || 0) - (a.avg_rating || 0))[0] || rows[0]; };
+  dash.draw('spa-select', (el) => {
+    const { rows } = get('safa_players'); const p = spaPlayer(); el.replaceChildren();
+    rows.slice().sort((a, b) => (b.games > 0) - (a.games > 0) || a.player.localeCompare(b.player, undefined, { sensitivity: 'base' })).forEach((r) => {
+      const o = mk('option', '', r.games ? `${r.player} (${r.games} games)` : `${r.player} (no SAFA games yet)`); o.value = r.player; if (p && r.player === p.player) o.selected = true; el.append(o); });
+  });
+  document.querySelectorAll('#spa-select').forEach((sel) => sel.addEventListener('change', () => {
+    S.spaPlayer = sel.value; const sec = document.getElementById('safa-pa');
+    new Set([...sec.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw)).forEach((n) => n !== 'spa-select' && dash.draw(n));
+  }));
+  dash.draw('spa-head', (el) => {
+    const { s } = get('safa_players'); settle(el, s); const p = spaPlayer(); el.replaceChildren(); if (!p) return;
+    el.append(mk('div', 'efc-opp-name', p.player));
+    const bits = [p.positions && `Positions ${p.positions}`, p.position_usage && `Played ${p.position_usage}`, p.archetype && `Archetype ${p.archetype}`, p.ea_name && p.ea_name !== p.player && `EA gamertag ${p.ea_name}`, p.rank && `SAFA rank ${p.rank}`].filter(Boolean);
+    el.append(mk('div', 'efc-n', bits.join(' · ') || '—'));
+    const ours = get('safa_player_matches').rows.filter((r) => r.player === p.player).length;
+    if (p.games && ours < p.games) el.append(mk('div', 'efc-n', `Season totals include ${p.games - ours} SAFA game${p.games - ours > 1 ? 's' : ''} for other clubs; the match list below shows only games for El Familia FC.`));
+  });
+  dash.draw('spa-tiles', (el) => {
+    const p = spaPlayer(); el.replaceChildren(); if (!p) return;
+    const tile = (k, v, sub) => { const x = mk('div', 'efc-card efc-tile'); x.append(mk('span', 'efc-k', k), mk('span', 'efc-v', v), mk('span', 'efc-n', sub || '')); el.append(x); };
+    if (!p.games) return tile('Games played', '0', 'No SAFA games yet this season');
+    const per = (v) => (p.games ? F.d1(v / p.games) : '—');
+    tile('Games played', String(p.games), `${fmt(p.minutes)} minutes`);
+    tile('SAFA rating', fmt(p.avg_rating, 'd1'), `Best ${fmt(p.best_rating, 'd1')} · avg MPS ${fmt(p.avg_mps, 'd1')}`);
+    tile('Goals', String(p.goals), `${per(p.goals)} a game · ${p.shots == null ? 'shots not recorded' : `${p.shots} shots`}`);
+    tile('Assists', String(p.assists), `${per(p.assists)} a game`);
+    tile('Pass %', p.pass_pct == null ? '—' : `${F.d1(p.pass_pct)}%`, `${fmt(p.passes)} passes · ${per(p.passes || 0)} a game`);
+    tile('Tackles won', String(p.tackles_won), p.tackles ? `${fmt(p.tackle_pct, 'd1')}% of ${fmt(p.tackles)} tackle${p.tackles === 1 ? '' : 's'}` : 'No tackles');
+    tile('Man of the Match', String(p.motm), p.red_cards ? `${p.red_cards} red card${p.red_cards > 1 ? 's' : ''}` : 'No red cards');
+    if (p.saves || p.conceded != null) tile('Saves', String(p.saves), p.save_pct == null ? `${p.clean_sheets} clean sheets` : `${F.d1(p.save_pct)}% save rate · ${p.conceded} conceded · ${p.clean_sheets} clean sheets`);
+  });
+  dash.draw('spa-rows', (el) => {
+    const { s, rows } = get('safa_player_matches'); if (!tableState(el, s, 17, 'SAFA match lines')) return; const p = spaPlayer();
+    const data = rows.filter((r) => p && r.player === p.player).sort((a, b) => (b.kickoff || '').localeCompare(a.kickoff || '') || b.match_id - a.match_id);
+    if (!data.length) return oneRow(el, 17, 'No SAFA matches for El Familia FC yet.');
+    data.forEach((r) => {
+      const tr = mk('tr'); tr.dataset.key = enc(r.key);
+      cell(tr, r.kickoff ? fmtIst(r.kickoff, { weekday: 'short', day: 'numeric', month: 'short' }) : '—'); cell(tr, String(r.matchday));
+      cell(tr, r.opponent, 'l'); cell(tr, '', 'l').append(mk('span', 'efc-ha ' + r.venue, r.venue));
+      cell(tr, '').append(resPill(r.result), document.createTextNode(' ' + r.score));
+      cell(tr, r.position + (r.motm ? ' ★' : ''), 'l');
+      cell(tr, fmt(r.rating, 'd1')); cell(tr, fmt(r.mps, 'd1')); cell(tr, fmt(r.minutes));
+      cell(tr, String(r.goals)); cell(tr, String(r.assists)); cell(tr, fmt(r.shots));
+      cell(tr, r.passes == null ? '—' : `${r.passes_completed}/${r.passes}`); cell(tr, fmt(r.pass_pct, 'd1'));
+      cell(tr, r.tackles == null ? '—' : `${r.tackles_won}/${r.tackles}`); cell(tr, fmt(r.saves)); cell(tr, fmt(r.conceded));
+      el.append(tr);
+    });
   });
 
   // ---- SAFA opponent analysis ----
