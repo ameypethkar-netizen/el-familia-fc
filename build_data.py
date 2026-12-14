@@ -516,10 +516,12 @@ SPEC = {
                 ("shots", .10, "shots_pg", 0, 3), ("pass", .10, "pass_adj", 50, 85), ("tkl", .05, "tackles_won_pg", 0, 1.5)],
     "midfielder": [("assists", .20, "assists_pg", 0, 0.4), ("goals", .15, "goals_pg", 0, 0.4), ("pass", .15, "pass_adj", 55, 85),
                    ("passes", .20, "passes_pg", 0, 20), ("tkl", .20, "tackles_won_pg", 0, 2.5), ("tklpct", .10, "tackle_adj", 15, 50)],
-    # defenders are rated mainly on their own work; team results (goals conceded, clean sheets) count for little
-    "defender": [("tkl", .35, "tackles_won_pg", 0, 2.5), ("tklpct", .15, "tackle_adj", 15, 50), ("passes", .20, "passes_pg", 0, 18),
-                 ("pass", .10, "pass_adj", 55, 85), ("ga", .10, "ga_pg", 0, 0.25), ("conceded", .07, "conceded_pg", 3, 0.5),
-                 ("clean", .03, "cs_pct", 0, 40)],
+    # defenders are rated on their own defending and passing; goals and assists don't count for them, and team
+    # results (goals conceded, clean sheets) count for little. The weights are the earlier ones with goal
+    # involvement (10%) taken out and the rest scaled up to 100%.
+    "defender": [("tkl", .35 / .9, "tackles_won_pg", 0, 2.5), ("tklpct", .15 / .9, "tackle_adj", 15, 50), ("passes", .20 / .9, "passes_pg", 0, 18),
+                 ("pass", .10 / .9, "pass_adj", 55, 85), ("conceded", .07 / .9, "conceded_pg", 3, 0.5),
+                 ("clean", .03 / .9, "cs_pct", 0, 40)],
     "goalkeeper": [("saves", .35, "saves_pg", 0, 7), ("goals_saved", .35, "goals_saved_pg", -1, 2), ("save_pct", .20, "save_pct", 40, 90),
                    ("clean", .10, "cs_pct", 0, 50)],
 }
@@ -759,7 +761,7 @@ save("team_of_week", totw_rows, "Team of the Week for each week, a 4-3-3: a keep
 
 
 rows = rate_players(lines, MIN_APPS)
-save("player_ratings", rows, f"Each player's 0-100 rating and rank from competitive full-time matches (at least {MIN_APPS} to be ranked), using fixed targets per position: forwards on goals, assists, finishing, shots, passing and tackles; midfielders on assists, goals, passing, passes completed and tackling; defenders on tackling, goals conceded, clean sheets, passing and goal involvement; goalkeepers on saves, goals saved against the AI keeper's record ({AI_CONV:.0%} of shots faced go in), save rate and clean sheets. Red cards cost points. EA's average match rating and rank are included for comparison.")
+save("player_ratings", rows, f"Each player's 0-100 rating and rank from competitive full-time matches (at least {MIN_APPS} to be ranked), using fixed targets per position: forwards on goals, assists, finishing, shots, passing and tackles; midfielders on assists, goals, passing, passes completed and tackling; defenders on tackling, passing, goals conceded and clean sheets (goals and assists do not count for defenders); goalkeepers on saves, goals saved against the AI keeper's record ({AI_CONV:.0%} of shots faced go in), save rate and clean sheets. Red cards cost points. EA's average match rating and rank are included for comparison.")
 
 
 
